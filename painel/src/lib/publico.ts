@@ -475,6 +475,19 @@ export async function perfilPublico(nick: string, vagaPedida = 0): Promise<Perfi
  * Skin que o jogador usa no servidor: a que o SkinRestorer gravou em <mundo>/skinrestorer/<uuid>.json.
  * Só baixa de textures.minecraft.net e só para nick que existe no banco. Cache de 1 h. null = sem skin (o site desenha o Steve).
  */
+/** Endereço da skin que o SkinRestorer guardou para esta conta (uuid com hífens), ou null. */
+export function skinDoSkinRestorer(uuid: string): { url: string; slim: boolean } | null {
+  try {
+    const arq = lerJson<{ value?: { value?: string } }>(path.join(pastaMundo(), "skinrestorer", `${uuid}.json`));
+    const b64 = arq?.value?.value;
+    if (!b64) return null;
+    const t = JSON.parse(Buffer.from(b64, "base64").toString("utf8")) as { textures?: { SKIN?: { url?: string; metadata?: { model?: string } } } };
+    const url = t.textures?.SKIN?.url?.replace(/^http:/, "https:");
+    if (!url || !/^https:\/\/textures\.minecraft\.net\/texture\/[0-9a-f]+$/.test(url)) return null;
+    return { url, slim: t.textures?.SKIN?.metadata?.model === "slim" };
+  } catch { return null; }
+}
+
 export async function skinPublica(nick: string): Promise<Uint8Array | null> {
   if (!NICK.test(nick)) return null;
   const skins = (g.__frxSkinsPub ??= new Map());

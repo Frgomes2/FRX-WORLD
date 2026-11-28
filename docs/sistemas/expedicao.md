@@ -12,6 +12,9 @@ Código: `aventura/Expedicao.java`. Mundo: `frxworld:expedicao` (`data/frxworld/
 - **Servidor desligado na hora:** a troca acontece ao ligar, antes de o mundo carregar.
 - **Limpeza:** ao ligar o servidor, os arquivos de região das áreas que não são a atual nem a próxima são apagados. Só dentro de `dimensions/frxworld/expedicao/{region,entities,poi}`, com trava de caminho.
 - **Estruturas extras (só de mods):** depois da pré-geração, o mod espalha ~60 estruturas numa grade 8×8 com sorteio, uma a cada 2 s e só com o servidor vazio, via `place structure`. Só entram mods de exploração (Moog's Voyager, Repurposed Structures, IDAS, Towns and Towers, Nova Structures, Dungeons Arise, Dungeons Enhanced, Explorify, Structory, Graveyard, Born in Chaos, Terralith, Fossils, Cataclysm, Mowzie's, Ice and Fire, Illager Invasion e outros); nada do Minecraft puro. Para cada expedição ser única: a mesma estrutura ou família (variantes de bioma/tamanho) não se repete na área; as famílias usadas nas últimas 6 expedições (`usadas` em `frx_expedicao.json`) vão para o fim da fila; e a fila alterna entre mods. A que não combina com o bioma volta para o fim e tenta em outro lugar. `/expedicao estruturas` faz isso na hora para a expedição atual.
+- **Masmorra garantida:** cada área tem uma estrutura de mod de masmorra (Dungeons Arise, Dungeons Enhanced, Better Dungeons, Cataclysm, Mowzie's, IDAS, Born in Chaos, Graveyard, Dungeon Now Loading, Ice and Fire, Samurai Dynasty, templos melhorados), entre 250 e 650 blocos do centro. Primeiro as que têm cara de masmorra no nome (torre, castelo, cripta, catacumba, fortaleza, templo, covil...); as pequenas ficam por último. Sempre uma diferente: as famílias usadas nas últimas 12 expedições vão para o fim da fila. É posta com o servidor vazio, depois da pré-geração (atual e próxima; até 3 tentativas por área), e fica em `masmorras` no `frx_expedicao.json`. Quem entra recebe a marca vermelha no mapa (JourneyMap, `expedicao_masmorra`) e a mensagem com nome e posição. `/expedicao masmorra` (admin) sorteia e põe uma agora (outra a cada vez).
+- **Mais monstros:** a cada 3 s, em volta de cada jogador (48 blocos), o mod completa até 30 monstros com tipos sorteados entre todos os monstros de terra do jogo e dos mods (sem chefes, sem os do servidor, sem os de água e lava, sem os de mais de 150 de vida, que ficam para as masmorras); 20 a 40 blocos do jogador, longe da chegada. Somem como os outros quando o jogador se afasta.
+- **Mais fortes:** dureza da dimensão `frxworld:expedicao` = +100% de vida e +100% de dano (`Zonas.DUREZA_PADRAO`; o painel muda em `zonas.dureza`). O XP do monstro acompanha a vida.
 - **Pré-geração:** com o servidor vazio, o Chunky gera a área atual (se faltar) e depois a próxima. Assim a troca é instantânea. Pausa quando alguém entra (`PreGeracao`).
 - **Borda:** a borda do Minecraft da expedição é ajustada para a área; quem passar é trazido de volta. Quem sair do jogo lá dentro e voltar depois da troca aparece no pórtico do mundo principal.
 
@@ -36,6 +39,7 @@ Código: `aventura/Expedicao.java`. Mundo: `frxworld:expedicao` (`data/frxworld/
 | `/expedicao abrir` / `fechar` | admin | Liga/desliga a expedição (fechada: sem troca, sem pré-geração, sem entrada) |
 | `/expedicao trocar` | admin | Força a troca agora |
 | `/expedicao historico` | admin | Últimas 10 expedições |
+| `/expedicao masmorra` | admin | Sorteia e põe a masmorra da expedição atual agora (e marca no mapa de quem está lá) |
 
 ## Primeira vez
 

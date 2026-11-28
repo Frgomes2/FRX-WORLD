@@ -288,6 +288,7 @@ public class Banco {
         c.addProperty("resto", resto);
         gravarRend(p.server);
         if (total <= 0) return;
+        br.com.frxcode.frxworld.progressao.Registro.ganho(p, total, "Banco.rendimento");
         long dias = h - inicio + 1;
         br.com.frxcode.frxworld.FrxWorld.LOG.info("Banco: {} rendeu {} em {} dia(s); saldo {} -> {}", p.getGameProfile().getName(), total, dias, saldo, s);
         avisar(p, "Seu cofre rendeu " + Moedas.texto(total) + (dias > 1 ? " (" + dias + " dias)" : " hoje") + ", a " + pct(taxa(h - desde)) + " ao dia. Saldo: " + Moedas.texto(s) + ".", ChatFormatting.GREEN);

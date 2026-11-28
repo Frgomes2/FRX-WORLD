@@ -173,6 +173,7 @@ public class DetalheJogador {
             o.add("sombras", br.com.frxcode.frxworld.habilidades.Sombras.json(p));
             o.add("colecao", br.com.frxcode.frxworld.progressao.Colecao.json(p));
             o.add("contratos", br.com.frxcode.frxworld.missoes.Contratos.json(p));
+            o.add("missoes", br.com.frxcode.frxworld.missoes.Missoes.emAndamentoJson(p));
         }
         return o;
     }

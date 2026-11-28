@@ -5,7 +5,7 @@
 ## Nível e XP
 
 - **Nível máximo:** 100 (`progressao.nivelMaximo`).
-- **Curva de XP:** `xpBase × nível ^ xpExpoente`. O padrão é 100 × N^1,5, com multiplicador global `xpMultiplicador` (2,0 = XP em dobro).
+- **Curva de XP:** `xpBase × nível ^ xpExpoente`. O padrão é 100 × N^1,5, com multiplicador global `xpMultiplicador` (2,0 = XP em dobro). Acima de `nivelDificil` (padrão 50) o valor é multiplicado por `1 + xpExtraPorNivel × (N − nivelDificil)` (padrão 0,3): o 57 pede ~3× a curva base, o 70 ~7×, o 99 ~15×. Os dois campos ficam em Admin → Progressão → curva de XP.
 - Esses três valores ficam em `server\config\frxworld-common.toml` e exigem reinício.
 - O resto da progressão (zonas, ranks, taverna, forja, floresta...) é configurado no painel, no menu **Progressão**, e lido por `ConfigJogo`.
 - O XP vem de monstros, missões, taverna, campanhas e quests do FTB (`/frx xp {p} N`). A raça Humano dá +10%.

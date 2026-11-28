@@ -59,6 +59,10 @@ public final class ConfigJogo {
     public static int nivelMaximo() { return (int) num(secao("progressao"), "nivelMaximo", Config.NIVEL_MAXIMO.get()); }
     public static double xpBase() { return num(secao("progressao"), "xpBase", Config.XP_BASE.get()); }
     public static double xpExpoente() { return num(secao("progressao"), "xpExpoente", Config.XP_EXPOENTE.get()); }
+    /** A partir deste nível cada nível custa mais (padrão 50). */
+    public static int nivelDificil() { return (int) num(secao("progressao"), "nivelDificil", 50); }
+    /** Quanto a mais por nível acima do nível difícil (padrão 0,3 = +30% por nível). */
+    public static double xpExtraPorNivel() { return num(secao("progressao"), "xpExtraPorNivel", 0.3); }
     public static double xpMultiplicador() { return num(secao("progressao"), "xpMultiplicador", Config.XP_MULTIPLICADOR.get()); }
 
     // ------------------------------------------------------------------ ranks

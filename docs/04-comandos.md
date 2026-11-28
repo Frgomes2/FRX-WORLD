@@ -134,6 +134,12 @@
 | `/frx masmorra renascer` | Libera agora todos os chefes pendentes (nascem quando alguém chegar perto) |
 | `/frx crepusculo chefes` | Lista os chefes do Twilight Forest mortos e quanto falta para cada um voltar |
 | `/frx crepusculo renascer` | Libera agora os chefes do Twilight pendentes (o invocador volta quando o lugar carregar) |
+| `/frx site codigo <nick>` | Gera o código da conta do site para um jogador (mesmo fora do jogo; vale 30 min) |
+| `/frx teste tudo` | Roda todos os testes rápidos (XP, economia, classes e escudos, Mesa de Triagem, terrenos, X1) e grava `<mundo>/frx_testes.json`, que aparece na Visão geral do painel. Roda sozinho 2 minutos depois de o servidor ligar |
+| `/frx teste xp`, `economia`, `classes`, `mesa`, `terrenos`, `racas`, `missoes`, `lojas` | Um teste só (todos entram no `tudo`) |
+| `/frx teste habilidades` | Executa todas as habilidades do catálogo num boneco (classe certa, nível 60, recurso cheio) contra um zumbi de 2000 de vida em X 9500, Z 9500 (pula se houver jogador a menos de 128 blocos). Erro = ❌; as que não se aplicam ali (pedem arma, forma ou alvo) são listadas. Some com invocações e projéteis do boneco. Fica fora da rodada automática |
+| `/frx teste raiox [nick]` | Raio-X dos personagens (do arquivo salvo): nível, rank, classe, raça, vida, ataque, armadura, dureza e velocidade de ataque, com e sem equipamento, e cada bônus (modificador) com o nome |
+| `/frx teste x1 [a b]` | Teste automático do X1 com dois jogadores falsos na primeira arena pronta: referência sem duelo e, para cada kit e para itens próprios, com e sem habilidades (vida igual), golpe direto e com a mão nos dois sentidos. Mostra ✅/❌ e, na falha, em que etapa do dano o golpe sumiu. Também no log com `[TESTE]` |
 | `/chefes` (jogadores) | Situação dos chefes dos reinos e do Twilight: vivo, geração e quanto falta para voltar |
 | `/frx crepusculo registrar <chefe>` | Registra, onde o admin está (o lugar do invocador), um chefe do Twilight morto antes da regra de renascer |
 | `/frx masmorra chefe <tipo>` | Marca um chefe desse tipo para nascer onde você está (para os que morreram antes da 2.0.8) |

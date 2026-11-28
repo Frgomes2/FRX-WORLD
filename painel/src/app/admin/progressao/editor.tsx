@@ -25,7 +25,8 @@ const NOME_DIA: Record<string, string> = { SEG: "Segunda", TER: "Terça", QUA: "
 
 const fmt = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const igual = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-const xpPara = (d: Dados, n: number) => Math.max(1, Math.round(d.progressao.xpBase * Math.pow(n, d.progressao.xpExpoente)));
+const xpPara = (d: Dados, n: number) => Math.max(1, Math.round(d.progressao.xpBase * Math.pow(n, d.progressao.xpExpoente)
+  * (n > (d.progressao.nivelDificil ?? 50) ? 1 + (d.progressao.xpExtraPorNivel ?? 0.3) * (n - (d.progressao.nivelDificil ?? 50)) : 1)));
 
 // ------------------------------------------------------------------ peças de formulário
 
@@ -268,6 +269,8 @@ export function EditorProgressao({ inicial, padrao }: { inicial: Dados; padrao: 
                 <Numero rotulo="Nível máximo" valor={d.progressao.nivelMaximo} onChange={(v) => set("progressao", { nivelMaximo: v })} min={10} max={300} />
                 <Numero rotulo="XP base" ajuda="XP do nível 1 para o 2." valor={d.progressao.xpBase} onChange={(v) => set("progressao", { xpBase: v })} min={1} max={2000} />
                 <Numero rotulo="Expoente (dificuldade da subida)" ajuda="1 = cada nível custa igual · 1,5 = vai ficando mais caro · 2+ = bem difícil no fim." valor={d.progressao.xpExpoente} onChange={(v) => set("progressao", { xpExpoente: v })} min={1} max={3} passo={0.05} />
+                <Numero rotulo="Nível em que fica difícil" ajuda="A partir deste nível cada nível pede bem mais XP." valor={d.progressao.nivelDificil ?? 50} onChange={(v) => set("progressao", { nivelDificil: v })} min={1} max={300} />
+                <Numero rotulo="XP a mais por nível acima dele" ajuda="0,3 = cada nível acima pede +30% (nível difícil + 10 = 4× o normal)." valor={d.progressao.xpExtraPorNivel ?? 0.3} onChange={(v) => set("progressao", { xpExtraPorNivel: v })} min={0} max={5} passo={0.05} unidade="×" />
                 <Numero rotulo="Multiplicador de XP do servidor" ajuda="2 = fim de semana de XP dobrada." valor={d.progressao.xpMultiplicador} onChange={(v) => set("progressao", { xpMultiplicador: v })} min={0} max={10} passo={0.1} unidade="×" />
               </div>
             </Cartao>

@@ -6,6 +6,112 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.32 (pendente) — Masmorra da expedição com cara de masmorra
+
+- `Expedicao.pareceMasmorra`: no sorteio da masmorra, primeiro as estruturas com torre, castelo, cripta, catacumba, fortaleza, templo, covil e parecidos no nome; as pequenas (small, tiny, mini, covas) ficam no fim. `/expedicao masmorra` sorteia outra a cada vez (antes repetia a mesma).
+
+## 3.0.31 (28/11) — Expedição: masmorra garantida e mais monstros
+
+- `Expedicao.colocarMasmorra`: uma estrutura de mod de masmorra por área, diferente das últimas 12, marcada no mapa (`expedicao_masmorra`) e anunciada a quem entra; `/expedicao masmorra`.
+- `Expedicao.povoarMonstros`: até 30 monstros em volta de cada jogador, sorteados entre todos os mods.
+- `Zonas`: dureza `frxworld:expedicao` = +100% de vida e de dano.
+
+## 3.0.30 (27/11) — Mesa de Triagem com inventário
+
+- `blocos/MenuMesa` (menu registrado `frxworld:mesa_triagem`): a tela da mesa virou tela de inventário (`TelaMesa extends AbstractContainerScreen`), aberta por `NetworkHooks.openScreen` em `MesaTela.abrir`; os dados dos baús continuam chegando pelo pacote "mesa" (`TelaMesa.pendente` se chegarem antes da tela). Inventário do jogador embaixo e um espaço "Arraste para cá": o item solto nele (ou Shift+clique no inventário) vai na hora para o baú certo (`MesaTela.depositar` → `Triagem.guardarHandler`); o que não couber volta. Moedas, mochilas e caixas ficam com o jogador. A tela é atualizada até 4 vezes por segundo (`MesaTela.tick`, chamado por `TriagemEventos`). Grade dos baús com 4 linhas; tela com 306 de altura; botões de craftar na linha do resultado. Digitando na busca, a tecla do inventário não fecha a tela.
+
+## 3.0.29 (27/11) — Mesa de Triagem: categorias, baú cheio, outros itens e capacidade; reinício mais rápido
+
+- `TriagemEventos.armazem`: o botão "▦ Triagem" aparece também clicando na metade direita do baú duplo (antes só na esquerda, porque a mesa usa uma metade só).
+- `desligar-frx.bat`: num reinício (`controle/estado.txt` = reiniciando), o zip do mundo é pulado se já existe um de hoje; o reinício ficava uns 5 min parado compactando 11 GB.
+- Triagem, categorias: placa pode ter várias categorias ("Livros e Poções"); quando um nome está dentro de outro maior vale o maior ("Armadura de cavalo" = Montaria, não Armaduras, que antes puxava todas as armaduras). Categoria nova `montaria` (armadura de cavalo, sela, laço; aba Outros). Livros: também livro de conhecimento, tomos do FRX e itens de mod com book/tome/tomo/scroll no nome. Moldura com item sem categoria própria (ia para "diversos" e o baú virava Diversos, pegando tudo) agora faz o baú ser só daquele item. Teste `/frx teste mesa` confere placas e as categorias novas.
+- Triagem, itens de mod que não herdam das classes do jogo: escudo pelo `ToolActions.SHIELD_BLOCK`; armadura pelo espaço do corpo (`getEquipmentSlotForItem`); espada, picareta, machado, pá e enxada pelas `ToolActions`; arma de unidade com dano de ataque = "Outras armas" (`armas_outras`, grupo Armas); tridente = "Lanças e tridentes" (`lancas`, grupo Armas); élitro = Peitorais; vara de pesca, tesoura, isqueiro, bússola, relógio, luneta e pincel = Ferramentas. O teste da mesa lista quantos itens do jogo caem em cada categoria e os itens de unidade que ainda ficam sem categoria.
+- Triagem, sobras: o que não tem baú certo (nem Diversos) vai para o baú vazio e sem placa mais perto da mesa, que fica marcado (`frx_triagem_outros` nos dados do baú) e passa a valer como Diversos nas próximas vezes; cheio, usa o próximo vazio. Placa ou moldura no baú tem prioridade sobre a marca.
+- Triagem, baú cheio: se o item tinha baú certo (do item ou da categoria) e ele encheu, o baú vazio e sem placa mais perto da mesa ganha a mesma classificação (`frx_triagem_item` ou `frx_triagem_cat` nos dados do baú) antes de ir para Diversos. Ordem: item, categoria, baú novo igual, baú que já tem o item, Diversos, baú novo de outros itens.
+- Tela da mesa: no cabeçalho, total de itens guardados e espaços livres (casas vazias) nos baús do alcance, com barra de ocupação (verde até 70%, amarela até 90%, vermelha acima) e dica com os números e o aviso "ponha mais baús". `MesaTela` manda `totalItens`, `espacos` e `livres`.
+- `ClienteTriagem`: se o aviso do servidor chega depois de a tela abrir (servidor lento), a tela é montada de novo para o botão aparecer; janela de espera 2 s → 5 s.
+
+## 3.0.28 (27/11) — Mesa de Triagem automática
+
+- `BlocoTriagem`: tick agendado (ao colocar a mesa, e quando muda o bloco de cima). `Triagem.automatico`: se há mochila ou baú em cima com itens, guarda tudo nos baús que o dono do terreno da mesa pode usar (`Terrenos.podeUsarComo`), com rastro de luz e som baixo; olha de novo em 1 s (com itens), 2 s (sem bloco), 10 s (nada coube ou fora de terreno). O que não volta para a mochila cai em cima dela. Mesa já colocada antes desta versão: começa quando o bloco de cima muda (tirar e pôr a mochila).
+- `Triagem.guardarDe`: o laço de guardar ficou comum ao manual e ao automático.
+- Acesso: a mesa segue a regra dos baús do terreno (`Terrenos.podeUsar`, USAR): o clique já era barrado pelo terreno; agora a tela, o guardar e o craftar também conferem (inclusive se o acesso cair com a tela aberta).
+- `TelaMesa` (visual): cabeçalho com o ícone da mesa, sem os quatro quadrados coloridos; abas com ícone de item (nome no tooltip e ao lado: "Armas · 64 tipos"), a escolhida com moldura dourada; busca larga; botão de atualizar com ícone de relógio; barra "Guardar nos baús:" embaixo com Inventário, Mochila e Mochila da mesa; dica curta embaixo da grade; tela com 262 de altura.
+
+### Pokébola (3.0.28)
+
+- `Pokebola.principal`: a bola que acerta uma parte do corpo (dragões em várias partes: `PartEntity` do Forge ou `getParent` do mod) captura o bicho inteiro.
+- Montado no próprio bicho domado: clicar com a pokébola vazia guarda a montaria direto, sem jogar (o projétil não acerta a própria montaria).
+- Recusa vai para o log (`Pokébola: X não capturou <tipo> (<classe>): motivo`).
+
+## 3.0.27 (27/11) — Mesa de Triagem: três jeitos de guardar
+
+- `Triagem.triar(p, mesa, modo)`: `INVENTARIO` (inventário sem a barra rápida), `MOCHILA` (a mochila usada: Traveler's Backpack pelas `CapabilityUtils` do mod, por reflexão; Sophisticated Backpacks no Curios, no peito ou na mão, pela capability do item) e `MOCHILA_MESA` (bloco em cima da mesa com inventário: mochila posta ou baú; fora baú de tesouro, Lootr e Ender; esse bloco sai da lista de destinos). Tira da origem antes e devolve o que sobra (nada duplica). Saiu a opção "Barra: sim/não".
+- Tela: botões Inventário, Mochila e Da mesa. Shift+clique na mesa = Inventário. Biblioteca atualizada.
+
+## 3.0.26 (27/11) — Trava contra brecha nas lojas
+
+- `Lojas.limitarCompra`: o comprador nunca paga por unidade mais que 90% do menor preço do item em qualquer loja com o desconto máximo (50%): mercador, pedreiro, ferreiro, armeiro e o catálogo inteiro do estoque do dia (guardado 10 min). Oferta que ficaria abaixo de 1 cobre sai da lista. Achado pelo `/frx teste lojas`: com reputação máxima, bacalhau (0,5 no cozinheiro × 1,0 no comprador) e pérola do Ender (10 × 12) davam lucro.
+
+## 3.0.25 (27/11) — Mais testes automáticos
+
+- `testes/TestesJogo.java`: habilidades (manual), brechas nas lojas (sem desconto e com 50%/+50%: comprar e vender o mesmo item, e craftar ou fundir com ingredientes comprados para vender o resultado; usa o catálogo inteiro do estoque do dia), raças (cada raça sozinha e puro-sangue: vida, ataque, armadura, velocidade e bônus de XP batem com o configurado, e nada absurdo) e missões (catálogo: alvos, recompensas e pré-requisitos existem; aceitar, cumprir, entregar, pagamento certo, itens tirados, não pagar duas vezes).
+- Ganchos: `Habilidades.testarHabilidade/esquecerTeste`, `RacasJogador.testarRaca/esquecerTeste` (o `aplicar` foi dividido: `aplicarAtributos` + aviso aos clientes), `Missoes.catalogoTeste/disponiveisTeste`.
+
+## 3.0.24 (27/11) — Testes automáticos e X1 com kit igual
+
+- `testes/Testes.java`: `/frx teste tudo|xp|economia|classes|mesa|terrenos|raiox`. Roda tudo sozinho 2 minutos depois de ligar e grava `<mundo>/frx_testes.json`. XP: curva (com o nível difícil) e subida exata. Economia: dar, cobrar (troco não conta), recusa, mochila cheia, compra/venda/câmbio na loja (`TradeWithVillagerEvent`) e o registro. Classes: arma e escudo acima do rank, Superior Shields, liberação no X1 com kit e no rank máximo. Mesa: categorias, baú comum/com saque/Lootr/Ender, dentro/fora de terreno e no Nether, crafting pela mochila. Terrenos: estranho não usa nem quebra; dono pode. Raio-X: atributos e modificadores de cada jogador salvo.
+- Bonecos nunca vão ao painel (`Progressao.enviarAoPainel` ignora `FakePlayer`) nem ao registro de equilíbrio (`Registro.TESTE` recebe o que geraria).
+- Pontes: `blocos/TriagemTeste`, `Terrenos.podeQuebrar/donoNoPonto/loteDeTeste`.
+- X1 com kit: `reajustarKit` deixa ataque, armadura e dureza só os do kit (multiplicador `MULTIPLY_TOTAL` recalculado a cada tick; só mexe quando muda). O teste confere "kit igual para os dois".
+- Painel: cartão "Testes automáticos" na Visão geral (`lib/testes.ts`, `admin/visao/testes.tsx`).
+
+## 3.0.23 (27/11) — Teste do X1 com cópias de jogadores
+
+- `/frx teste x1 <a> <b>`: bonecos carregados do arquivo salvo de dois jogadores (`PlayerList.load`: inventário, capabilities, atributos guardados); nunca são salvos. Itens próprios = inventário salvo.
+- `Boneco.atualizarEquipamento`: aplica os atributos de arma e armadura (no jogador real isso acontece no tick). Escuta também `AttackEntityEvent` (golpe:HIGHEST/NORMAL/LOWEST). No golpe com a mão que passa, mostra dano, arma, ataque e armadura do alvo.
+
+## 3.0.22 (27/11) — Teste do X1
+
+- `Testes.Boneco`: tira a proteção de chegada (`spawnInvulnerableTime`, 60 ticks, só cai no tick, que o boneco não tem) ao nascer e antes de cada golpe. Sem isso nenhum golpe chegava aos eventos de dano.
+
+## 3.0.21 (27/11) — Desempenho, registro de equilíbrio e teste do X1
+
+- `PreGeracao`: ao entrar um jogador manda `chunky pause` sempre (antes, se já estava marcado como pausado e uma tarefa nova da Expedição tinha começado, ela seguia rodando com gente online).
+- `server.properties`: `view-distance` 10 → 8.
+- `progressao/Registro.java`: registro de equilíbrio. `Progressao.ganharXp` (XP final, depois dos bônus), `Moedas.dar/darSemDerrubar` (ganho), `Moedas.cobrar` (gasto; o troco não conta), rendimento do banco e `TradeWithVillagerEvent` (compra = moedas por item, venda = item por moedas; câmbio de moedas não conta). A origem é a classe e o método que chamou (`StackWalker`). Soma por personagem, tipo e origem (e item nas lojas) com a foto do personagem (nível, rank, classe, raça, vida máxima, dano de ataque, armadura) e grava a cada minuto e ao parar em `<mundo>/frx_registro/AAAA-MM-DD.jsonl`.
+- Painel: `lib/registro.ts` e `/admin/equilibrio` (menu Economia e itens → Equilíbrio).
+- `testes/Testes.java`: `/frx teste x1` com jogadores falsos (`Boneco`, um `FakePlayer` que leva dano e fere como jogador: o do Forge é invulnerável e não fere). Escuta as etapas do dano (ataque em cada prioridade, ferida, dano) só para os bonecos. `X1`: `Duelo.teste` (o tick ignora), `lugarDeTeste`, `nomesDosKits`, `iniciarTeste`, `encerrarTeste`.
+
+## 3.0.20 (27/11) — Mesa de Triagem só em terreno; XP acima do 50
+
+- Curva de XP: `Progressao.xpParaProximo` multiplica por `1 + xpExtraPorNivel × (nível − nivelDificil)` acima de `nivelDificil`. Padrões 50 e 0,3 (`ConfigJogo.nivelDificil/xpExtraPorNivel`, seção progressao do painel, editáveis em Admin → Progressão). Ex.: nível 51 = 47 mil, 57 = 133 mil (antes 43 mil), 70 = 410 mil, 99 = 1,55 milhão.
+
+- `Triagem.noTerreno`: a mesa só é posta (`BlockEvent.EntityPlaceEvent` em `TriagemEventos`) e só funciona (guardar, tela, craftar) dentro de um terreno comprado no mundo normal, de qualquer dono (quem coloca precisa poder construir ali). `baus0` só usa baús dentro de terrenos.
+- `Triagem.temSaqueGuardado`: baú de estrutura que ainda tem tabela de saque (nunca aberto) fica de fora (ler o baú geraria o tesouro); baús do Lootr (um por jogador) e do Ender já ficavam.
+
+## 3.0.19 (27/11) — Pesquisar e pegar pela Mesa de Triagem
+
+- `blocos/MesaTela.java` + `cliente/TelaMesa.java`: clique na mesa abre a tela (guardar a mochila, com ou sem a barra; busca; abas de categoria; grade com tudo que há nos baús do alcance, somado por item e dados, até 1500 tipos; dica com até 3 baús onde está). Pegar: clique = uma pilha, Shift+clique = tudo que couber; o servidor tira dos baús (`extractItem`) e devolve o que não couber. Lê os baús só ao abrir e depois de cada ação. Shift+clique na mesa: guarda direto. Busca usa todos os baús do alcance (marcados ou não).
+- Aba Craftar (`blocos/MesaCraft.java`, pacote `rede/AcaoCraft`): receitas `minecraft:crafting` (não especiais) do jogo e dos mods; a lista vem do gerenciador de receitas do cliente. Situação: ingredientes agrupados, quanto tem (baús + mochila sem a barra) e quanto precisa, máximo possível. Craftar: cada unidade monta uma grade 3×3 de verdade (`TransientCraftingContainer`), confere com `matches` e monta com `assemble` (receitas que passam dados adiante funcionam), entrega as sobras (`getRemainingItems`); ingrediente com opções usa o item que há em maior quantidade; se faltar, devolve o que tirou. Sem crafting em cadeia: ingrediente que falta e tem receita vira atalho para escolher a receita dele.
+
+## 3.0.18 (27/11) — Mesa de Triagem
+
+- Bloco `frxworld:mesa_triagem` (`blocos/BlocoTriagem.java`, `blocos/Triagem.java`, texturas próprias, receita: funil / tábua-mesa-tábua / tábua-baú-tábua). Clique: guarda a mochila (fora a barra rápida; com Shift, a barra menos a mão) nos baús, barris e armazéns do Sophisticated Storage em até 48 blocos para cada lado (8 abaixo, 16 acima; até 400 baús), só onde o jogador pode mexer (`Terrenos.podeUsar`). Rótulo do baú: placa colada (categorias e grupos), moldura (item de exemplo: empilhável = só aquele item, senão a categoria) ou o conteúdo (um tipo só = baú daquele item; 60% de uma categoria = baú da categoria). Ordem: item, categoria/grupo, baú que já tem o item, Diversos. Ficam: moedas, mochilas e shulkers. Lootr nunca recebe.
+- Botão "Triagem" no alto dos baús e barris (`cliente/ClienteTriagem.java`, `blocos/TriagemEventos.java`): marca o baú (`frx_triagem` nos dados do bloco, nas duas metades do baú duplo). Com pelo menos um baú marcado no alcance, a mesa usa só os marcados. Armazéns do Sophisticated Storage não têm o botão (entram quando nenhum baú está marcado).
+- Biblioteca: página "Mesa de Triagem" no livro Terras, Clãs e Comércio (e o botão Barrar monstros no de terrenos).
+
+## 3.0.17 (27/11) — Minha conta melhor
+
+- `Missoes.emAndamentoJson` + `DetalheJogador`: a ficha manda as missões aceitas e não entregues (`missoes`: título, rank, objetivo, progresso, pronta, urgente, recompensa).
+- Site `/conta`: bloco "Missões em andamento" e contratos da Guilda (do `detalhe`, só para o dono), atalhos para as seções, títulos com ícone.
+- `/api/painel/skin`: usa primeiro a skin do SkinRestorer (`skinDoSkinRestorer` em `lib/publico.ts`); antes caía no Steve com contas offline.
+- Bestiário pessoal: `components/conta/bestiario.tsx` com o ovo da criatura (lista de entidades do mod) e ficha ao clicar (mod, tipo, link para imagens). `/api/painel/entidades` e `/api/painel/textura` liberados também para quem está logado na conta do site.
+
+## 3.0.16 (27/11) — Código do site pelo admin
+
+- `acesso/CodigoSiteAdmin.java`: `/frx site codigo <nick>` gera o código da conta do site para qualquer jogador que já entrou no servidor (vale 30 min), pela mesma rota do F9 (`/api/servidor/codigo-site`).
+
 ## 3.0.15 (27/11) — Escudos na progressão e prêmio de participação
 
 - `ClassesEquip.ESCUDOS_SUPERIORES`: classe dos escudos de energia do Superior Shields (Curios). `AneisUnicos` barra equipar acima do rank (`CurioEquipEvent`) e devolve à mochila os já postos (espaço `superior_shield`, a cada 2 s).

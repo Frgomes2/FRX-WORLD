@@ -246,6 +246,25 @@ public class RacasJogador {
     }
 
     public static void aplicar(ServerPlayer p) {
+        aplicarAtributos(p);
+        p.refreshDisplayName();
+        p.refreshTabListName();
+        Rede.CANAL.send(PacketDistributor.ALL.noArg(), visivel(p));
+    }
+
+    /** Testes automáticos: aplica a combinação no boneco (só atributos, sem avisar ninguém) e devolve os números somados. */
+    public static Map<String, Double> testarRaca(ServerPlayer p, String principal, String secundaria) {
+        CompoundTag d = dados(p);
+        d.putBoolean("escolheu", true);
+        d.putString("principal", principal);
+        d.putString("secundaria", secundaria == null ? "" : secundaria);
+        aplicarAtributos(p);
+        return NUM.getOrDefault(p.getUUID(), Map.of());
+    }
+
+    public static void esquecerTeste(ServerPlayer p) { NUM.remove(p.getUUID()); EFE.remove(p.getUUID()); }
+
+    private static void aplicarAtributos(ServerPlayer p) {
         String pr = principal(p), se = secundaria(p);
         Map<String, Double> t = escolheu(p) ? DefRacas.somar(pr, se) : Map.of();
         Set<String> e = escolheu(p) ? DefRacas.efeitos(pr, se) : Set.of();
@@ -263,9 +282,6 @@ public class RacasJogador {
         br.com.frxcode.frxworld.atributos.Apoth.definir(p, br.com.frxcode.frxworld.atributos.Apoth.MINING, "raca_mineracao", t.getOrDefault("mineracao", 0.0) / 100);
         br.com.frxcode.frxworld.atributos.Apoth.definir(p, br.com.frxcode.frxworld.atributos.Apoth.ARROW_DAMAGE, "raca_arco", t.getOrDefault("danoArco", 0.0) / 100);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
-        p.refreshDisplayName();
-        p.refreshTabListName();
-        Rede.CANAL.send(PacketDistributor.ALL.noArg(), visivel(p));
     }
 
     // ------------------------------------------------------------------ aparência

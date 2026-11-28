@@ -4,6 +4,7 @@ import { Moedas } from "@/components/itens";
 import { COR_RANK, ICONE_CLASSE, SeloRank, Skin } from "@/components/publico/jogadores";
 import { MapaPublico } from "@/components/publico/mapa";
 import { Vagalumes } from "@/components/publico/efeitos";
+import { ChefesDerrotados } from "@/components/conta/bestiario";
 
 const COR_CLASSE: Record<string, string> = {
   Guerreiro: "#c0563f", Arqueiro: "#6fae4e", Mago: "#5a8fe6", "Clérigo": "#e8d27a", Ladino: "#8f8f9c", Assassino: "#7a4fb5",
@@ -13,6 +14,8 @@ const ICONE_CRONICA_PADRAO = "✦";
 
 export type PersonagemConta = { vaga: number; nome: string; classe: string; raca: string; nivel: number; rank: string; emUso: boolean; temFicha: boolean };
 export type TerrenoConta = { x: number; z: number; largura: number; fundo: number; pago: number };
+export type MissaoConta = { id: string; titulo: string; rank: string; descricao: string; objetivo: string; tipo: string; prog: number; alvo: number; pronta: boolean; urgente: boolean; recompensa: string };
+export type ContratoConta = { texto: string; prog: number; alvo: number; pago: boolean };
 export type Posicoes = { fortes: number; ricos: number; conquistas: number; semana: number; mudou: number };
 
 const tempo = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
@@ -29,9 +32,9 @@ function Numero({ valor, rotulo, nota }: { valor: React.ReactNode; rotulo: strin
   );
 }
 
-function Bloco({ titulo, children, className = "" }: { titulo: string; children: React.ReactNode; className?: string }) {
+function Bloco({ titulo, children, className = "", id }: { titulo: string; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section className={`frx-surge rounded-2xl border border-pedra-700 bg-pedra-900 p-4 sm:p-5 ${className}`}>
+    <section id={id} className={`frx-surge scroll-mt-20 rounded-2xl border border-pedra-700 bg-pedra-900 p-4 sm:p-5 ${className}`}>
       <h2 className="mb-3 font-titulo text-lg text-ouro">{titulo}</h2>
       {children}
     </section>
@@ -39,9 +42,15 @@ function Bloco({ titulo, children, className = "" }: { titulo: string; children:
 }
 
 /** Página da conta do jogador: cabeçalho do personagem, jornada, história, coleção, dinheiro e terrenos. Tudo com o que o site já recebe. */
-export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, posicoes, banco, bolsa, terrenos, mapa }: {
+function Barra({ prog, alvo, cor = "bg-ouro" }: { prog: number; alvo: number; cor?: string }) {
+  const pct = Math.max(0, Math.min(100, (prog / Math.max(1, alvo)) * 100));
+  return <div className="h-2 overflow-hidden rounded-full border border-pedra-700 bg-pedra-950"><div className={`frx-enche h-full rounded-full ${cor}`} style={{ width: `${pct}%` }} /></div>;
+}
+
+export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, posicoes, banco, bolsa, terrenos, mapa, missoes, contratos }: {
   nick: string; perfil: PerfilPublico | null; personagens: PersonagemConta[]; vagaVista: number; xpProximo: number; posicoes: Posicoes;
   banco: number; bolsa: number; terrenos: TerrenoConta[]; mapa: DadosMapa | null;
+  missoes: MissaoConta[] | null; contratos: { dia: ContratoConta[]; semana: ContratoConta | null } | null;
 }) {
   const p = perfil;
   const corRank = COR_RANK[p?.rank ?? "F"] ?? "#8b8378";
@@ -115,8 +124,53 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
         </section>
       )}
 
+      {/* atalhos */}
+      <nav className="flex flex-wrap justify-center gap-2 text-sm">
+        {[["#missoes", "📜 Missões"], ["#jornada", "🗺 Jornada"], ["#expedicoes", "🧭 Expedições"], ["#habilidades", "✨ Habilidades"], ["#historia", "📖 História"], ["#bestiario", "☠ Bestiário"], ["#dinheiro", "🪙 Dinheiro"], ["#ficha", "🎒 Inventário"]].map(([h, t]) => (
+          <a key={h} href={h} className="rounded-full border border-pedra-700 bg-pedra-950/60 px-3 py-1 transition hover:border-ouro hover:text-ouro">{t}</a>
+        ))}
+      </nav>
+
+      {/* missões e contratos */}
+      <Bloco id="missoes" titulo={`📜 Missões em andamento${missoes?.length ? ` (${missoes.length})` : ""}`}>
+        {missoes === null ? <p className="text-sm text-pedra-500">As missões aparecem aqui depois que você jogar com este personagem.</p>
+          : missoes.length === 0 ? <p className="text-sm text-pedra-500">Nenhuma missão aceita agora. Pegue uma no quadro de missões da Guilda.</p> : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {missoes.map((m) => (
+              <li key={m.id} className={`frx-card rounded-xl border p-3 ${m.pronta ? "border-emerald-700 bg-emerald-950/30" : m.urgente ? "border-red-800 bg-red-950/30" : "border-pedra-700 bg-pedra-950/50"}`}>
+                <p className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-pergaminho">{m.urgente ? "⚠ " : ""}{m.titulo}</span>
+                  <span className="shrink-0 rounded border border-pedra-700 px-1.5 text-[11px] text-pedra-500">Rank {m.rank}</span>
+                </p>
+                <p className="mt-0.5 text-sm text-pergaminho/80">{m.tipo === "caca" ? "⚔" : "📦"} {m.objetivo}</p>
+                <div className="mt-2"><Barra prog={m.prog} alvo={m.alvo} cor={m.pronta ? "bg-emerald-500" : "bg-ouro"} /></div>
+                <p className="mt-1 flex justify-between text-xs text-pedra-500">
+                  <span>{m.prog} / {m.alvo}{m.pronta ? <b className="ml-1 text-emerald-300">· pronta para entregar!</b> : null}</span>
+                  <span className="text-right">🎁 {m.recompensa}</span>
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {contratos && (contratos.dia.length > 0 || contratos.semana) ? (
+          <div className="mt-4">
+            <p className="mb-2 text-xs uppercase tracking-wider text-pedra-500">Contratos da Guilda</p>
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              {[...contratos.dia.map((c) => ["Hoje", c] as const), ...(contratos.semana ? [["Semana", contratos.semana] as const] : [])].map(([q, c], i) => (
+                <li key={i} className={`rounded-lg border px-3 py-2 text-sm ${c.pago ? "border-emerald-800 bg-emerald-950/20" : "border-pedra-700 bg-pedra-950/40"}`}>
+                  <p className="text-[11px] text-pedra-500">{q}{c.pago ? " · ✔ pago" : ""}</p>
+                  <p className="mb-1">{c.texto}</p>
+                  <Barra prog={c.prog} alvo={c.alvo} cor={c.pago ? "bg-emerald-600" : "bg-sky-500"} />
+                  <p className="mt-0.5 text-right text-[11px] text-pedra-500">{Math.min(c.prog, c.alvo)} / {c.alvo}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </Bloco>
+
       {/* jornada */}
-      <Bloco titulo="Sua jornada">
+      <Bloco id="jornada" titulo="Sua jornada">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Numero valor={p?.stats ? tempo(p.stats.tempoJogoMin) : "—"} rotulo="tempo de jogo" />
           <Numero valor={p?.stats ? milhar(p.stats.mobsMortos) : "—"} rotulo="monstros derrotados" />
@@ -145,7 +199,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
 
       {/* expedições e habilidades */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <Bloco titulo="🧭 Suas expedições" className="relative overflow-hidden">
+        <Bloco id="expedicoes" titulo="🧭 Suas expedições" className="relative overflow-hidden">
           {p?.expedicoes && p.expedicoes.participacoes > 0 ? (
             <>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -173,7 +227,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
           )}
         </Bloco>
 
-        <Bloco titulo={`✨ Suas habilidades${p?.totalHabilidades ? ` (${p.habilidades.length} de ${p.totalHabilidades})` : ""}`}>
+        <Bloco id="habilidades" titulo={`✨ Suas habilidades${p?.totalHabilidades ? ` (${p.habilidades.length} de ${p.totalHabilidades})` : ""}`}>
           {p?.habilidades.length ? (
             <ul className="grid gap-2 sm:grid-cols-2">
               {[...p.habilidades].sort((a, b) => Number(b.ultimate) - Number(a.ultimate) || b.nivel - a.nivel).slice(0, 8).map((h) => (
@@ -193,7 +247,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
 
       <div className="grid gap-5 lg:grid-cols-2">
         {/* história */}
-        <Bloco titulo="Sua história">
+        <Bloco id="historia" titulo="📖 Sua história">
           {p?.historico.length ? (
             <ol className="relative ml-2 space-y-3 border-l border-pedra-700 pl-5">
               {p.historico.slice(0, 12).map((h, i) => (
@@ -209,7 +263,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
 
         <div className="space-y-5">
           {/* coleção */}
-          <Bloco titulo="Bestiário pessoal">
+          <Bloco id="bestiario" titulo="☠ Bestiário pessoal">
             {p?.colecao && p.colecao.total > 0 ? (
               <>
                 <p className="mb-1 flex justify-between text-sm"><span><b className="text-ouro">{p.colecao.criaturas}</b> de {p.colecao.total} criaturas derrotadas</span>
@@ -219,14 +273,14 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
                 </div>
                 {p.colecao.proximoMarco > p.colecao.criaturas ? <p className="mt-1 text-xs text-pedra-500">Faltam {p.colecao.proximoMarco - p.colecao.criaturas} para o próximo marco ({p.colecao.proximoMarco}).</p> : null}
                 {p.colecao.chefes.length ? (
-                  <p className="mt-3 flex flex-wrap gap-1.5">{p.colecao.chefes.map((c) => <span key={c} className="rounded-md border border-red-900 bg-red-950/40 px-2 py-0.5 text-xs text-red-200">☠ {c}</span>)}</p>
+                  <ChefesDerrotados nomes={p.colecao.chefes} />
                 ) : <p className="mt-2 text-xs text-pedra-500">Nenhum chefe derrotado ainda.</p>}
               </>
             ) : <p className="text-sm text-pedra-500">Derrote criaturas para começar a sua coleção.</p>}
           </Bloco>
 
           {/* reputação */}
-          <Bloco titulo="Reputação nos reinos">
+          <Bloco titulo="👑 Reputação nos reinos">
             {p?.reputacao.length ? (
               <ul className="space-y-2">
                 {p.reputacao.map((r) => (
@@ -242,7 +296,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
       </div>
 
       {/* dinheiro e terrenos */}
-      <Bloco titulo="Dinheiro e terrenos">
+      <Bloco id="dinheiro" titulo="🪙 Dinheiro e terrenos">
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-pedra-700 bg-pedra-900/80 px-4 py-3">
             <p className="text-xs uppercase tracking-wider text-pedra-500">Na bolsa de {p?.personagem || nick}</p>

@@ -296,8 +296,8 @@ hash = "dd7c74c71d3facf74a684055b546cef5430b06b18dfe85cf8761b61ee9c92881"
 metafile = true
 
 [[files]]
-file = "mods/frxworld-3.0.15.jar"
-hash = "7cb54b5787ae14c5bfb4bed7e64b86a8650ee47d078c935a0ec02f8cd695fd50"
+file = "mods/frxworld-3.0.31.jar"
+hash = "2a01a7b4cb2774c63b1ae45facc3d9ffea8150f415e2f4facc6e264e710f7c44"
 
 [[files]]
 file = "mods/ftb-library-forge.pw.toml"

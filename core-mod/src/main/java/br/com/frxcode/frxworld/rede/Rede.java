@@ -114,6 +114,8 @@ public final class Rede {
                 .encoder(AbrirMenu::codificar).decoder(AbrirMenu::decodificar).consumerMainThread(AbrirMenu::tratar).add();
         CANAL.messageBuilder(AcaoMenu.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(AcaoMenu::codificar).decoder(AcaoMenu::decodificar).consumerMainThread(AcaoMenu::tratar).add();
+        CANAL.messageBuilder(AcaoCraft.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(AcaoCraft::codificar).decoder(AcaoCraft::decodificar).consumerMainThread(AcaoCraft::tratar).add();
     }
 
     private static String titulo(DadosJogador d) { String t = d.titulo(); return t == null ? "" : t.length() > 60 ? t.substring(0, 60) : t; }

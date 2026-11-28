@@ -20,7 +20,9 @@ public final class Progressao {
 
     /** XP necessária para sair de um nível e ir ao próximo. */
     public static long xpParaProximo(int nivel) {
-        return Math.max(1, Math.round(ConfigJogo.xpBase() * Math.pow(nivel, ConfigJogo.xpExpoente())));
+        int dificil = ConfigJogo.nivelDificil();
+        double alto = nivel > dificil ? 1 + ConfigJogo.xpExtraPorNivel() * (nivel - dificil) : 1;   // acima do nível 50: bem mais XP por nível
+        return Math.max(1, Math.round(ConfigJogo.xpBase() * Math.pow(nivel, ConfigJogo.xpExpoente()) * alto));
     }
 
     /** XP que um mob dá ao morrer. */
@@ -64,6 +66,7 @@ public final class Progressao {
         if (bonusUnica > 0) quantidade = Math.max(1, Math.round(quantidade * (1 + bonusUnica)));
         if (br.com.frxcode.frxworld.aventura.Esferas.xpEmDobro(jogador)) quantidade *= 2;   // desejo "Glória ao clã"
         if (br.com.frxcode.frxworld.aventura.SalaTempo.dentro(jogador)) quantidade *= 2;   // Sala do Tempo
+        Registro.xp(jogador, quantidade);
         DadosJogador d = dados(jogador);
         int maximo = ConfigJogo.nivelMaximo();
         int nivel = d.nivel();
@@ -97,6 +100,7 @@ public final class Progressao {
     }
 
     public static void enviarAoPainel(ServerPlayer jogador, boolean morreu) {
+        if (jogador instanceof net.minecraftforge.common.util.FakePlayer) return;   // bonecos dos testes e de outros mods não vão para o painel
         DadosJogador d = dados(jogador);
         PainelApi.enviarProgresso(jogador.getUUID(), jogador.getGameProfile().getName(),
                 d.nivel(), d.xp(), Guilda.rank(jogador), morreu, d.classe(),

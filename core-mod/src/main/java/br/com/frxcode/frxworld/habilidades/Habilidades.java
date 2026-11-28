@@ -381,6 +381,14 @@ public class Habilidades {
         return ate10 * (Math.min(n, 10) - 1) + depois * Math.max(0, n - 10);
     }
 
+    /** Testes automáticos: executa a habilidade direto (sem custo, recarga nem barra). Exceções sobem para o teste. */
+    public static boolean testarHabilidade(ServerPlayer p, HabilidadeDef h) { return executar(p, h, 1); }
+
+    /** Testes automáticos: esquece o boneco (recargas, invocações, combate). */
+    public static void esquecerTeste(ServerPlayer p) {
+        recargas.remove(p.getUUID()); ultimoCombate.remove(p.getUUID()); ultimoEnviado.remove(p.getUUID()); invocados.remove(p.getUUID());
+    }
+
     private static boolean executar(ServerPlayer p, HabilidadeDef h, int nivelHab) {
         double mult = (1 + 0.03 * (Progressao.dados(p).nivel() - 1)) * (1 + ganho(nivelHab, 0.08, 0.03)) * Talentos.fator(p, Talentos.Atributo.DANO_HAB);
         if (h.efeito().startsWith("frx:")) {

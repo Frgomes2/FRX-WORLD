@@ -325,8 +325,64 @@ public final class Lojas {
         return new MerchantOffer(preco(cobre), item, 9999, 2, 0f);
     }
 
-    /** O jogador vende o saque das aventuras. */
-    static List<MerchantOffer> comprador() {
+    /** O jogador vende o saque das aventuras (com a trava contra brecha de preço). */
+    static List<MerchantOffer> comprador() { return limitarCompra(comprador0()); }
+
+    // ------------------------------------------------------------------ trava contra brecha (achada pelo /frx teste lojas)
+
+    private static long valorMoedas(ItemStack s) {
+        return !s.isEmpty() && s.getItem() instanceof br.com.frxcode.frxworld.moedas.ItemMoeda m ? (long) m.valor() * s.getCount() : 0;
+    }
+
+    private static java.util.Map<Item, Double> menores = java.util.Map.of();
+    private static long menoresEm;
+
+    /** Menor preço por unidade que um jogador pode pagar em qualquer loja (com o desconto máximo de 50%). Guardado por 10 min. */
+    private static java.util.Map<Item, Double> menoresPrecosDeVenda() {
+        long agora = System.currentTimeMillis();
+        if (agora - menoresEm < 600_000 && !menores.isEmpty()) return menores;
+        java.util.Map<Item, Double> m = new java.util.HashMap<>();
+        double fc = fatorCompra;
+        fatorCompra = 1;
+        try {
+            List<MerchantOffer> todas = new ArrayList<>(mercador(0.5, 5, "", Integer.MAX_VALUE));
+            todas.addAll(blocos(0.5));
+            todas.addAll(basicos(false, 0.5)); todas.addAll(basicos(true, 0.5));
+            for (int nivel : TIER_NIVEL) { todas.addAll(forja(false, nivel, 0.5)); todas.addAll(forja(true, nivel, 0.5)); }
+            for (MerchantOffer o : todas) {
+                long pago = valorMoedas(o.getBaseCostA()) + valorMoedas(o.getCostB());
+                ItemStack r = o.getResult();
+                if (pago <= 0 || r.isEmpty() || valorMoedas(r) > 0) continue;
+                m.merge(r.getItem(), (double) pago / r.getCount(), Math::min);
+            }
+            net.minecraft.server.MinecraftServer s = net.minecraftforge.server.ServerLifecycleHooks.getCurrentServer();
+            if (s != null)
+                for (List<Catalogo.Entrada> l : List.of(Catalogo.comidas(s), Catalogo.utilidades(s), Catalogo.armas(s), Catalogo.armaduras(s)))
+                    for (Catalogo.Entrada e : l) m.merge(e.item(), Math.max(1, Math.round(e.preco() * 0.5)) / (double) Math.max(1, e.qtd()), Math::min);
+        } finally { fatorCompra = fc; }
+        menores = m;
+        menoresEm = agora;
+        return m;
+    }
+
+    /** O comprador nunca paga por unidade mais que 90% do menor preço que o item custa em alguma loja: comprar e revender não dá lucro. */
+    private static List<MerchantOffer> limitarCompra(List<MerchantOffer> l) {
+        java.util.Map<Item, Double> menor = menoresPrecosDeVenda();
+        List<MerchantOffer> fora = new ArrayList<>();
+        for (MerchantOffer o : l) {
+            ItemStack dado = o.getBaseCostA();
+            long paga = valorMoedas(o.getResult());
+            Double min = menor.get(dado.getItem());
+            if (min == null || paga <= 0) { fora.add(o); continue; }
+            long teto = (long) Math.floor(min * 0.9 * dado.getCount());
+            if (paga <= teto) { fora.add(o); continue; }
+            if (teto < 1) continue;   // nem 1 cobre: sai da lista
+            fora.add(new MerchantOffer(dado.copy(), preco((int) teto), o.getMaxUses(), o.getXp(), o.getPriceMultiplier()));
+        }
+        return fora;
+    }
+
+    private static List<MerchantOffer> comprador0() {
         if (!painelComprador.isEmpty()) return doPainel(painelComprador, true);
         List<MerchantOffer> l = new ArrayList<>();
         l.add(compra(Items.ROTTEN_FLESH, 16, 3));

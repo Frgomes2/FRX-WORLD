@@ -211,6 +211,7 @@ public class Expedicao {
         historico = new JsonArray();
         CENTROS.clear();
         USADAS.clear();
+        MASMORRAS.clear();
         servidor = s;
         if (!Files.exists(arquivoEstado)) return;
         try {
@@ -231,6 +232,8 @@ public class Expedicao {
                 for (com.google.gson.JsonElement x : e.getValue().getAsJsonArray()) l.add(x.getAsString());
                 USADAS.put(Integer.parseInt(e.getKey()), l);
             }
+            if (o.has("masmorras")) for (Map.Entry<String, com.google.gson.JsonElement> e : o.getAsJsonObject("masmorras").entrySet())
+                MASMORRAS.put(Integer.parseInt(e.getKey()), e.getValue().getAsJsonObject());
             if (o.has("centros")) for (Map.Entry<String, com.google.gson.JsonElement> e : o.getAsJsonObject("centros").entrySet()) {
                 JsonArray a = e.getValue().getAsJsonArray();
                 CENTROS.put(Integer.parseInt(e.getKey()), new int[]{a.get(0).getAsInt(), a.get(1).getAsInt()});
@@ -268,6 +271,9 @@ public class Expedicao {
         JsonObject us = new JsonObject();
         for (Map.Entry<Integer, List<String>> e : USADAS.entrySet()) { JsonArray a = new JsonArray(); e.getValue().forEach(a::add); us.add(String.valueOf(e.getKey()), a); }
         o.add("usadas", us);
+        JsonObject ms = new JsonObject();
+        for (Map.Entry<Integer, JsonObject> e : MASMORRAS.entrySet()) if (e.getKey() >= numero - 12) ms.add(String.valueOf(e.getKey()), e.getValue());
+        o.add("masmorras", ms);
         try { Files.writeString(arquivoEstado, GSON.toJson(o), StandardCharsets.UTF_8); }
         catch (Exception e) { FrxWorld.LOG.warn("Expedição: não consegui gravar: {}", e.toString()); }
     }
@@ -592,6 +598,14 @@ public class Expedicao {
         if (volta != null && voltaDe == numero)
             br.com.frxcode.frxworld.protecao.MapaJm.mostrarEm(p, dim, "expedicao_volta", volta.getX() - 3, volta.getZ() - 3, volta.getX() + 3, volta.getZ() + 3, 0x2E7D32, 0.6f,
                     "⇦ Mundo principal", "Pórtico de volta ao mundo principal");
+        JsonObject ms = MASMORRAS.get(numero);
+        if (ms != null) {
+            int mx = ms.get("x").getAsInt(), mz = ms.get("z").getAsInt();
+            String nome = ms.get("nome").getAsString();
+            br.com.frxcode.frxworld.protecao.MapaJm.mostrarEm(p, dim, "expedicao_masmorra", mx - 40, mz - 40, mx + 40, mz + 40, 0xB71C1C, 0.35f,
+                    "⚔ " + nome, "Masmorra desta expedição: " + nome);
+            p.sendSystemMessage(Component.literal("⚔ Masmorra desta expedição: " + nome + " — marcada em vermelho no seu mapa (perto de " + mx + ", " + mz + ").").withStyle(ChatFormatting.RED));
+        }
         int cx = centroX(numero), cz = centroZ(numero);
         br.com.frxcode.frxworld.protecao.MapaJm.mostrarEm(p, dim, "expedicao_area", cx - RAIO, cz - RAIO, cx + RAIO - 1, cz + RAIO - 1, 0xD4A93A, 0.03f,
                 "Expedição #" + numero, "Área da expedição #" + numero + " (2000 × 2000)");
@@ -728,6 +742,7 @@ public class Expedicao {
         if (t % 20 != 0 || numero == 0) return;
 
         if (n != null && ativa) {
+            if (t % 60 == 0) povoarMonstros(n);
             contarJogadores(s, n, agora);
             if (t % 100 == 0) procurarEstruturas(n);
             if (t % 1200 == 0 && sujo) { sujo = false; enviar(s, numero, inicio, proxima, 0); }
@@ -769,6 +784,10 @@ public class Expedicao {
         // pré-geração: área atual e depois a próxima, só com o servidor vazio
         if (t % 1200 == 0 && s.getPlayerCount() == 0) preGerar(s, agora);
         if (t % 40 == 0 && s.getPlayerCount() == 0 && !FILA.isEmpty()) colocarUma(s);
+        // masmorra garantida (com o servidor vazio): da atual e da próxima, quando a área já foi pré-gerada
+        if (t % 200 == 0 && s.getPlayerCount() == 0)
+            for (int a : new int[]{numero, numero + 1})
+                if (pronta >= a && !MASMORRAS.containsKey(a) && TENTOU_MASMORRA.getOrDefault(a, 0) < 3) { colocarMasmorra(s, a); break; }
     }
 
     private static void preGerar(MinecraftServer s, long agora) {
@@ -946,6 +965,150 @@ public class Expedicao {
             gravar();
             FrxWorld.LOG.info("Expedição: {} estruturas extras de mods na área #{} ({} mods diferentes)", usadas.size(), povoando,
                     usadas.stream().map(x -> x.substring(0, x.indexOf(':'))).distinct().count());
+        }
+    }
+
+    // ------------------------------------------------------------------ masmorra garantida (marcada no mapa)
+
+    /** Mods de masmorras e construções com chefe ou muitos monstros: uma delas é a masmorra de cada expedição. */
+    private static final java.util.Set<String> MODS_MASMORRA = java.util.Set.of("dungeons_arise", "dungeons_enhanced", "betterdungeons", "cataclysm",
+            "mowziesmobs", "idas", "born_in_chaos_v1", "graveyard", "dungeonnowloading", "iceandfire", "samurai_dynasty", "betterdeserttemples", "betterjungletemples");
+    private static final String[] PALAVRAS_MASMORRA = {"dungeon", "tower", "castle", "fortress", "keep", "temple", "crypt", "catacomb", "lair", "citadel",
+            "cathedral", "monastery", "prison", "mausoleum", "labyrinth", "sanctum", "factory", "arena", "palace", "stronghold", "pyramid", "ziggurat",
+            "ruins", "shrine", "manor", "mansion", "bastion", "outpost", "colosseum", "cave", "den", "hideout", "abyss", "forge", "spire", "citadel"};
+
+    /** Estrutura com cara de masmorra (nome com torre, castelo, cripta...) e não uma pequena (cova, poço, acampamento). */
+    private static boolean pareceMasmorra(String id) {
+        String p = id.substring(id.indexOf(':') + 1).toLowerCase(java.util.Locale.ROOT);
+        if (p.contains("small") || p.contains("tiny") || p.contains("mini") || p.contains("grave") && !p.contains("crypt")) return false;
+        for (String w : PALAVRAS_MASMORRA) if (p.contains(w)) return true;
+        return false;
+    }
+
+    /** Masmorra de cada área: id, nome, x, z. */
+    private static final Map<Integer, JsonObject> MASMORRAS = new HashMap<>();
+    private static final Map<Integer, Integer> TENTOU_MASMORRA = new HashMap<>();
+
+    /**
+     * Põe a masmorra da área: uma estrutura de mod de masmorra, entre 250 e 650 blocos do centro, sempre diferente das últimas
+     * expedições (as usadas nas últimas 12 vão para o fim da fila). Carrega os chunks em volta antes (a área já foi pré-gerada).
+     */
+    private static boolean colocarMasmorra(MinecraftServer s, int area) {
+        ServerLevel nivel = s.getLevel(MUNDO);
+        if (nivel == null) return false;
+        TENTOU_MASMORRA.merge(area, 1, Integer::sum);
+        java.util.Set<String> recentes = new java.util.HashSet<>();
+        for (Map.Entry<Integer, JsonObject> e : MASMORRAS.entrySet()) if (e.getKey() != area) recentes.add(familia(e.getValue().get("id").getAsString()));
+        java.util.Random r = new java.util.Random(area * 31337L + TENTOU_MASMORRA.get(area));
+        // primeiro as que têm cara de masmorra de verdade (torre, castelo, cripta...), nunca vistas; depois o resto; repetidas no fim
+        List<String> novasBoas = new ArrayList<>(), novas = new ArrayList<>(), velhas = new ArrayList<>();
+        for (String id : candidatas(s)) {
+            if (!MODS_MASMORRA.contains(id.substring(0, id.indexOf(':')))) continue;
+            if (recentes.contains(familia(id))) velhas.add(id);
+            else if (pareceMasmorra(id)) novasBoas.add(id);
+            else novas.add(id);
+        }
+        java.util.Collections.shuffle(novasBoas, r);
+        java.util.Collections.shuffle(novas, r);
+        java.util.Collections.shuffle(velhas, r);
+        List<String> ordem = new ArrayList<>(novasBoas);
+        ordem.addAll(novas);
+        ordem.addAll(velhas);
+        if (ordem.isEmpty()) { FrxWorld.LOG.warn("Expedição: nenhuma estrutura de masmorra dos mods encontrada"); return false; }
+        int cx = centroX(area), cz = centroZ(area), i = 0;
+        for (int lugar = 0; lugar < 3; lugar++) {
+            double ang = r.nextDouble() * Math.PI * 2, d = 250 + r.nextDouble() * 400;
+            int x = cx + (int) (Math.cos(ang) * d), z = cz + (int) (Math.sin(ang) * d);
+            int ccx = x >> 4, ccz = z >> 4;
+            for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) nivel.getChunk(ccx + dx, ccz + dz);
+            for (int tentativa = 0; tentativa < 20 && i < ordem.size(); tentativa++, i++) {
+                String id = ordem.get(i);
+                int ok;
+                try { ok = s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withSuppressedOutput(),
+                        "execute in " + MUNDO.location() + " run place structure " + id + " " + x + " 64 " + z); }
+                catch (Exception e) { ok = 0; }
+                if (ok <= 0) continue;
+                JsonObject m = new JsonObject();
+                m.addProperty("id", id);
+                m.addProperty("nome", nomeEstrutura(new ResourceLocation(id)));
+                m.addProperty("x", x);
+                m.addProperty("z", z);
+                MASMORRAS.put(area, m);
+                USADAS.computeIfAbsent(area, k -> new ArrayList<>()).add(id);
+                if (area == povoando) FAMILIAS_AGORA.add(familia(id));
+                gravar();
+                FrxWorld.LOG.info("Expedição #{}: masmorra {} em {}, {}", area, id, x, z);
+                return true;
+            }
+        }
+        FrxWorld.LOG.warn("Expedição #{}: não consegui pôr a masmorra (tentativa {})", area, TENTOU_MASMORRA.get(area));
+        return false;
+    }
+
+    // ------------------------------------------------------------------ mais monstros, de todos os mods
+
+    /** Quantos monstros manter em volta de cada jogador (48 blocos). O mundo normal fica bem abaixo disso. */
+    private static final int MONSTROS_ALVO = 30, MONSTROS_RAIO = 48;
+    private static final java.util.Set<String> MONSTROS_FORA = java.util.Set.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian",
+            "minecraft:giant", "minecraft:ghast", "minecraft:shulker", "minecraft:vex", "minecraft:guardian", "minecraft:endermite", "minecraft:silverfish", "minecraft:illusioner");
+    private static List<EntityType<?>> poolMonstros;
+    private static final java.util.Set<EntityType<?>> MONSTROS_RUINS = new java.util.HashSet<>();
+
+    /** Todos os monstros do jogo e dos mods que andam em terra (sem chefes, sem os do servidor e sem os de água ou lava). */
+    private static List<EntityType<?>> poolMonstros() {
+        if (poolMonstros != null) return poolMonstros;
+        List<EntityType<?>> l = new ArrayList<>();
+        for (EntityType<?> t : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+            if (t.getCategory() != net.minecraft.world.entity.MobCategory.MONSTER || t.is(net.minecraftforge.common.Tags.EntityTypes.BOSSES)) continue;
+            ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(t);
+            if (FrxWorld.MOD_ID.equals(id.getNamespace()) || "easy_npc".equals(id.getNamespace()) || MONSTROS_FORA.contains(id.toString())) continue;
+            var lugar = net.minecraft.world.entity.SpawnPlacements.getPlacementType(t);
+            if (lugar == net.minecraft.world.entity.SpawnPlacements.Type.IN_WATER || lugar == net.minecraft.world.entity.SpawnPlacements.Type.IN_LAVA) continue;
+            l.add(t);
+        }
+        poolMonstros = l;
+        FrxWorld.LOG.info("Expedição: {} tipos de monstro (de todos os mods) para reforçar a área", l.size());
+        return l;
+    }
+
+    /** Chão perto da altura y (para quem está em caverna): bloco firme embaixo e dois livres em cima. */
+    private static int chao(ServerLevel n, int x, int y, int z) {
+        for (int yy = y + 6; yy >= y - 10; yy--) {
+            BlockPos b = new BlockPos(x, yy, z);
+            if (n.getBlockState(b.below()).isFaceSturdy(n, b.below(), net.minecraft.core.Direction.UP) && n.getBlockState(b).isAir() && n.getBlockState(b.above()).isAir()) return yy;
+        }
+        return Integer.MIN_VALUE;
+    }
+
+    /** A cada 3 s: em volta de cada jogador, completa até MONSTROS_ALVO com monstros sorteados entre todos os mods (até 3 de cada vez). */
+    private static void povoarMonstros(ServerLevel n) {
+        List<EntityType<?>> pool = poolMonstros();
+        if (pool.isEmpty()) return;
+        net.minecraft.util.RandomSource r = n.random;
+        for (ServerPlayer p : n.players()) {
+            if (p.isSpectator() || p.isCreative()) continue;
+            int perto = n.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(MONSTROS_RAIO), m -> m instanceof net.minecraft.world.entity.monster.Enemy).size();
+            for (int k = 0; k < Math.min(3, MONSTROS_ALVO - perto); k++) {
+                double ang = r.nextDouble() * Math.PI * 2, d = 20 + r.nextDouble() * 20;
+                int x = (int) Math.floor(p.getX() + Math.cos(ang) * d), z = (int) Math.floor(p.getZ() + Math.sin(ang) * d);
+                if (!dentro(x, z) || !n.hasChunkAt(new BlockPos(x, 64, z))) continue;
+                if (volta != null && volta.distSqr(new BlockPos(x, volta.getY(), z)) < 32 * 32) continue;   // a chegada fica tranquila
+                int sup = n.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                int y = Math.abs(p.getBlockY() - sup) > 12 ? chao(n, x, p.getBlockY(), z) : sup;
+                if (y == Integer.MIN_VALUE) continue;
+                EntityType<?> t = pool.get(r.nextInt(pool.size()));
+                if (MONSTROS_RUINS.contains(t)) continue;
+                net.minecraft.world.entity.Entity e;
+                try { e = t.create(n); } catch (Exception ex) { MONSTROS_RUINS.add(t); continue; }
+                if (!(e instanceof net.minecraft.world.entity.Mob m)) { MONSTROS_RUINS.add(t); continue; }
+                m.moveTo(x + 0.5, y, z + 0.5, r.nextFloat() * 360, 0);
+                if (m.getMaxHealth() > 150) { MONSTROS_RUINS.add(t); continue; }   // mini-chefe sem marca de chefe: fica para as masmorras
+                if (!n.noCollision(m) || n.containsAnyLiquid(m.getBoundingBox())) continue;
+                try { m.finalizeSpawn(n, n.getCurrentDifficultyAt(m.blockPosition()), net.minecraft.world.entity.MobSpawnType.NATURAL, null, null); }
+                catch (Exception ex) { MONSTROS_RUINS.add(t); continue; }
+                m.getPersistentData().putBoolean("frx_exp_extra", true);
+                n.addFreshEntity(m);
+            }
         }
     }
 
@@ -1137,6 +1300,17 @@ public class Expedicao {
                     montarFila(c.getSource().getServer(), numero);
                     c.getSource().sendSuccess(() -> Component.literal("Espalhando " + FILA.size() + " estruturas na expedição #" + numero + " (uma a cada 2 s, com o servidor vazio). Acompanhe no log."), true);
                     return 1;
+                }))
+                .then(Commands.literal("masmorra").requires(c -> c.hasPermission(2)).executes(c -> {
+                    if (numero == 0) { c.getSource().sendFailure(Component.literal("Ainda não há expedição.")); return 0; }
+                    MASMORRAS.remove(numero);   // a contagem de tentativas continua: cada vez sorteia outra
+                    boolean ok = colocarMasmorra(c.getSource().getServer(), numero);
+                    ServerLevel nv = c.getSource().getServer().getLevel(MUNDO);
+                    if (ok && nv != null) for (ServerPlayer p : nv.players()) marcarNaExpedicao(p);
+                    JsonObject m = MASMORRAS.get(numero);
+                    c.getSource().sendSuccess(() -> Component.literal(ok ? "Masmorra da expedição #" + numero + ": " + m.get("nome").getAsString() + " em " + m.get("x").getAsInt() + ", " + m.get("z").getAsInt()
+                            : "Não consegui colocar uma masmorra agora (veja o log)."), true);
+                    return ok ? 1 : 0;
                 }))
                 .then(Commands.literal("novocentro").requires(c -> c.hasPermission(2)).executes(c -> {
                     if (numero == 0) { c.getSource().sendFailure(Component.literal("Ainda não há expedição.")); return 0; }

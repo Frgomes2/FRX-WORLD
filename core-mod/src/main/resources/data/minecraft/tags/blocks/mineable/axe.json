@@ -1,1 +1,7 @@
-{ "replace": false, "values": [ "frxworld:quadro_missoes" ] }
+{
+  "replace": false,
+  "values": [
+    "frxworld:quadro_missoes",
+    "frxworld:mesa_triagem"
+  ]
+}

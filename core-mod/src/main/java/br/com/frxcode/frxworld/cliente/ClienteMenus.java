@@ -17,6 +17,11 @@ public final class ClienteMenus {
     public static void abrir(AbrirMenu msg) {
         Minecraft mc = Minecraft.getInstance();
         if (msg.tipo().equals("marcador")) { MarcadorMapa.tratar(msg.dados()); return; }
+        if (msg.tipo().equals("triagem")) { ClienteTriagem.receber(msg.dados()); return; }
+        if (msg.tipo().equals("mesa")) {   // Mesa de Triagem: abre só no clique na mesa; depois só atualiza a tela aberta
+            if (mc.screen instanceof TelaMesa t) t.atualizar(msg.dados()); else TelaMesa.pendente = msg.dados();   // a tela (menu) abre pelo servidor
+            return;
+        }   // estado do botão Triagem do baú aberto
         if (msg.tipo().equals("x1")) {
             if (msg.dados().getBoolean("fechar")) { if (mc.screen instanceof TelaX1) mc.setScreen(null); return; }   // o duelo começou
             if (mc.screen instanceof TelaX1 t) t.atualizar(msg.dados());

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { contaLogada } from "@/lib/conta-site";
 import { FichaJogador } from "../admin/jogadores/[uuid]/ficha";
 import { BotaoSair, EntrarConta } from "./entrar";
-import { PainelConta } from "./painel";
+import { PainelConta, type ContratoConta, type MissaoConta } from "./painel";
 import { dadosPublicos, mapaPublico, perfilPublico } from "@/lib/publico";
 import { lerConfig, xpParaProximo } from "@/lib/config-jogo";
 import { Casca, CabecaPagina, Miolo } from "@/components/publico/casca";
@@ -78,6 +78,10 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
     semana: meu?.semana ?? 0, mudou: meu?.mudou ?? 0,
   };
   const mapa = terrenos.length ? mapaPublico() : null;
+  // missões aceitas e contratos da Guilda, da ficha que o jogo manda (só para o dono da conta)
+  const ficha = ((vendo ? vendo.detalhe : j.detalhe) ?? null) as { missoes?: MissaoConta[]; contratos?: { dia?: ContratoConta[]; semana?: ContratoConta } } | null;
+  const missoes = ficha && Array.isArray(ficha.missoes) ? ficha.missoes : null;
+  const contratos = ficha?.contratos ? { dia: Array.isArray(ficha.contratos.dia) ? ficha.contratos.dia : [], semana: ficha.contratos.semana ?? null } : null;
 
   return (
     <Casca pagina="conta" inicial={dados}>
@@ -92,9 +96,10 @@ export default async function ContaPage({ searchParams }: { searchParams: Promis
         personagens={personagens.map((p) => ({ vaga: p.vaga, nome: p.nome || j.nick, classe: p.classe, raca: p.raca, nivel: p.nivel, rank: p.rank, emUso: p.emUso, temFicha: p.emUso || !!p.base }))}
         xpProximo={config ? xpParaProximo(config, perfil?.nivel ?? j.nivel) : 1}
         posicoes={posicoes} banco={j.banco} bolsa={vendo && retrato ? retrato.moedas ?? 0 : j.moedas} terrenos={terrenos} mapa={mapa}
+        missoes={missoes} contratos={contratos}
       />
 
-      <h2 className="mb-2 mt-8 font-titulo text-lg text-ouro">Inventário e ficha completa</h2>
+      <h2 id="ficha" className="mb-2 mt-8 scroll-mt-20 font-titulo text-lg text-ouro">🎒 Inventário e ficha completa</h2>
       <p className="mb-4 rounded-md border border-pedra-700 bg-pedra-900 px-3 py-2 text-sm text-pedra-500">
         {vendo ? <>Você está vendo <b className="text-pergaminho">{vendo.nome || j.nick}</b>, que não está em uso. </> : null}
         Esta ficha é um retrato {quando ? `de ${quando.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : "da última vez em que você jogou"}: ela se atualiza enquanto você joga. Aqui é só consulta; nada muda no jogo por esta página.

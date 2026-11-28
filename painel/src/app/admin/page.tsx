@@ -1,6 +1,10 @@
 import { personagensGuardados, porPersonagem } from "@/lib/personagens";
 import { prisma } from "@/lib/prisma";
 import { VisaoAoVivo, type DadosBanco } from "./visao/visao-ao-vivo";
+import { CartaoTestes } from "./visao/testes";
+import { ultimoTeste } from "@/lib/testes";
+
+export const dynamic = "force-dynamic";
 
 export default async function VisaoGeral() {
   const [jogadores, ativos, convitesLivres, todos, masmorras] = await Promise.all([
@@ -42,6 +46,7 @@ export default async function VisaoGeral() {
     <>
       <h1 className="font-titulo text-3xl">Visão geral</h1>
       <p className="mb-6 text-pedra-500">O reino ao vivo: atualiza sozinho a cada 10 segundos.</p>
+      <CartaoTestes r={ultimoTeste()} />
       <VisaoAoVivo banco={dados} />
     </>
   );

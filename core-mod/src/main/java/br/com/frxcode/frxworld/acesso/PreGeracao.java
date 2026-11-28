@@ -31,7 +31,8 @@ public class PreGeracao {
 
     @SubscribeEvent
     public void aoEntrar(PlayerEvent.PlayerLoggedInEvent ev) {
-        if (ev.getEntity().getServer() != null) pausar(ev.getEntity().getServer());
+        // sempre manda pausar: uma tarefa nova (Expedição) pode ter começado enquanto já estava marcado como pausado
+        if (ev.getEntity().getServer() != null) { pausado = false; pausar(ev.getEntity().getServer()); }
     }
 
     @SubscribeEvent

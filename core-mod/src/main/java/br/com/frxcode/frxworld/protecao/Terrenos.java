@@ -256,6 +256,31 @@ public class Terrenos {
     /** Pode usar coisas (e mexer nos bichos) neste ponto? Fora de terreno, sempre. */
     public static boolean podeUsar(Entity quem, BlockPos pos) { return pode(quem.level(), pos, quem, USAR); }
 
+    /** Esta pessoa (pelo UUID, mesmo fora do jogo) pode usar coisas neste ponto? (Mesa de Triagem automática) */
+    public static boolean podeUsarComo(UUID quem, BlockPos pos) {
+        UUID d = donoDe(pos);
+        if (d == null || d.equals(quem)) return true;
+        Dono dn = DONOS.get(d);
+        return dn != null && (dn.publico || (dn.permissao(quem) & USAR) != 0);
+    }
+
+    /** Pode quebrar blocos neste ponto? (testes automáticos) */
+    public static boolean podeQuebrar(Entity quem, BlockPos pos) { return pode(quem.level(), pos, quem, QUEBRAR); }
+
+    /** Dono do terreno neste ponto, ou null. (testes automáticos) */
+    public static UUID donoNoPonto(BlockPos pos) { return donoDe(pos); }
+
+    /** Centro {x, z} de um terreno particular (de dono que não abriu para todos), para os testes automáticos; null se não há. */
+    public static int[] loteDeTeste() {
+        for (Lote l : LOTES) {
+            if (l.dono == null) continue;
+            Dono d = DONOS.get(l.dono);
+            if (d != null && d.publico) continue;
+            return new int[]{(l.x0 + l.x1) / 2, (l.z0 + l.z1) / 2};
+        }
+        return null;
+    }
+
     /** A conta tem algum terreno? (marco do Guia do Aventureiro) */
     public static boolean temTerreno(ServerPlayer p) { return !lotesDe(p.getUUID()).isEmpty(); }
     private static List<Lote> lotesDe(UUID id) { List<Lote> l = new ArrayList<>(); for (Lote t : LOTES) if (t.dono.equals(id)) l.add(t); return l; }

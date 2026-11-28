@@ -80,3 +80,7 @@ Dentro de terreno comprado, quem não é dono nem foi liberado não quebra, não
 - Ligado: monstros não nascem ali sozinhos (noite, patrulha, reforço, evento, geração do mundo). Gerador de monstros, ovo e comando continuam valendo.
 - A cada 5 s, monstro comum que entrou andando (perto de algum jogador) some com uma nuvem. Ficam chefes, monstros com nome, domados e os com tag `frx_` (invasões, eventos, invocações).
 - Vale do céu ao fundo (o terreno é só X e Z), inclusive cavernas embaixo.
+
+## Mesa de Triagem
+
+Só funciona dentro de terreno e segue a permissão dos baús do terreno. Tudo sobre ela em [mesa-triagem.md](mesa-triagem.md).

@@ -129,7 +129,8 @@ public class Zonas {
     /** Dureza extra da dimensão: vida e dano a mais para todo monstro de lá (fração: 0.8 = +80%). */
     private static final Map<String, double[]> DUREZA_PADRAO = Map.of("twilightforest:twilight_forest", new double[]{0.8, 0.5},
             "minecraft:the_nether", new double[]{1.5, 1.0},    // Nether: +150% de vida e +100% de dano
-            "minecraft:the_end", new double[]{2.5, 1.5});      // End: +250% de vida e +150% de dano
+            "minecraft:the_end", new double[]{2.5, 1.5},       // End: +250% de vida e +150% de dano
+            "frxworld:expedicao", new double[]{1.0, 1.0});     // Terras Inexploradas: o dobro de vida e de dano
 
     /** [vida, dano] extras da dimensão. O painel pode trocar em zonas.dureza = { "dimensao": [vida, dano] }. */
     public static double[] dureza(Level nivel) {

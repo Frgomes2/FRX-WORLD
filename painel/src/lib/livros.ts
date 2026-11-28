@@ -100,7 +100,7 @@ export async function livros(): Promise<Livro[]> {
           nota("A senha é só do site, não é a da sua conta do Minecraft. Não passe o código para ninguém. A página é só de consulta: nada muda no jogo por ela."),
         ] },
         { titulo: "Nível e experiência", blocos: [
-          p("Você ganha experiência matando monstros, cumprindo missões e avançando na história. Cada nível pede mais que o anterior."),
+          p("Você ganha experiência matando monstros, cumprindo missões e avançando na história. Cada nível pede mais que o anterior, e depois do nível 50 a subida fica bem mais puxada: cada nível acima dele pede bem mais experiência que o de antes."),
           lista("A cada 2 níveis você ganha 1 ponto de talento.", "Habilidades novas da classe são aprendidas sozinhas quando você chega ao nível delas.", "Monstros muito mais fracos que você dão pouca experiência: 6 níveis abaixo, 75%; 10 abaixo, 40%; 15 abaixo, 10%."),
         ] },
         { titulo: "Zonas de perigo", blocos: [
@@ -244,9 +244,14 @@ export async function livros(): Promise<Livro[]> {
         ] },
         { titulo: "Ampliar e dar permissões", blocos: [
           p("Para ampliar, escolha uma área que passe por cima de um terreno que já é seu: você paga só os blocos novos, e só eles contam no limite."),
-          lista("Aba Meus terrenos: vender, mostrar as divisas no chão e abrir ou fechar os terrenos para todos.", "Aba Quem pode mexer: para cada jogador você liga ou desliga três permissões."),
+          lista("Aba Meus terrenos: vender, mostrar as divisas no chão, abrir ou fechar os terrenos para todos e barrar monstros (eles param de nascer e os que entram somem).", "Aba Quem pode mexer: para cada jogador você liga ou desliga três permissões."),
           tabela(["Permissão", "O que libera"], [["Colocar", "Colocar blocos e usar baldes"], ["Quebrar", "Quebrar blocos e bater em bichos e molduras"], ["Baús e portas", "Abrir baús, portas e alavancas e mexer nos bichos"]]),
           nota("Os terrenos comprados aparecem pintados no mapa: verde os seus, laranja os liberados para você e vermelho os dos outros."),
+        ] },
+        { titulo: "Mesa de Triagem", blocos: [
+          p("Chegou da dungeon com a mochila cheia? A Mesa de Triagem guarda tudo nos baús em volta, cada coisa no baú certo, e também acha e pega qualquer item guardado sem abrir baú por baú. Receita: funil em cima, tábuas, mesa de trabalho e baú."),
+          lista("Ponha baús (ou barris e armazéns do Sophisticated Storage) até 48 blocos da mesa (para cada lado; 8 abaixo e 16 acima).", "Diga o que cada baú guarda: uma placa colada nele (Espadas, Picaretas, Capacetes, Armaduras, Anéis, Gemas, Minérios, Lingotes, Comida, Poções, Livros, Blocos, Madeira, Pedras, Plantas, Restos de monstros, Armas, Ferramentas, Diversos...), ou uma moldura com um item de exemplo. Sem nada, o baú vale pelo que já tem dentro.", "Clique na mesa: abre a tela com os botões de guardar, a busca, tudo que está nos baús e o seu inventário embaixo. Arraste um item do inventário para o espaço \"Arraste para cá\" (ou Shift+clique nele) e ele vai direto para o baú certo. Clique num item pega uma pilha; Shift+clique pega tudo que couber.", "Três jeitos de guardar: Inventário (tudo menos a barra rápida), Mochila (esvazia a mochila que você está usando, nas costas ou no peito) e Da mesa (esvazia a mochila ou baú que você pôs em cima da mesa).", "Mochila em cima da mesa trabalha sozinha: tudo que entrar nela vai para os baús em um ou dois segundos, sem abrir nada. Dá para deixar uma mochila ali e ir jogando os itens dentro.", "Shift+clique na mesa (mão vazia): guarda o inventário direto, sem abrir a tela.", "Aba Craftar: escolha o que fazer e a mesa mostra o que tem e o que falta; crafta 1, 8 ou o máximo tirando os ingredientes dos baús. Clique num ingrediente que falta para craftar ele primeiro.", "Um baú com a placa Diversos pega o que não tem lugar. Sem ele, o que não tem baú certo vai para o baú vazio mais perto da mesa, que passa a ser o baú de outros itens (até você pôr uma placa nele).", "Baú cheio: se o baú de um item (ou de uma categoria) encher, a mesa pega o baú vazio mais perto e faz dele mais um baú daquele item ou categoria, em vez de mandar para Diversos.", "Uma placa pode ter mais de uma categoria (\"Livros e Poções\"). Armadura de cavalo, sela e laço vão para a placa Montaria (ou \"Armadura de cavalo\"). Moldura com um item que não tem categoria (uma armadura de cavalo, por exemplo) faz o baú guardar só aquele item.", "Quer escolher quais baús entram? Abra o baú e clique no botão Triagem no alto: com pelo menos um baú marcado, a mesa usa só os marcados."),
+          nota("A mesa só é posta e só funciona dentro de um terreno (seu ou de quem liberou você), e só usa baús dentro de terrenos. Ficam com você: a barra rápida, as moedas, as mochilas e as caixas de shulker."),
         ] },
         { titulo: "Clãs", blocos: [
           p("O Mestre dos Clãs fica nas capitais. Cada personagem pode estar em até 3 clãs, e cada clã tem até 30 membros."),
@@ -372,7 +377,7 @@ export async function livros(): Promise<Livro[]> {
       paginas: [
         { titulo: "A expedição", blocos: [
           p("As Terras Inexploradas são um mundo à parte, como o Nether. A cada 2 dias, às 5h, abre uma área nova de 2000 × 2000 blocos, com terreno, estruturas e masmorras nunca vistos, inclusive o que os mods novos trouxerem."),
-          lista("Entrada pelo Pórtico das Terras Inexploradas, a partir do Rank D da Guilda. Volta pelo pórtico da chegada ou com /expedicao sair.", "Avisos 10 minutos e 1 minuto antes da troca. Na troca, quem estiver lá volta ao mundo principal com tudo o que carrega.", "/expedicao mostra o número da expedição e quanto falta para a troca."),
+          lista("Toda expedição tem uma masmorra de mod garantida, sempre diferente das últimas, marcada em vermelho no mapa de quem entra.", "Lá há muito mais monstros que no mundo normal, de todos os mods misturados, e eles têm o dobro de vida e de dano.", "Entrada pelo Pórtico das Terras Inexploradas, a partir do Rank D da Guilda. Volta pelo pórtico da chegada ou com /expedicao sair.", "Avisos 10 minutos e 1 minuto antes da troca. Na troca, quem estiver lá volta ao mundo principal com tudo o que carrega.", "/expedicao mostra o número da expedição e quanto falta para a troca."),
         ] },
         { titulo: "Regras de lá", blocos: [
           lista("Cair na expedição não é morte: você volta ao mundo principal com todos os itens, mas espera 30 minutos para entrar de novo.", "Não funcionam portais de nenhum tipo, waystones, camas nem âncoras.", "Baús, construções e bichos deixados lá somem na troca.", "Chefes e baús de loot dão as recompensas normais."),

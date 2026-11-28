@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frxworld:block/mesa_triagem_topo",
+    "side": "frxworld:block/mesa_triagem_lado",
+    "bottom": "frxworld:block/mesa_triagem_baixo"
+  }
+}

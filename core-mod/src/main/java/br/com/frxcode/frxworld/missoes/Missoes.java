@@ -162,6 +162,33 @@ public final class Missoes {
                 textoRecompensa(m), estado, prog, m.quantidade(), nota);
     }
 
+    /** Missões aceitas e ainda não entregues, para a ficha do jogador no site (Minha conta). */
+    public static com.google.gson.JsonArray emAndamentoJson(ServerPlayer p) {
+        com.google.gson.JsonArray a = new com.google.gson.JsonArray();
+        if (!Progressao.temDados(p)) return a;
+        DadosJogador d = Progressao.dados(p);
+        d.missoes().forEach((id, r) -> {
+            if (r == null || r.concluida) return;
+            MissaoDef m = catalogo.get(id);
+            if (m == null) return;
+            VisaoMissao v = visao(p, d, m);
+            com.google.gson.JsonObject o = new com.google.gson.JsonObject();
+            o.addProperty("id", m.id());
+            o.addProperty("titulo", m.titulo());
+            o.addProperty("rank", nomeRank(m.rankMin()));
+            o.addProperty("descricao", m.descricao());
+            o.addProperty("objetivo", v.objetivo());
+            o.addProperty("tipo", m.caca() ? "caca" : "entrega");
+            o.addProperty("prog", v.progresso());
+            o.addProperty("alvo", v.quantidade());
+            o.addProperty("pronta", v.estado() == VisaoMissao.PRONTA);
+            o.addProperty("urgente", Urgentes.ativa(m.id()));
+            o.addProperty("recompensa", textoRecompensa(m));
+            a.add(o);
+        });
+        return a;
+    }
+
     // ------------------------------------------------------------------ quadro do dia (lote de missões da Guilda)
 
     /** Missões do lote (ids g<rank>_...): são muitas por rank, então o quadro mostra uma seleção que muda todo dia. */
@@ -207,6 +234,18 @@ public final class Missoes {
     }
 
     // ------------------------------------------------------------------ quadro
+
+    /** Testes automáticos: o catálogo inteiro. */
+    public static Map<String, MissaoDef> catalogoTeste() { return catalogo; }
+
+    /** Testes automáticos: missões que este jogador pode aceitar agora (no quadro, disponíveis e não urgentes). */
+    public static List<MissaoDef> disponiveisTeste(ServerPlayer p) {
+        DadosJogador d = Progressao.dados(p);
+        List<MissaoDef> l = new ArrayList<>();
+        for (MissaoDef m : catalogo.values())
+            if (!Urgentes.ativa(m.id()) && noQuadro(p, d, m) && visao(p, d, m).estado() == VisaoMissao.DISPONIVEL) l.add(m);
+        return l;
+    }
 
     public static void abrirQuadro(ServerPlayer p) {
         enviarQuadro(p, "");

@@ -16,6 +16,119 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.31", data: "28/11/2026", hora: "08:39:44", titulo: "Terras Inexploradas mais perigosas",
+    itens: [
+      "Toda expedição tem uma masmorra de mod garantida, sempre diferente das anteriores, marcada em vermelho no mapa de quem entra.",
+      "Muito mais monstros nas Terras Inexploradas, de todos os mods misturados, com o dobro de vida e de dano do mundo normal.",
+    ],
+  },
+  {
+    versao: "3.0.30", data: "27/11/2026", hora: "22:03:58", titulo: "Mesa de Triagem com o seu inventário",
+    itens: [
+      "A tela da Mesa de Triagem mostra o seu inventário embaixo, como num baú. Arraste um item para o espaço \"Arraste para cá\" (ou Shift+clique nele) e ele vai direto para o baú certo.",
+    ],
+  },
+  {
+    versao: "3.0.29", data: "27/11/2026", hora: "20:43:38", titulo: "Mesa de Triagem mais esperta",
+    itens: [
+      "Baú cheio: se o baú de um item ou categoria encher, a mesa transforma o baú vazio mais perto em mais um igual, em vez de mandar para Diversos.",
+      "Item sem baú certo vai para um baú vazio, que vira o baú de outros itens (antes ficava na mochila).",
+      "Categorias novas e mais acertadas: Montaria (armadura de cavalo, sela, laço), Lanças e tridentes, Outras armas (martelos, cajados, adagas de mods); armas, armaduras, escudos e ferramentas de mods vão para o baú certo; tomos e livros de mods vão para o baú de livros. Uma placa pode ter várias categorias (Livros e Poções).",
+      "A tela mostra quantos itens estão guardados e quantos espaços livres ainda há nos baús, com uma barra que fica vermelha quando está na hora de pôr mais baús.",
+      "O botão Triagem aparece nas duas metades do baú duplo.",
+    ],
+  },
+  {
+    versao: "3.0.28", data: "27/11/2026", hora: "19:44:19", titulo: "Mesa de Triagem automática, tela nova e pokébola para dragões",
+    itens: [
+      "Deixe uma mochila (ou baú) em cima da Mesa de Triagem: tudo que entrar nela vai sozinho para os baús em um ou dois segundos.",
+      "Tela da mesa redesenhada: abas com ícones, busca maior e a barra Guardar nos baús com Inventário, Mochila e Mochila da mesa.",
+      "A mesa segue a regra dos baús do terreno: só quem pode abrir os baús ali usa a mesa.",
+      "Pokébola: acertar qualquer parte de um dragão grande captura o dragão inteiro. Montado no seu bicho, clique com a pokébola vazia para guardar a montaria sem precisar jogar.",
+    ],
+  },
+  {
+    versao: "3.0.27", data: "27/11/2026", hora: "19:23:54", titulo: "Mesa de Triagem: três jeitos de guardar",
+    itens: [
+      "Na tela da Mesa de Triagem agora há três botões: Inventário (guarda tudo menos a barra rápida), Mochila (esvazia a mochila que você está usando) e Da mesa (esvazia a mochila que você pôs em cima da mesa). Shift+clique na mesa guarda o inventário direto.",
+    ],
+  },
+  {
+    versao: "3.0.26", data: "27/11/2026", hora: "17:51:09", titulo: "Comprador sem brecha de preço",
+    itens: [
+      "O comprador dos reinos nunca paga por um item mais do que ele custa nas outras lojas, nem com o desconto máximo de reputação. Fecha a brecha de comprar barato e revender com lucro (bacalhau e pérola do Ender).",
+    ],
+  },
+  {
+    versao: "3.0.25", data: "27/11/2026", hora: "17:34:00", titulo: "Mais testes automáticos",
+    itens: [
+      "O servidor passa a conferir sozinho as raças, as missões da Guilda e se há alguma brecha de preço nas lojas, para corrigir antes que alguém tropece nelas.",
+    ],
+  },
+  {
+    versao: "3.0.24", data: "27/11/2026", hora: "17:11:04", titulo: "X1 com kit é luta igual de verdade",
+    itens: [
+      "No X1 com kit sorteado, o ataque, a armadura e a resistência de cada um ficam só os do kit: bônus de raça, classe e talentos não contam durante o duelo. Com os seus próprios itens nada muda.",
+      "O servidor agora se testa sozinho depois de cada reinício (XP, moedas, lojas, classes, Mesa de Triagem, terrenos e X1), para pegar problemas antes de vocês entrarem.",
+    ],
+  },
+  {
+    versao: "3.0.23", data: "27/11/2026", hora: "16:45:00", titulo: "Testes automáticos do X1 mais completos",
+    itens: [
+      "A ferramenta de teste do X1 agora consegue simular o duelo com os dados salvos de jogadores reais, sem mexer no personagem de ninguém.",
+    ],
+  },
+  {
+    versao: "3.0.22", data: "27/11/2026", hora: "16:32:24", titulo: "Ajuste nos testes automáticos",
+    itens: [
+      "Correção na ferramenta que testa o X1 sozinha, para achar o bug do duelo sem dano.",
+    ],
+  },
+  {
+    versao: "3.0.21", data: "27/11/2026", hora: "16:19:40", titulo: "Servidor mais leve e dados para equilibrar o jogo",
+    itens: [
+      "O mapa em volta dos reinos, da Floresta do Crepúsculo e do Nether passa a ser gerado com o servidor vazio, para não travar quando alguém explora. A distância de visão do servidor ficou em 8.",
+      "A administração passa a ver de onde vem o XP e as moedas de cada um (monstros, missões, chefes, lojas...), para ajustar recompensas e preços com números.",
+    ],
+  },
+  {
+    versao: "3.0.20", data: "27/11/2026", hora: "13:39:14", titulo: "Mesa de Triagem só em terreno e XP mais difícil acima do nível 50",
+    itens: [
+      "A Mesa de Triagem só pode ser posta (e só funciona) dentro de um terreno comprado, seu ou de quem liberou você para construir. Ela também só usa baús que estão dentro de terrenos. Assim ninguém leva a mesa para dentro de uma dungeon.",
+      "A mesa nunca mexe em baús de tesouro: nem nos que são um por jogador (masmorras, reinos, Torre) nem em baús de estrutura que ainda não foram abertos. Comprar terreno em cima de uma dungeon não dá acesso ao tesouro dela.",
+      "Acima do nível 50 subir de nível ficou bem mais difícil: cada nível pede 30% a mais de XP por nível acima do 50 (o 57 pede cerca de 3 vezes o que pedia, o 70 cerca de 7 vezes). Até o 50 nada muda.",
+    ],
+  },
+  {
+    versao: "3.0.19", data: "27/11/2026", hora: "13:12:33", titulo: "Mesa de Triagem: pesquisar, pegar e craftar",
+    itens: [
+      "Mesa de Triagem com tela própria: busque qualquer item que está nos baús em volta, filtre por categoria (Armas, Armaduras, Ferramentas, Minérios, Comida, Poções, Blocos) e pegue sem abrir baú por baú. Clique pega uma pilha; Shift+clique pega tudo que couber. Passando o mouse, mostra em quais baús o item está.",
+      "Clique na mesa abre a tela (com o botão Guardar mochila); Shift+clique na mesa guarda a mochila direto, como antes.",
+      "Aba Craftar na Mesa de Triagem: escolha o que quer fazer (receitas de mesa de trabalho do jogo e dos mods) e ela mostra o que você tem nos baús e na mochila e o que falta. Crafta 1, 8 ou o máximo de uma vez, tirando os ingredientes direto dos baús. Ingrediente que falta e tem receita: clique nele para craftar ele primeiro.",
+    ],
+  },
+  {
+    versao: "3.0.18", data: "27/11/2026", hora: "12:55:28", titulo: "Mesa de Triagem",
+    itens: [
+      "Mesa de Triagem: clique nela e a sua mochila vai para os baús em volta (até 48 blocos para cada lado), cada coisa no baú certo. Diga o que cada baú guarda com uma placa (Espadas, Capacetes, Armaduras, Anéis, Gemas, Minérios, Comida, Diversos...) ou uma moldura com um item de exemplo; sem nada, o baú vale pelo que já tem dentro. Receita: funil em cima, tábuas, mesa de trabalho e baú.",
+      "Botão Triagem dentro de cada baú e barril: marque só os baús que a mesa pode usar. Com pelo menos um marcado, ela usa só os marcados; sem nenhum, usa todos em volta.",
+    ],
+  },
+  {
+    versao: "3.0.17", data: "27/11/2026", hora: "12:20:58", titulo: "Minha conta melhor",
+    itens: [
+      "Minha conta: missões aceitas que faltam fazer, com o progresso de cada uma e a recompensa, e os contratos da Guilda do dia e da semana.",
+      "Minha conta: atalhos para cada parte da página, e o boneco do inventário agora usa a sua skin de verdade (antes aparecia o Steve).",
+      "Bestiário pessoal: cada chefe derrotado mostra o ícone da criatura; clicando, aparece de que mod ela é e um link para ver imagens dela.",
+    ],
+  },
+  {
+    versao: "3.0.16", data: "27/11/2026", hora: "12:03:50", titulo: "Código do site pelo admin",
+    itens: [
+      "Quem não consegue usar a tecla F9 pode pedir ao admin o código da conta do site (vale 30 minutos).",
+    ],
+  },
+  {
     versao: "3.0.15", data: "27/11/2026", hora: "08:45:34", titulo: "Escudos na progressão e prêmio para quem ajuda",
     itens: [
       "Escudos de energia do Superior Shields agora têm classe (F a S) como os outros escudos: acima do seu rank da Guilda não dá para equipar, e o que já estava posto volta para a mochila.",

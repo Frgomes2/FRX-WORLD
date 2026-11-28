@@ -96,6 +96,14 @@ public class Pokebola {
                 p.displayClientMessage(Component.literal("Esta pokébola é de " + s.getOrCreateTag().getString("frx_dono_nome") + ". Só o dono pode usar.").withStyle(ChatFormatting.RED), true);
                 return InteractionResultHolder.fail(s);
             }
+            // montado no próprio bicho (dragão, cavalo...): a pokébola vazia guarda a montaria direto, sem jogar
+            if (!cheia(s) && p instanceof ServerPlayer sp && nv instanceof ServerLevel snv && p.getVehicle() instanceof Mob montaria
+                    && montaria instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID())) {
+                p.stopRiding();
+                capturar(snv, s, montaria, sp);
+                p.getCooldowns().addCooldown(this, 20);
+                return InteractionResultHolder.success(s);
+            }
             Lancada b = new Lancada(nv, p);
             b.setItem(s.copy());
             b.shootFromRotation(p, p.getXRot(), p.getYRot(), 0f, 1.3f, 0.8f);
@@ -111,7 +119,7 @@ public class Pokebola {
             if (t == null || !t.contains("frx_dono")) { l.add(Component.literal("Sem dono (compre com o Treinador).").withStyle(ChatFormatting.GRAY)); return; }
             l.add(Component.literal("Nº " + t.getInt("frx_numero") + " de " + t.getString("frx_dono_nome")).withStyle(ChatFormatting.GRAY));
             l.add(cheia(s) ? Component.literal("Dentro: " + t.getString("frx_mob_nome")).withStyle(ChatFormatting.GREEN)
-                    : Component.literal("Vazia. Jogue num bicho pacífico ou num bicho seu.").withStyle(ChatFormatting.DARK_GRAY));
+                    : Component.literal("Vazia. Jogue num bicho pacífico ou num bicho seu. Montado no seu bicho (dragão, cavalo), clique com ela para guardar a montaria.").withStyle(ChatFormatting.DARK_GRAY));
             l.add(Component.literal(cheia(s) ? "Jogue para soltar onde ela cair." : "Só o dono pode usar.").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
@@ -180,9 +188,26 @@ public class Pokebola {
         return null;
     }
 
-    private static void capturar(ServerLevel nv, ItemStack bola, Entity e, ServerPlayer p) {
+    /** Bichos grandes (dragões do Ice and Fire e outros) têm o corpo em várias partes: a bola acerta a parte, não o bicho. */
+    private static Entity principal(Entity e) {
+        if (e instanceof net.minecraftforge.entity.PartEntity<?> pe && pe.getParent() != null) return pe.getParent();
+        if (!(e instanceof Mob)) {
+            try {
+                Object pai = e.getClass().getMethod("getParent").invoke(e);
+                if (pai instanceof Entity pe2) return pe2;
+            } catch (Throwable ignorado) { }
+        }
+        return e;
+    }
+
+    private static void capturar(ServerLevel nv, ItemStack bola, Entity alvo, ServerPlayer p) {
+        Entity e = principal(alvo);
         String nao = recusa(e, p);
-        if (nao != null) { p.displayClientMessage(Component.literal(nao).withStyle(ChatFormatting.RED), true); return; }
+        if (nao != null) {
+            FrxWorld.LOG.info("Pokébola: {} não capturou {} ({}): {}", p.getGameProfile().getName(), ForgeRegistries.ENTITY_TYPES.getKey(e.getType()), e.getClass().getSimpleName(), nao);
+            p.displayClientMessage(Component.literal(nao).withStyle(ChatFormatting.RED), true);
+            return;
+        }
         Mob m = (Mob) e;
         boolean meu = e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID());
         double chance = meu ? 1 : 0.6 + 0.3 * (1 - m.getHealth() / Math.max(1, m.getMaxHealth()));

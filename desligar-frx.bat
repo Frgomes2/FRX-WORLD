@@ -34,7 +34,13 @@ ping -n 4 127.0.0.1 >nul
 echo [2/4] Backup do mundo e do painel...
 for /f %%D in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmm"') do set "QUANDO=%%D"
 if not exist "backups" mkdir "backups"
-if exist "server\FRX-WORLD\level.dat" (
+rem Reinicio (nao desligamento): o mundo so e compactado uma vez por dia (o primeiro reinicio do dia, normalmente o das 05:00).
+rem Compactar o mundo inteiro (mais de 10 GB com o mapa pre-gerado) levava uns 5 minutos a cada reinicio.
+set "PULAR_MUNDO="
+findstr /i "reiniciando" "%~dp0controle\estado.txt" >nul 2>&1 && for /f %%H in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0controle\backup-hoje.ps1"') do if "%%H"=="sim" set "PULAR_MUNDO=1"
+if defined PULAR_MUNDO (
+  echo       mundo: ja tem backup de hoje, pulado neste reinicio
+) else if exist "server\FRX-WORLD\level.dat" (
   tar -a -c -f "backups\mundo-%QUANDO%.zip" --exclude=session.lock -C server FRX-WORLD >nul 2>&1
   if errorlevel 1 ( echo       [aviso] Nao consegui compactar o mundo ^(veja se o servidor fechou^). ) else ( echo       mundo: backups\mundo-%QUANDO%.zip )
 ) else (

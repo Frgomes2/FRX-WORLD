@@ -67,6 +67,9 @@ export const configSchema = z.object({
     xpBase: z.number().min(1).max(100000),
     xpExpoente: z.number().min(1).max(4),
     xpMultiplicador: z.number().min(0).max(100),
+    /** A partir deste nível cada nível custa mais: fator 1 + extra × (nível − este). */
+    nivelDificil: z.number().int().min(1).max(1000).default(50),
+    xpExtraPorNivel: z.number().min(0).max(10).default(0.3),
   }),
   ranks: z.array(z.object({ rank: z.enum(RANKS), nivelMin: z.number().int().min(1) })).length(7),
   morte: z.array(faixaMorte).min(1).max(10),
@@ -230,7 +233,7 @@ export const configSchema = z.object({
 export type ConfigJogo = z.infer<typeof configSchema>;
 
 export const CONFIG_PADRAO: ConfigJogo = {
-  progressao: { nivelMaximo: 100, xpBase: 100, xpExpoente: 1.5, xpMultiplicador: 1 },
+  progressao: { nivelMaximo: 100, xpBase: 100, xpExpoente: 1.5, xpMultiplicador: 1, nivelDificil: 50, xpExtraPorNivel: 0.3 },
   ranks: [
     { rank: "F", nivelMin: 1 },
     { rank: "E", nivelMin: 10 },
@@ -290,8 +293,13 @@ export async function salvarConfig(config: ConfigJogo) {
   });
 }
 
+/** XP para passar do nível N ao próximo: base × N ^ expoente, e acima do nível difícil × (1 + extra × (N − nível difícil)). */
+export function fatorAlto(p: { nivelDificil?: number; xpExtraPorNivel?: number }, nivel: number) {
+  const l = p.nivelDificil ?? 50, extra = p.xpExtraPorNivel ?? 0.3;
+  return nivel > l ? 1 + extra * (nivel - l) : 1;
+}
 export function xpParaProximo(c: ConfigJogo, nivel: number) {
-  return Math.max(1, Math.round(c.progressao.xpBase * Math.pow(nivel, c.progressao.xpExpoente)));
+  return Math.max(1, Math.round(c.progressao.xpBase * Math.pow(nivel, c.progressao.xpExpoente) * fatorAlto(c.progressao, nivel)));
 }
 
 export function rankDoNivel(c: ConfigJogo, nivel: number) {

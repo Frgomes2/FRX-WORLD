@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { contaLogada } from "@/lib/conta-site";
 import { textura } from "@/lib/jar-icones";
+import { skinDoSkinRestorer } from "@/lib/publico";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,6 +28,21 @@ export async function GET(req: Request) {
   if (c && !novo && Date.now() - c.em < 60 * 60_000) {
     return resposta(c.png, c.modelo, "cache");
   }
+
+  // skin escolhida no jogo (SkinRestorer): vale mais que a da Mojang (servidor com contas offline)
+  try {
+    const comHifens = `${uuid.slice(0, 8)}-${uuid.slice(8, 12)}-${uuid.slice(12, 16)}-${uuid.slice(16, 20)}-${uuid.slice(20)}`;
+    const sr = skinDoSkinRestorer(comHifens);
+    if (sr) {
+      const img = await fetch(sr.url, { signal: AbortSignal.timeout(6000) });
+      if (img.ok) {
+        const png = new Uint8Array(await img.arrayBuffer());
+        const modelo = sr.slim ? "slim" : "classic";
+        cache.set(uuid, { em: Date.now(), png, modelo });
+        return resposta(png, modelo, "skinrestorer");
+      }
+    }
+  } catch { /* segue para a Mojang */ }
 
   try {
     const perfil = await fetch(`https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`, { signal: AbortSignal.timeout(6000) });

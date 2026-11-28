@@ -18,6 +18,7 @@ public final class RegistroTelas {
         ev.enqueueWork(() -> {
             MenuScreens.register(MenuDesencanto.TIPO.get(), TelaDesencanto::new);
             MenuScreens.register(br.com.frxcode.frxworld.reinos.MenuCostura.TIPO.get(), TelaCostura::new);
+            MenuScreens.register(br.com.frxcode.frxworld.blocos.MenuMesa.TIPO.get(), TelaMesa::new);
         });
     }
 }

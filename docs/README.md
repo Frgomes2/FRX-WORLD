@@ -1,7 +1,7 @@
 # FRX-WORLD — Documentação (índice principal)
 
 > Modpack MMORPG para **Minecraft 1.20.1 / Forge 47.4.10**, com core mod próprio (`frxworld`) e painel administrativo em Next.js.
-> Versão atual do core mod: **3.0.15**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
+> Versão atual do core mod: **3.0.31**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
 
 Este é o ponto de entrada de toda a documentação. Cada arquivo cobre um assunto; comece por aqui e siga os links.
 
@@ -46,6 +46,8 @@ Na ordem da cadeia de progressão:
 | Áreas protegidas, Labirinto do Dragão, reequipar ao pegar o túmulo e limpeza do chão | [sistemas/protecao-labirinto.md](sistemas/protecao-labirinto.md) |
 | Terrenos: compra de áreas pelo mapa, com proteção, permissões e limite por rank | [sistemas/terrenos.md](sistemas/terrenos.md) |
 | Mercado entre jogadores: Leiloeiro, anúncios a preço fixo, taxa e recebimento no balcão | [sistemas/mercado.md](sistemas/mercado.md) |
+| Mesa de Triagem: guardar nos baús certos, buscar, pegar e craftar com o que está guardado | [sistemas/mesa-triagem.md](sistemas/mesa-triagem.md) |
+| Testes automáticos com jogadores falsos (rodam sozinhos depois de ligar) | [sistemas/testes-automaticos.md](sistemas/testes-automaticos.md) |
 
 ## A cadeia de sistemas
 

@@ -24,6 +24,12 @@ public final class Blocos {
     public static final RegistryObject<Item> QUADRO_MISSOES_ITEM = ITENS.register("quadro_missoes",
             () -> new BlockItem(QUADRO_MISSOES.get(), new Item.Properties()));
 
+    /** Mesa de Triagem: guarda a mochila nos baús em volta, por categoria. */
+    public static final RegistryObject<Block> MESA_TRIAGEM = BLOCOS.register("mesa_triagem",
+            () -> new BlocoTriagem(BlockBehaviour.Properties.copy(Blocks.CRAFTING_TABLE).strength(2.5f)));
+    public static final RegistryObject<Item> MESA_TRIAGEM_ITEM = ITENS.register("mesa_triagem",
+            () -> new BlockItem(MESA_TRIAGEM.get(), new Item.Properties()));
+
     public static final RegistryObject<Item> TOMO_ARCANO = ITENS.register("tomo_arcano",
             br.com.frxcode.frxworld.habilidades.ItemTomo::new);
     public static final RegistryObject<Item> DISCO = ITENS.register("disco", br.com.frxcode.frxworld.musica.ItemDisco::new);
@@ -54,6 +60,7 @@ public final class Blocos {
     private static void abaCriativo(BuildCreativeModeTabContentsEvent e) {
         if (e.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             e.accept(QUADRO_MISSOES_ITEM);
+            e.accept(MESA_TRIAGEM_ITEM);
             e.accept(NUCLEO_DUNGEON_ITEM);
             e.accept(PORTAO_SELADO_ITEM);
         }

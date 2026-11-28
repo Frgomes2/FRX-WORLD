@@ -53,6 +53,13 @@ public class Moedas {
     /** Dá o valor (em cobre) já trocado nas moedas maiores. */
     public static void dar(ServerPlayer p, long valor) {
         if (valor <= 0) return;
+        br.com.frxcode.frxworld.progressao.Registro.ganho(p, valor);
+        darInterno(p, valor);
+    }
+
+    /** Entrega sem registrar (troco do cobrar). */
+    private static void darInterno(ServerPlayer p, long valor) {
+        if (valor <= 0) return;
         long ouro = valor / 100, prata = (valor % 100) / 10, cobre = valor % 10;
         entregar(p, OURO.get(), ouro);
         entregar(p, PRATA.get(), prata);
@@ -90,6 +97,7 @@ public class Moedas {
             sobra += qtd[i] * vale[i];
         }
         p.getInventory().setChanged();
+        br.com.frxcode.frxworld.progressao.Registro.ganho(p, valor - sobra);
         return sobra;
     }
 
@@ -99,7 +107,8 @@ public class Moedas {
         if (total < valor) return false;
         for (ItemStack s : p.getInventory().items) if (s.getItem() instanceof ItemMoeda) s.setCount(0);
         p.getInventory().setChanged();
-        dar(p, total - valor);
+        darInterno(p, total - valor);
+        br.com.frxcode.frxworld.progressao.Registro.gasto(p, valor);
         return true;
     }
 

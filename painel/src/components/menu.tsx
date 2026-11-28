@@ -24,6 +24,7 @@ const grupos: { nome: string; itens: Item[] }[] = [
   ] },
   { nome: "Economia e itens", itens: [
     { href: "/admin/economia", rotulo: "Economia", icone: "🏪" },
+    { href: "/admin/equilibrio", rotulo: "Equilíbrio (dados)", icone: "⚖️" },
     { href: "/admin/forja", rotulo: "Forja", icone: "⚒️" },
     { href: "/admin/codex", rotulo: "Códex de Armas", icone: "🗡️" },
     { href: "/admin/discos", rotulo: "Discos de música", icone: "💿" },

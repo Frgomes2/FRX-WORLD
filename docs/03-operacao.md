@@ -30,7 +30,7 @@ O próprio mod (`ReinicioDiario`) escreve `reiniciar` em `controle/pedido.txt` �
 ### O que o `desligar-frx.bat` faz
 
 1. Para o servidor Minecraft salvando o mundo. Usa o `SERVIDOR_TOKEN` do `painel\.env`. Se a porta 25565 continuar aberta 30 s depois (Minecraft que ficou sem painel), encerra o processo dela à força.
-2. **Backup:** compacta o mundo em `backups\mundo-AAAAMMDD-HHMM.zip` e salva o banco do painel em `backups\painel-AAAAMMDD-HHMM.sql`. A limpeza (`controle\limpar-backups.ps1`) guarda em camadas: os 7 mais recentes, o último de cada dia dos últimos 7 dias e o último de cada semana das últimas 5 semanas. O backup só acontece ao desligar ou reiniciar; não há backup periódico com o servidor ligado nem cópia fora do PC.
+2. **Backup:** compacta o mundo em `backups\mundo-AAAAMMDD-HHMM.zip` e salva o banco do painel em `backups\painel-AAAAMMDD-HHMM.sql`. Num **reinício**, o mundo só é compactado se ainda não houver zip do dia (na prática, o reinício das 05:00); os outros reinícios do dia pulam essa parte (o mundo passa de 10 GB e o zip levava uns 5 minutos). Desligar de verdade sempre compacta. O banco do painel é salvo sempre. A limpeza (`controle\limpar-backups.ps1`) guarda em camadas: os 7 mais recentes, o último de cada dia dos últimos 7 dias e o último de cada semana das últimas 5 semanas. O backup só acontece ao desligar ou reiniciar; não há backup periódico com o servidor ligado nem cópia fora do PC.
 3. Fecha o painel, o pack e o túnel do playit.
 4. Para o banco.
 
@@ -183,9 +183,14 @@ O .bat confere o código antes (com erro, não mexe em nada), fecha só o painel
 ## Pré-geração do mapa (Chunky)
 
 - O Chunky (só no servidor) gera o terreno antes de alguém explorar. As tarefas ficam em `server/config/chunky/tasks/` e continuam sozinhas depois de um reinício (`continueOnRestart`).
-- Tarefa atual: Mundo Normal, quadrado de raio 5000 em volta de 0,0. Já existiam: Nether e Twilight Forest com raio 1000.
-- O core mod (`PreGeracao`) pausa a tarefa quando alguém entra e continua depois de 2 minutos com o servidor vazio. Uma tarefa pausada à mão também volta quando o servidor esvazia.
+- Situação em 27/11/2026: Mundo Normal já gerado por completo até raio 10000 em volta de 0,0. Tarefas atuais (quadrado em volta de 0,0): Mundo Normal raio 15000, Twilight Forest raio 4000, Nether raio 2000. A Expedição tem a tarefa própria dela.
+- O core mod (`PreGeracao`) pausa a tarefa quando alguém entra (sempre, mesmo que já estivesse marcada como pausada) e continua depois de 2 minutos com o servidor vazio. Uma tarefa pausada à mão também volta quando o servidor esvazia.
 - Comandos úteis no console: `chunky progress`, `chunky pause`, `chunky continue`, `chunky cancel`. Para uma área nova: `chunky world <dimensão>`, `chunky center <x> <z>`, `chunky radius <r>`, `chunky start`.
+
+## Desempenho
+
+- `view-distance=8` e `simulation-distance=8` em `server/server.properties` (vale no próximo reinício).
+- Para achar o que trava: `spark profiler start --only-ticks-over 1000 --timeout <segundos>` registra só os ticks acima de 1 s; no fim, o link do relatório aparece no log do servidor. `spark tps` mostra o TPS na hora.
 
 ## Terras Inexploradas (expedição)
 

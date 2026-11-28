@@ -135,6 +135,8 @@ public class X1 {
         long ate;
         /** Rodada decidida num evento de dano: o fecho fica para o próximo tick, fora do evento. */
         boolean resolver; UUID vencedorDaRodada;
+        /** Duelo do /frx teste x1 (jogadores falsos): o tick não mexe nele. */
+        boolean teste;
         Duelo(UUID a, UUID b, String nomeA, String nomeB, Regras r, String arena, int kit) { this.a = a; this.b = b; this.nomeA = nomeA; this.nomeB = nomeB; this.r = r; this.arena = arena; this.kit = kit; }
         boolean tem(UUID u) { return a.equals(u) || b.equals(u); }
         UUID outro(UUID u) { return a.equals(u) ? b : a; }
@@ -180,6 +182,46 @@ public class X1 {
         if (!d.r.hab()) { p.displayClientMessage(Component.literal("Este duelo é sem habilidades.").withStyle(ChatFormatting.RED), true); return true; }
         if (d.fase != Fase.LUTA) { p.displayClientMessage(Component.literal("Espere a luta começar.").withStyle(ChatFormatting.GRAY), true); return true; }
         return false;
+    }
+
+    // ------------------------------------------------------------------ testes automáticos (testes/Testes.java)
+
+    public record Lugar(String nome, ServerLevel nivel, double[] s1, double[] s2) {}
+
+    /** Primeira arena pronta (ou o spawn do mundo normal, se não houver). */
+    public static Lugar lugarDeTeste(MinecraftServer s) {
+        for (String id : prontas(s)) {
+            JsonObject a = arenas(s).getAsJsonObject(id);
+            return new Lugar(nomeArena(s, id), nivelDa(s, a), ponto(a, "s1"), ponto(a, "s2"));
+        }
+        net.minecraft.core.BlockPos sp = s.overworld().getSharedSpawnPos();
+        return new Lugar("(sem arena: spawn)", s.overworld(), new double[]{sp.getX() + 0.5, sp.getY() + 1, sp.getZ() + 0.5, 0, 0}, new double[]{sp.getX() + 2.5, sp.getY() + 1, sp.getZ() + 0.5, 0, 0});
+    }
+
+    public static String[] nomesDosKits() { return KITS.clone(); }
+
+    /** Duelo já na fase de luta entre dois jogadores falsos, com o kit (ou -1 = itens que já têm) e a vida igual. */
+    public static void iniciarTeste(ServerPlayer a, ServerPlayer b, boolean hab, int kit, boolean vidaIgual) {
+        encerrarTeste(a, b);
+        Regras r = Regras.de(empacotar(hab, kit >= 0, false, false, SEM_APOSTA, 0, 0, vidaIgual));
+        Duelo d = new Duelo(a.getUUID(), b.getUUID(), a.getGameProfile().getName(), b.getGameProfile().getName(), r, "teste", kit);
+        d.teste = true;
+        duelos.add(d);
+        for (ServerPlayer p : List.of(a, b)) {
+            if (kit >= 0) { p.getInventory().clearContent(); darKit(p, kit, false); }
+            p.getInventory().selected = 0;
+            p.removeAllEffects();
+            p.setHealth(p.getMaxHealth());
+        }
+        d.fase = Fase.LUTA;
+        d.ate = System.currentTimeMillis() + RODADA_MS;
+        if (vidaIgual) igualarVida(d, a, b);
+    }
+
+    public static void encerrarTeste(ServerPlayer a, ServerPlayer b) {
+        duelos.removeIf(d -> d.teste && (d.tem(a.getUUID()) || d.tem(b.getUUID())));
+        tirarVidaIgual(a); tirarVidaIgual(b);
+        tirarKitIgual(a); tirarKitIgual(b);
     }
 
     // ------------------------------------------------------------------ arquivo (arenas e placar)
@@ -373,6 +415,47 @@ public class X1 {
         }
     }
 
+    // kit sorteado = luta igual: o ataque, a armadura e a dureza ficam só os do kit (sem bônus de raça, classe, talento...)
+    private static final UUID KIT_ATAQUE = UUID.nameUUIDFromBytes("frxworld:x1:kit_ataque".getBytes());
+    private static final UUID KIT_ARMADURA = UUID.nameUUIDFromBytes("frxworld:x1:kit_armadura".getBytes());
+    private static final UUID KIT_DUREZA = UUID.nameUUIDFromBytes("frxworld:x1:kit_dureza".getBytes());
+
+    private static void tirarKitIgual(ServerPlayer p) {
+        for (Object[] a : new Object[][]{{net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, KIT_ATAQUE}, {net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, KIT_ARMADURA},
+                {net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, KIT_DUREZA}}) {
+            net.minecraft.world.entity.ai.attributes.AttributeInstance at = p.getAttribute((net.minecraft.world.entity.ai.attributes.Attribute) a[0]);
+            if (at != null) at.removeModifier((UUID) a[1]);
+        }
+    }
+
+    /** Deixa o atributo no valor base + o que os itens vestidos dão (soma), com um multiplicador que anula o resto. */
+    private static void igualarAtributo(ServerPlayer p, net.minecraft.world.entity.ai.attributes.Attribute atr, UUID id) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance at = p.getAttribute(atr);
+        if (at == null) return;
+        net.minecraft.world.entity.ai.attributes.AttributeModifier velho = at.getModifier(id);
+        double fatorVelho = velho == null ? 0 : velho.getAmount();
+        double alvo = at.getBaseValue();
+        for (EquipmentSlot s : EquipmentSlot.values())
+            for (net.minecraft.world.entity.ai.attributes.AttributeModifier m : p.getItemBySlot(s).getAttributeModifiers(s).get(atr))
+                if (m.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) alvo += m.getAmount();
+        double atual = at.getValue() / (1 + fatorVelho);   // valor sem o nosso multiplicador
+        double fator = atual <= 0.0001 || Math.abs(atual - alvo) < 0.01 ? 0 : Math.max(-0.999, Math.max(0, alvo) / atual - 1);
+        if (Math.abs(fator - fatorVelho) < 0.0001) return;   // nada mudou: não mexe (evita mandar atributo ao cliente a cada tick)
+        at.removeModifier(id);
+        if (fator == 0) return;
+        at.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, "FRX X1 kit igual", fator,
+                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+    }
+
+    /** Recalcula a luta igual do kit (a cada tick do duelo e nos testes); fora de duelo com kit, só limpa. */
+    public static void reajustarKit(ServerPlayer p) {
+        Duelo d = duelo(p.getUUID());
+        if (d == null || d.kit < 0) { tirarKitIgual(p); return; }
+        igualarAtributo(p, net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE, KIT_ATAQUE);
+        igualarAtributo(p, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, KIT_ARMADURA);
+        igualarAtributo(p, net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS, KIT_DUREZA);
+    }
+
     private static void tirarVidaIgual(ServerPlayer p) {
         net.minecraft.world.entity.ai.attributes.AttributeInstance a = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
         if (a != null) a.removeModifier(VIDA_IGUAL);
@@ -402,6 +485,7 @@ public class X1 {
         devolverAcessorios(p, t);
         devolverAneis(p, t);
         tirarVidaIgual(p);
+        tirarKitIgual(p);
         p.removeAllEffects();
         for (Tag e : t.getList("efeitos", Tag.TAG_COMPOUND)) {
             MobEffectInstance ef = MobEffectInstance.load((CompoundTag) e);
@@ -823,9 +907,11 @@ public class X1 {
             for (Convite c : new ArrayList<>(convites.values()))
                 if (agora > c.expira) desfazer(s, c, "Seu desafio não foi respondido a tempo.", "O desafio expirou.");
         for (Duelo d : new ArrayList<>(duelos)) {
+            if (d.teste) continue;
             ServerPlayer a = s.getPlayerList().getPlayer(d.a), b = s.getPlayerList().getPlayer(d.b);
             if (a == null || b == null) { encerrar(s, d, a == null ? (b == null ? null : d.b) : d.a, null, true, "o adversário saiu do jogo"); continue; }
             if (d.resolver) { d.resolver = false; fimDaRodada(s, d, d.vencedorDaRodada); continue; }
+            if (d.kit >= 0) { reajustarKit(a); reajustarKit(b); }   // luta igual com kit (troca de arma muda o cálculo)
             JsonObject arena = arenas(s).has(d.arena) ? arenas(s).getAsJsonObject(d.arena) : null;
             if (arena == null || !pronta(arena)) { encerrar(s, d, null, null, true, "a arena foi removida"); continue; }
             ServerLevel n = nivelDa(s, arena);

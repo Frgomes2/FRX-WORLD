@@ -46,6 +46,7 @@ public class FrxWorld {
         br.com.frxcode.frxworld.aventura.DeathNote.registrar(modBus);
         br.com.frxcode.frxworld.reinos.MenuDesencanto.registrar(modBus);
         br.com.frxcode.frxworld.reinos.MenuCostura.registrar(modBus);
+        br.com.frxcode.frxworld.blocos.MenuMesa.registrar(modBus);
         br.com.frxcode.frxworld.eventos.ItensNatal.registrar(modBus);
         br.com.frxcode.frxworld.dungeon.EstruturaGrande.registrar(modBus);
         br.com.frxcode.frxworld.reinos.Reinos.registrar(modBus);
@@ -127,10 +128,14 @@ public class FrxWorld {
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.reinos.ChefesMasmorra());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.reinos.ChefesCrepusculo());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.ReinicioDiario());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.CodigoSiteAdmin());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.blocos.TriagemEventos());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.reinos.Bencao());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.criaturas.Pokebola());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.ComandosArquivo());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.PreGeracao());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.progressao.Registro());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.testes.Testes());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Expedicao());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.armas.LaminasSamurai());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.protecao.VooAnel());
