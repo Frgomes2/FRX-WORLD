@@ -621,7 +621,31 @@ public class Habilidades {
         if (e instanceof TamableAnimal t && t.isTame()) return true;
         if (e instanceof net.minecraft.world.entity.animal.horse.AbstractHorse c && c.isTamed()) return true;
         if (e instanceof net.minecraft.world.entity.OwnableEntity o && o.getOwnerUUID() != null) return true;
+        if (donoPorMetodo(e) != null) return true;
         return e.getTags().contains("frx_npc") || e.getTags().contains("frx_cidadao");
+    }
+
+    /**
+     * Invocados de mod que têm dono sem ser OwnableEntity, por exemplo os Ghoulings dos cajados de osso do Graveyard
+     * (Staff of Mynakta'gul e os outros: GraveyardMinionEntity.getOwnerUuid()). Procura um método público sem
+     * parâmetros getOwnerUuid/getOwnerUUID que devolva UUID; os invocados hostis (sem dono) devolvem null.
+     */
+    private static final ClassValue<java.lang.reflect.Method> METODO_DONO = new ClassValue<>() {
+        @Override protected java.lang.reflect.Method computeValue(Class<?> c) {
+            for (String nome : new String[]{"getOwnerUuid", "getOwnerUUID", "getOwnerId"}) {
+                try {
+                    java.lang.reflect.Method m = c.getMethod(nome);
+                    if (m.getReturnType() == UUID.class) return m;
+                } catch (NoSuchMethodException | SecurityException ignored) {}
+            }
+            return null;
+        }
+    };
+
+    static UUID donoPorMetodo(LivingEntity e) {
+        java.lang.reflect.Method m = METODO_DONO.get(e.getClass());
+        if (m == null) return null;
+        try { return (UUID) m.invoke(e); } catch (Exception ex) { return null; }
     }
 
     static LivingEntity mirar(ServerPlayer p, double alcance, double folga, boolean aliados) {

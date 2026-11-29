@@ -379,6 +379,12 @@ public class Terrenos {
     public void aoClicarNoBloco(PlayerInteractEvent.RightClickBlock ev) {
         if (!(ev.getEntity() instanceof ServerPlayer p)) return;
         if (pode(ev.getLevel(), ev.getPos(), p, USAR)) return;   // abre baú, porta, alavanca; colocar bloco ainda passa por aoColocar
+        // waystone (pedra de teleporte) em terreno comprado: qualquer um usa; quebrar e colocar continuam protegidos
+        net.minecraft.resources.ResourceLocation idBloco = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(ev.getLevel().getBlockState(ev.getPos()).getBlock());
+        if (idBloco != null && idBloco.getNamespace().equals("waystones")) {
+            ev.setUseItem(Event.Result.DENY);
+            return;
+        }
         if (pode(ev.getLevel(), ev.getPos(), p, COLOCAR)) {     // só pode colocar: o bloco clicado não reage, mas o item da mão é usado
             ev.setUseBlock(Event.Result.DENY);
             return;

@@ -109,7 +109,7 @@ export async function livros(): Promise<Livro[]> {
           nota("Monstros podem nascer como Elite (estrelas e traços), Campeão (nome próprio e barra) ou Chefe. Quanto mais forte, melhor a recompensa."),
         ] },
         { titulo: "Morrer", blocos: [
-          lista("Seus itens ficam num túmulo no lugar da morte, não espalhados no chão.", "Moedas na bolsa caem; as guardadas no banco, não.", "Na Torre e nas dungeons de portal, o túmulo aparece do lado de fora, junto à entrada.", "Morrer na Torre custa experiência e 10 minutos de espera para entrar de novo."),
+          lista("Seus itens ficam num túmulo no lugar da morte, não espalhados no chão.", "Moedas na bolsa caem; as guardadas no banco, não.", "Na Torre e nas fendas dos portais, o túmulo aparece do lado de fora, junto à entrada.", "Morrer na Torre custa experiência e 10 minutos de espera para entrar de novo."),
         ] },
         { titulo: "Proteja seus baús", blocos: [
           p("Qualquer baú, barril ou fornalha pode ser trancado. Agachado, clique nele com um gancho de armadilha na mão: o gancho é gasto e o baú passa a ser só seu."),
@@ -238,7 +238,7 @@ export async function livros(): Promise<Livro[]> {
       id: "terras", titulo: "Terras, Clãs e Comércio", subtitulo: "Terrenos, clãs e os mercadores", icone: "🏡", cor: "#3f5a2a", grupo: "Mundo",
       paginas: [
         { titulo: "Comprar um terreno", blocos: [
-          p("No mundo normal você pode comprar uma área retangular. Nela só você, e quem você liberar, coloca, quebra e usa blocos; monstros e explosões não destroem nada. O terreno vai do fundo ao céu."),
+          p("No mundo normal você pode comprar uma área retangular. Nela só você, e quem você liberar, coloca, quebra e usa blocos; monstros e explosões não destroem nada. O terreno vai do fundo ao céu. A única exceção é a waystone: se houver uma no terreno, qualquer um pode usar para viajar (só não pode quebrar)."),
           lista("Abra o mapa (tecla J), clique com o botão direito e marque o 1º e o 2º canto.", "O painel mostra o desenho da área, o preço e os limites do seu rank.", "Sem o mapa: no painel de terrenos, os botões 1º canto aqui e 2º canto aqui marcam onde você está.", "Preço: 1,2 de cobre por bloco de área. Vender devolve metade."),
           nota("Capitais, a Torre e o ponto de partida são terras do reino e não estão à venda. Os limites de cada rank estão no livro A Guilda e os Ranks."),
         ] },
@@ -265,7 +265,7 @@ export async function livros(): Promise<Livro[]> {
         ] },
         { titulo: "Mercador de Discos", blocos: [
           p("Vende discos de música feitos para o servidor. Clique numa jukebox com o disco na mão para tocar; clique de novo para tirar."),
-          lista("Ouvir: toca a música antes de comprar.", "Estilo: mostra só os discos de um estilo de música.", "Edição limitada: alguns discos têm poucas unidades no mundo. O cartão mostra quantas restam e cada disco sai numerado.", "Alguns discos pedem rank na Guilda."),
+          lista("Ouvir: toca a música antes de comprar.", "Estilo: mostra só os discos de um estilo de música.", "Edição limitada: alguns discos têm poucas unidades no mundo. O cartão mostra quantas restam e cada disco sai numerado.", "Alguns discos pedem rank na Guilda.", "Também tocam nos módulos de toca-discos das mochilas e baús: na Mochila do Viajante só você ouve; nas mochilas e baús Sophisticated, todos por perto ouvem."),
           nota("Para ouvir as músicas é preciso aceitar o pacote de recursos do servidor ao entrar."),
         ] },
         { titulo: "Mercador de Escravos", blocos: [
@@ -282,6 +282,7 @@ export async function livros(): Promise<Livro[]> {
         { titulo: "Treinador de Criaturas", blocos: [
           p("O Treinador vende pokébolas para guardar e carregar criaturas. Cada pokébola fica ligada a quem comprou: só o dono usa."),
           lista("Até 10 pokébolas por jogador, cada uma mais cara que a anterior: de 5 ouro a primeira até 750 ouro a décima.", "Bicho domado seu entra sempre. Bicho selvagem com até 30 corações: 60% de chance, mais até 30% quanto mais ferido ele estiver.", "Não captura chefes, monstros, aldeões, golems, NPCs nem bichos dentro do terreno de outra pessoa.", "Perdeu uma? Um administrador pode devolver uma vazia sem contar no limite."),
+          p("Depois de capturar, a pokébola fica presa ao bicho: clique direito solta ele na sua frente, e clique de novo para ele voltar, sem precisar jogar. Ele precisa estar por perto (até 96 blocos). Agachado, o clique desfaz o vínculo e o bicho fica solto de vez. Se ele morrer, a pokébola fica vazia de novo."),
         ] },
         { titulo: "Criador de Dragões", blocos: [
           p("O Criador de Dragões vende ovos de dragão. São o item mais caro do reino: é coisa para quem já juntou uma fortuna."),
@@ -355,12 +356,23 @@ export async function livros(): Promise<Livro[]> {
       id: "portais", titulo: "Portais e Chefes", subtitulo: "Fendas, masmorras e monstros gigantes", icone: "🌀", cor: "#5b2a7a", grupo: "Mundo",
       paginas: [
         { titulo: "Portais", blocos: [
-          p("De tempos em tempos um portal com rank abre perto de uma capital, com um pilar de luz. Ele leva a uma dungeon temporária com três câmaras e um chefão."),
-          lista("Só entra quem tem o rank do portal ou maior.", "Todos que atravessam o mesmo portal caem na mesma dungeon.", "Vocês têm 18 minutos lá dentro.", "Se ninguém fechar o portal em 20 minutos, ele se rompe e vira invasão."),
+          p("De tempos em tempos um portal com rank abre perto de uma capital, com um pilar de luz. Fique um segundo dentro do véu brilhante para atravessar. Ele leva a uma Fenda: uma caverna de outro mundo, diferente a cada vez."),
+          lista("Só entra quem tem o rank do portal ou maior.", "A fenda fica no nível de quem entra (a média do grupo, um pouco abaixo), nunca abaixo do mínimo do rank.", "Todos que atravessam o mesmo portal caem na mesma fenda.", "Se ninguém fechar o portal em 20 minutos, ele se rompe e vira invasão."),
           tabela(["Rank do portal", "Aventureiros lá dentro"], LETRAS.map((l, i) => [l, String(LOTACAO[i])])),
         ] },
+        { titulo: "Dentro da Fenda", blocos: [
+          p("Cada fenda tem um tema (Caverna de Cristal, Abismo Congelado, Selva de Fungos, Fornalha Vulcânica, Abismo de Sculk ou Ruínas Esquecidas) e 10 etapas (12 no portal vermelho): 9 câmaras e a arena do chefão. Cada etapa é mais difícil que a anterior: monstros mais fortes, em maior número, até o chefe final. Entre uma câmara e a próxima há um Selo, que só abre com a Chave do Selo daquele número."),
+          lista("Guardião: um monstro brilhante e forte carrega a chave.", "Altar: toque o sino e vença três ondas; a chave aparece sobre o sino.", "Escondida: a chave está num baú atrás de uma parede rachada. É a única coisa que dá para quebrar lá dentro, e ela solta um brilho."),
+          p("Com a chave na mão, clique na pedra do meio do selo. O último selo leva à arena do chefão."),
+          nota("Procure baús pelas câmaras e salas laterais: depois do chefão, a fenda ainda fica aberta 60 segundos."),
+        ] },
+        { titulo: "Azul ou vermelho", blocos: [
+          tabela(["", "Portal azul", "Portal vermelho"], [["Sair", "Pelo portal da entrada ou /portal sair", "Não tem saída"], ["Voltar", "Enquanto a fenda durar (75 min)", "Quem sai ou cai não volta (limite de 60 min)"], ["Monstros", "Normais", "Mais fortes e em maior número"], ["Recompensa", "Normal", "Em dobro"]]),
+          nota("Quem cai numa fenda é levado para fora antes de morrer: o túmulo com os itens fica junto ao portal."),
+        ] },
         { titulo: "Os chefões", blocos: [
-          p("São 14 chefões, sorteados pelo rank. Cada um tem golpes próprios: saltos, ondas de choque, veneno, gelo, raios, cura, invocação de ajudantes e fúria quando a vida está baixa."),
+          p("No fim de cada fenda espera um chefe raro de outros mods, sorteado pelo rank do portal: dos mais fracos, como o Lifestealer e o Sir Pumpkinhead, aos mais temidos, como o Frostmaw, a Snow Queen, o Harbinger e a Netherite Monstrosity. O mesmo não sai duas vezes seguidas."),
+          p("Na Torre Infinita lutam os 14 chefões da casa, sorteados pelo rank. Cada um tem golpes próprios: saltos, ondas de choque, veneno, gelo, raios, cura, invocação de ajudantes e fúria quando a vida está baixa."),
           nota("Vencer um portal rende muita experiência e chance de runa, tomo e Mapa do Tesouro."),
         ] },
         { titulo: "Masmorras dos reinos", blocos: [
@@ -461,11 +473,12 @@ export async function livros(): Promise<Livro[]> {
             "Depois do desejo, as esferas viram pedra por 7 dias."),
         ] },
         { titulo: "Templo Karin", blocos: [
-          p("Uma torre branca altíssima a leste de Lubelius. Só se sobe no braço: escadas por fora, passarelas estreitas e ventania nas partes altas (agache para se segurar). Élitro, voo, montaria e pérola não funcionam lá."),
+          p("Uma torre branca altíssima a leste de Lubelius. Só se sobe no braço: escadas por fora, passarelas estreitas e ventania nas partes altas (agache para se segurar). Élitro, voo, montaria e pérola não funcionam lá: a montaria para na borda com você em cima."),
           lista("No topo espera o Príncipe Vegeta. Dá para lutar em grupo, mas ele fica mais forte com cada um que entra.",
             "Os ataques dele avisam antes: brilho e som na carga, e uma linha de luz no chão por onde o feixe vai passar. Saia da linha!",
             "Abaixo de 2/3 da vida ele vira Super Saiyajin; abaixo de 1/3 solta o Final Flash.",
-            "Quem lutou e venceu ganha a raça Saiyajin."),
+            "Quem lutou e venceu ganha a raça Saiyajin.",
+            "Quem cai na luta deixa a lápide na entrada do santuário, ao lado da waystone: dá para pegar os itens de volta sem enfrentar o Vegeta."),
         ] },
         { titulo: "Sala do Tempo", blocos: [
           p("No fundo do salão do Templo Karin há uma passagem iluminada para a Sala do Tempo, um lugar de treino para quem já é Rank B."),

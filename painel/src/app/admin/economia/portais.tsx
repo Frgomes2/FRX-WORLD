@@ -6,17 +6,18 @@ import { salvarPortais } from "./actions";
 
 const RANKS = ["F", "E", "D", "C", "B", "A", "S"];
 
-type Config = { moedasPorRank: number[]; intervaloMinutos: number; chance: number };
+type Config = { moedasPorRank: number[]; intervaloMinutos: number; chance: number; chanceVermelho?: number };
 
 export function RecompensaPortais({ inicial, masmorra }: { inicial: Config; masmorra: number }) {
   const [v, setV] = useState(inicial.moedasPorRank);
   const [intervalo, setIntervalo] = useState(inicial.intervaloMinutos);
   const [chance, setChance] = useState(inicial.chance);
+  const [vermelho, setVermelho] = useState(inicial.chanceVermelho ?? 20);
   const [porNivel, setPorNivel] = useState(masmorra);
-  const [salvo, setSalvo] = useState(JSON.stringify({ ...inicial, masmorras: { moedasPorNivel: masmorra } }));
+  const [salvo, setSalvo] = useState(JSON.stringify({ moedasPorRank: inicial.moedasPorRank, intervaloMinutos: inicial.intervaloMinutos, chance: inicial.chance, chanceVermelho: inicial.chanceVermelho ?? 20, masmorras: { moedasPorNivel: masmorra } }));
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [salvando, iniciar] = useTransition();
-  const atual = { moedasPorRank: v, intervaloMinutos: intervalo, chance, masmorras: { moedasPorNivel: porNivel } };
+  const atual = { moedasPorRank: v, intervaloMinutos: intervalo, chance, chanceVermelho: vermelho, masmorras: { moedasPorNivel: porNivel } };
   const mudou = JSON.stringify(atual) !== salvo;
   const media = chance > 0 ? Math.round(intervalo * 100 / chance) : 0;
 
@@ -31,7 +32,7 @@ export function RecompensaPortais({ inicial, masmorra }: { inicial: Config; masm
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-titulo text-xl text-ouro">🌀 Portais e masmorras: frequência e recompensa</h2>
-          <p className="text-xs text-pedra-500">Moedas para cada jogador que derrota o chefão da dungeon do portal, além do XP e das chances de runa, tomo e mapa. 0 = sem moedas.</p>
+          <p className="text-xs text-pedra-500">Moedas para cada jogador que derrota o chefão da fenda do portal, além do XP e das chances de runa, tomo e mapa (em dobro no portal vermelho). 0 = sem moedas.</p>
         </div>
         <button onClick={salvar} disabled={!mudou || salvando}
           className="rounded-md border border-ouro px-4 py-2 text-sm text-ouro hover:bg-ouro hover:text-pedra-950 disabled:opacity-40">
@@ -43,6 +44,8 @@ export function RecompensaPortais({ inicial, masmorra }: { inicial: Config; masm
           <span className="flex items-center gap-1"><input type="number" min={1} value={intervalo} onChange={(e) => setIntervalo(Number(e.target.value) || 1)} className="w-20 rounded-md border border-pedra-700 bg-pedra-950 px-2 py-1 text-right font-mono" /> min</span></label>
         <label><span className="block text-xs text-pedra-500">Chance de abrir</span>
           <span className="flex items-center gap-1"><input type="number" min={0} max={100} value={chance} onChange={(e) => setChance(Number(e.target.value) || 0)} className="w-20 rounded-md border border-pedra-700 bg-pedra-950 px-2 py-1 text-right font-mono" /> %</span></label>
+        <label title="Portal vermelho: lá dentro não há saída até vencer ou cair, monstros mais fortes e recompensa em dobro."><span className="block text-xs text-pedra-500">Chance de sair vermelho</span>
+          <span className="flex items-center gap-1"><input type="number" min={0} max={100} value={vermelho} onChange={(e) => setVermelho(Math.max(0, Math.min(100, Number(e.target.value) || 0)))} className="w-20 rounded-md border border-pedra-700 bg-pedra-950 px-2 py-1 text-right font-mono" /> %</span></label>
         <p className="text-xs text-pedra-500">Em média, um portal novo a cada {media} min depois que o anterior fecha (só abre um por vez e só com jogador online perto de uma capital).</p>
       </div>
       <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">

@@ -296,7 +296,7 @@ public class Masmorras {
         return BoundingBox.encapsulatingBoxes(l).orElse(null);
     }
 
-    static final ResourceLocation TABELA = new ResourceLocation(FrxWorld.MOD_ID, "chests/masmorra");
+    public static final ResourceLocation TABELA = new ResourceLocation(FrxWorld.MOD_ID, "chests/masmorra");
     static final ResourceLocation TABELA_CHEFE = new ResourceLocation(FrxWorld.MOD_ID, "chests/masmorra_chefe");
 
     /** Lugar de baú: ar com ar em cima, chão firme, coberto (dentro da estrutura) e sem outro baú colado. */
@@ -308,7 +308,7 @@ public class Masmorras {
                         || nivel.getBlockState(p.relative(d)).getBlock().getDescriptionId().contains("lootr"));
     }
 
-    static void porBau(ServerLevel nivel, BlockPos p, ResourceLocation tabela, net.minecraft.util.RandomSource rnd) {
+    public static void porBau(ServerLevel nivel, BlockPos p, ResourceLocation tabela, net.minecraft.util.RandomSource rnd) {
         BlockState bau = Blocks.CHEST.defaultBlockState().setValue(net.minecraft.world.level.block.ChestBlock.FACING,
                 Direction.Plane.HORIZONTAL.getRandomDirection(rnd));
         BlockState lootr = BausReino.trocar(bau);

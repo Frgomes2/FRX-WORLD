@@ -68,6 +68,7 @@ import java.util.function.Consumer;
 
 /**
  * Testes automáticos com jogadores falsos (sem cliente), para conferir sistemas sem precisar de gente online.
+ *  /frx teste fenda             gera 7 masmorras da Fenda e confere caminhos, selos e passagens escondidas
  *  /frx teste tudo              todos os testes rápidos (também rodam sozinhos 2 minutos depois de o servidor ligar)
  *  /frx teste x1 [a b]          duelo: cada kit e itens próprios, com e sem habilidades; com a b, cópias de jogadores reais
  *  /frx teste xp | economia | classes | mesa | terrenos | racas | missoes | lojas | habilidades
@@ -155,6 +156,7 @@ public class Testes {
                         .then(Commands.literal("lojas").executes(ctx -> um(ctx.getSource(), "Brechas nas lojas", TestesJogo::lojas)))
                         .then(Commands.literal("racas").executes(ctx -> um(ctx.getSource(), "Raças", TestesJogo::racas)))
                         .then(Commands.literal("missoes").executes(ctx -> um(ctx.getSource(), "Missões", TestesJogo::missoes)))
+                        .then(Commands.literal("fenda").executes(ctx -> um(ctx.getSource(), "Fenda (masmorras dos portais)", TestesJogo::fenda)))
                         .then(Commands.literal("raiox").executes(ctx -> raiox(ctx.getSource(), null))
                                 .then(Commands.argument("nick", StringArgumentType.word()).executes(ctx -> raiox(ctx.getSource(), StringArgumentType.getString(ctx, "nick")))))
                         .then(Commands.literal("x1").executes(ctx -> um(ctx.getSource(), "X1", r -> testeX1(r, null, null)))
@@ -222,9 +224,9 @@ public class Testes {
         Relatorio r = new Relatorio(src);
         r.linha("🧪 Testes automáticos" + (automatico ? " (depois de ligar)" : "") + " · versão " + versao(), ChatFormatting.GOLD);
         // as habilidades ficam fora da rodada automática: criam monstros e efeitos no mundo (rodar com /frx teste habilidades)
-        String[] nomes = {"XP", "Economia", "Classes e escudos", "Mesa de Triagem", "Terrenos", "Raças", "Missões", "Brechas nas lojas", "X1"};
+        String[] nomes = {"XP", "Economia", "Classes e escudos", "Mesa de Triagem", "Terrenos", "Raças", "Missões", "Brechas nas lojas", "X1", "Fenda"};
         List<Consumer<Relatorio>> testes = List.of(Testes::testeXp, Testes::testeEconomia, Testes::testeClasses, Testes::testeMesa, Testes::testeTerrenos,
-                TestesJogo::racas, TestesJogo::missoes, TestesJogo::lojas, rr -> testeX1(rr, null, null));
+                TestesJogo::racas, TestesJogo::missoes, TestesJogo::lojas, rr -> testeX1(rr, null, null), TestesJogo::fenda);
         for (int i = 0; i < nomes.length; i++) { r.titulo(nomes[i]); protegido(r, nomes[i], testes.get(i)); }
         fim(r);
         gravar(src.getServer(), r, automatico);

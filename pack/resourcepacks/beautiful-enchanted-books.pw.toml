@@ -1,0 +1,13 @@
+name = "Beautiful Enchanted Books"
+filename = "Beautiful Enchanted Books - MC 1.20.X - 9.1.0.zip"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/VDTtLGSV/versions/2eP9JVGV/Beautiful%20Enchanted%20Books%20-%20MC%201.20.X%20-%209.1.0.zip"
+hash-format = "sha512"
+hash = "9692499dfaad3a45c7bf74ea6d28adcf6c66065276cc77a183cc1e0a4534e0d7e3d17d96d0ad791988dd7c870d9af62718b70bffef04407a641d8dae52d007e6"
+
+[update]
+[update.modrinth]
+mod-id = "VDTtLGSV"
+version = "2eP9JVGV"

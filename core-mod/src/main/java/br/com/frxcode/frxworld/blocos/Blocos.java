@@ -49,6 +49,17 @@ public final class Blocos {
     public static final RegistryObject<Item> CHAVE_CAMADA = ITENS.register("chave_camada",
             () -> new Item(new Item.Properties().stacksTo(1)));
 
+    /** Véu dos portais da Fenda (azul: dá para sair; vermelho: não). Sem item: só o mod coloca. */
+    public static final RegistryObject<Block> FENDA_PORTAL_AZUL = BLOCOS.register("fenda_portal_azul", () -> new BlocoPortalFenda(false, propriedadesPortal()));
+    public static final RegistryObject<Block> FENDA_PORTAL_VERMELHO = BLOCOS.register("fenda_portal_vermelho", () -> new BlocoPortalFenda(true, propriedadesPortal()));
+    /** Chave do Selo: abre um selo de uma fenda. */
+    public static final RegistryObject<Item> CHAVE_FENDA = ITENS.register("chave_fenda", ItemChaveFenda::new);
+
+    private static BlockBehaviour.Properties propriedadesPortal() {
+        return BlockBehaviour.Properties.of().noCollission().noOcclusion().strength(-1f, 3600000f).lightLevel(s -> 12)
+                .sound(net.minecraft.world.level.block.SoundType.GLASS).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
+    }
+
     private Blocos() {}
 
     public static void registrar(IEventBus modBus) {

@@ -6,10 +6,13 @@ import path from "path";
  * Registro da economia e da progressão que o core mod grava em <mundo>/frx_registro/AAAA-MM-DD.jsonl
  * (classe progressao/Registro.java). Cada linha é uma soma de um minuto por personagem, tipo e origem,
  * com a foto do personagem no momento (nível, rank, classe, raça, vida, dano, armadura).
+ * Desde a 3.0.33 também há "tempo" (minutos online por lugar) e "morte"; quem usa é lib/empacados.ts.
  */
 export type Linha = {
   t: number; u: string; p: string; n: number; r: string; c: string; ra: string; v: number; d: number; a: number;
-  tipo: "xp" | "ganho" | "gasto" | "compra" | "venda"; o: string; i?: string; q: number; x: number;
+  tipo: "xp" | "ganho" | "gasto" | "compra" | "venda" | "tempo" | "morte"; o: string; i?: string; q: number; x: number;
+  /** lugar no momento (desde a 3.0.33): Superfície 1–10, Terras Inexploradas, Torre Infinita... */
+  l?: string;
 };
 
 export type Categoria = "criacao" | "gasto" | "transferencia" | "admin";
@@ -80,7 +83,8 @@ export type PorJogador = {
 export type PorFaixa = { faixa: string; xp: number; ganho: number; gasto: number; jogadores: number; vida: number; dano: number; armadura: number };
 export type PorItem = { item: string; tipo: "compra" | "venda"; moedas: number; trocas: number; jogadores: number };
 
-export function resumir(linhas: Linha[]) {
+export function resumir(todas: Linha[]) {
+  const linhas = todas.filter((l) => l.tipo !== "tempo" && l.tipo !== "morte");
   const origens = new Map<string, PorOrigem & { quem: Set<string> }>();
   const jogadores = new Map<string, PorJogador & { porOrigem: Map<string, number>; t: number }>();
   const faixas = new Map<number, { xp: number; ganho: number; gasto: number; quem: Map<string, { v: number; d: number; a: number }> }>();

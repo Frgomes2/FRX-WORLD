@@ -31,6 +31,7 @@ Clicar num jogador abre a ficha pública: skin, nível, raça, Guilda, Torre, te
 | Missões | `/admin/missoes` | Quadro de missões em cards por faixa de nível; editor com seletor de criatura, itens, moedas, XP sugerido e prévia em pergaminho |
 | Economia | `/admin/economia` | Lojas de cada reino (com aviso de arbitragem e ordenação), ranking dos jogadores mais ricos, comprador e rendimento do cofre (taxas, teto, dias offline e simulação) preços do sábio para extrair encantamento e moedas por rank da recompensa dos portais |
 | Equilíbrio (dados) | `/admin/equilibrio` | Lê `<mundo>/frx_registro/*.jsonl` (24 h, 7 ou 30 dias): XP ganho, moedas criadas, gastas e inflação; tabela por origem (monstros, missões, chefes, lojas, banco...), por personagem (nível de/até, rank, classe, raça, vida, dano, armadura, de onde vem o XP), por faixa de nível (médias de vida, dano e armadura) e itens mais comprados e vendidos nas lojas. Banco e Mercado contam como "passa" (não criam nem tiram moeda) |
+| Onde empacam | `/admin/equilibrio/empacados` | Pelo botão "Onde empacam" no Equilíbrio. Usa as linhas `tempo` (1 por minuto online, com o lugar; "Parado" quem não se mexeu no minuto) e `morte` do registro, mais o lugar (`l`) de cada linha, gravados desde a 3.0.33. Mostra: personagens no nível atual (tempo no nível, XP/h, horas que faltam, mortes, onde jogam, vida/dano/armadura em vermelho se 20% abaixo da média da faixa; ⚠️ com 3 h ou mais no nível ou o dobro do normal da faixa); por faixa de 10 níveis (horas, XP/h, XP por nível pela fórmula da Progressão, horas por nível, tempo real de quem passou de nível, moedas/h, mortes/h, onde passam o tempo); por lugar; e do que mais morrem. |
 | Dinheiro dos jogadores | `/admin/dinheiro` | Bolsa, banco e total de cada jogador; o botão Editar define ouro, prata e cobre da bolsa (só com o jogador online) e do banco (também offline) |
 | Reinos | `/admin/reinos` | Mapa com foco no reino, painel do rei, coordenadas, edição de reputação e matriz de reputação (heatmap) |
 | NPCs e skins | `/admin/npcs` | Skins dos NPCs por reino e raça; cards próprios para o Mestre de Obras e para as visitas raras (Ronaldinho, Ladrão e Papai Noel) |
@@ -78,6 +79,10 @@ A lista de Jogadores, o Dinheiro e os rankings da Visão geral mostram uma linha
 ### `/api/servidor/*` (usadas pelo mod, exigem `x-servidor-token`)
 
 `acesso`, `config`, `convite`, `desligar`, `dungeons`, `entidades`, `eventos`, `externos`, `habilidades`, `itens`, `codex`, `criaturas`, `discos`, `personagens`, `jogador-detalhe`, `ligar`, `lojas`, `masmorras`, `missoes`, `npc-skins`, `progresso`, `status`.
+
+### `/api/publico/menu` (tela inicial do jogo, sem login)
+
+Top 10 de "Mais fortes" (nome, conta, nível, rank, classe), `online`, `jogadores` e `frase` (título da última nota de `notas.ts` + "!"). Lida pelo `cliente/TelaInicialFrx` do core mod ao abrir o jogo (no máximo a cada 60 s).
 
 ## Ideias pendentes
 

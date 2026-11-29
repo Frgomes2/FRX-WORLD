@@ -134,6 +134,10 @@ public class FrxWorld {
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.criaturas.Pokebola());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.ComandosArquivo());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.PreGeracao());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.protecao.MochilaLigada());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.protecao.BarreiraMontaria());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.LapideSegura());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.CarrinhosCreate());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.progressao.Registro());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.testes.Testes());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Expedicao());
@@ -189,5 +193,6 @@ public class FrxWorld {
     private void setup(FMLCommonSetupEvent evento) {
         evento.enqueueWork(br.com.frxcode.frxworld.progressao.TetoAtributos::aplicar);   // armadura até 100 (antes 30)
         evento.enqueueWork(Rede::registrar);
+        evento.enqueueWork(br.com.frxcode.frxworld.musica.DiscosArmazem::registrar);   // discos do painel nos toca-discos do Sophisticated
     }
 }

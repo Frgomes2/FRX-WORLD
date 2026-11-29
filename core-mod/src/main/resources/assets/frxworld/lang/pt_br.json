@@ -1,4 +1,13 @@
 {
+  "block.frxworld.fenda_portal_azul": "Portal da Fenda (azul)",
+  "block.frxworld.fenda_portal_vermelho": "Portal da Fenda (vermelho)",
+  "item.frxworld.chave_fenda": "Chave do Selo",
+  "biome.frxworld.fenda_cristal": "Fenda · Caverna de Cristal",
+  "biome.frxworld.fenda_gelo": "Fenda · Abismo Congelado",
+  "biome.frxworld.fenda_fungos": "Fenda · Selva de Fungos",
+  "biome.frxworld.fenda_cinzas": "Fenda · Fornalha Vulcânica",
+  "biome.frxworld.fenda_abismo": "Fenda · Abismo de Sculk",
+  "biome.frxworld.fenda_ruinas": "Fenda · Ruínas Esquecidas",
   "effect.frxworld.ferido": "Ferido",
   "block.frxworld.quadro_missoes": "Quadro de Missões",
   "block.frxworld.nucleo_dungeon": "Núcleo da Dungeon",

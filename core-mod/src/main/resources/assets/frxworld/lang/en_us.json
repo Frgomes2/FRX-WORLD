@@ -1,4 +1,13 @@
 {
+  "block.frxworld.fenda_portal_azul": "Rift Portal (blue)",
+  "block.frxworld.fenda_portal_vermelho": "Rift Portal (red)",
+  "item.frxworld.chave_fenda": "Seal Key",
+  "biome.frxworld.fenda_cristal": "Rift · Crystal Cavern",
+  "biome.frxworld.fenda_gelo": "Rift · Frozen Abyss",
+  "biome.frxworld.fenda_fungos": "Rift · Fungal Jungle",
+  "biome.frxworld.fenda_cinzas": "Rift · Volcanic Forge",
+  "biome.frxworld.fenda_abismo": "Rift · Sculk Abyss",
+  "biome.frxworld.fenda_ruinas": "Rift · Forgotten Ruins",
   "effect.frxworld.ferido": "Wounded",
   "block.frxworld.quadro_missoes": "Quest Board",
   "block.frxworld.nucleo_dungeon": "Dungeon Core",

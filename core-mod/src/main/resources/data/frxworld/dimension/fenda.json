@@ -1,0 +1,13 @@
+{
+  "type": "frxworld:fenda",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "frxworld:fenda_cristal",
+      "layers": [],
+      "lakes": false,
+      "features": false,
+      "structure_overrides": []
+    }
+  }
+}

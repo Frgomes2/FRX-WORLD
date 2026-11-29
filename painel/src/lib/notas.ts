@@ -16,6 +16,77 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.40", data: "29/11/2026", hora: "15:57:55", titulo: "Skins na tela inicial",
+    itens: [
+      "O ranking da tela inicial agora mostra a skin de verdade de cada jogador, a mesma do site.",
+      "Nomes e classes compridos não encostam mais no nível.",
+    ],
+  },
+  {
+    versao: "3.0.39", data: "29/11/2026", hora: "12:30:26", titulo: "Tela inicial nova",
+    itens: [
+      "O jogo abre numa tela do FRX-WORLD: castelo ao luar, botão Jogar que entra direto no servidor e o ranking dos mais fortes, com a cabeça de cada jogador, atualizado pelo site.",
+      "Segure Shift ao clicar em Jogar para abrir a lista de servidores.",
+    ],
+  },
+  {
+    versao: "3.0.38", data: "29/11/2026", hora: "09:33:08", titulo: "Recompensa maior nas fendas",
+    itens: [
+      "Vencer o chefão da fenda agora dá 50% a mais de XP e de moedas (e o portal vermelho continua pagando em dobro), para compensar as 10 etapas.",
+    ],
+  },
+  {
+    versao: "3.0.37", data: "29/11/2026", hora: "09:06:44", titulo: "Fendas com 10 etapas",
+    itens: [
+      "Toda fenda agora tem 10 etapas (12 no portal vermelho): 9 câmaras e a arena do chefão.",
+      "Cada etapa é mais difícil que a anterior: monstros de nível mais alto, em maior número e mais vezes dos tipos fortes, até o chefe final, que também ficou mais forte.",
+      "Mais tempo para terminar: 75 minutos no portal azul e 60 no vermelho.",
+      "Os bichos invocados pelos cajados de osso (Staff of Mynakta'gul e os outros) não são mais atingidos pelas habilidades, igual às invocações e aos bichos domados.",
+    ],
+  },
+  {
+    versao: "3.0.36", data: "28/11/2026", hora: "22:20:28", titulo: "Fendas no seu nível",
+    itens: [
+      "A fenda de um portal agora fica no nível de quem entra (a média do grupo, um pouco abaixo), e não mais no mínimo do rank do portal. Mais desafio e mais XP.",
+      "Com pouca gente online, os portais abrem com menos frequência.",
+      "Caçando monstros muito mais fracos que você, aparece um aviso com o XP reduzido e a distância onde ficam os monstros do seu nível.",
+    ],
+  },
+  {
+    versao: "3.0.35", data: "28/11/2026", hora: "21:08:36", titulo: "Pokébola presa ao bicho e montarias sem tombo",
+    itens: [
+      "Pokébola: depois de capturar, clique direito solta o bicho na sua frente e clique de novo chama ele de volta, sem precisar jogar. Agachado, o clique desfaz o vínculo.",
+      "Onde não se anda montado (Templo Karin, Floresta Sombria), a montaria agora para na borda com você em cima, em vez de te derrubar.",
+      "Quem cai lutando contra o Vegeta no topo do Templo Karin tem a lápide na entrada do santuário, ao lado da waystone.",
+      "Os discos do Mercador de Discos agora tocam nos módulos de toca-discos das mochilas e dos baús.",
+      "Corrigido: numa fenda rara, a chegada podia cair dentro da rocha.",
+    ],
+  },
+  {
+    versao: "3.0.34", data: "28/11/2026", hora: "20:29:55", titulo: "Chefões novos nas Fendas",
+    itens: [
+      "O chefão no fim de cada fenda agora é um chefe raro de outros mods, que quase ninguém enfrentou ainda: Frostmaw, Snow Queen, Lich, Harbinger, Minoshroom, Lifestealer e outros, conforme o rank do portal. A arena ficou maior.",
+      "Mochila ligada a um baú pelo Ender Linker não abre na Fenda, na Torre, nas Terras Inexploradas nem no X1: nesses desafios vale só o que você levou. Fora deles funciona normal.",
+      "Waystone dentro de terreno comprado: qualquer um pode usar para viajar. Quebrar continua só com o dono.",
+      "Corrigido: abrir um selo podia deixar um buraco para o vazio.",
+    ],
+  },
+  {
+    versao: "3.0.33", data: "28/11/2026", hora: "17:53:36", titulo: "Portais levam às Fendas",
+    itens: [
+      "Os portais agora brilham como o do Nether: entre no véu para atravessar. Eles levam a uma Fenda, uma caverna de outro mundo que muda a cada portal: Caverna de Cristal, Abismo Congelado, Selva de Fungos, Fornalha Vulcânica, Abismo de Sculk ou Ruínas Esquecidas, cada uma com névoa, sons e música próprios.",
+      "Explore as câmaras e ache a Chave de cada Selo: um guardião a carrega, um altar a dá a quem toca o sino e vence as ondas, ou ela está escondida atrás de uma parede rachada. O último selo leva ao chefão.",
+      "Portal azul: dá para sair e voltar enquanto a fenda durar. Portal vermelho: não tem saída até vencer ou cair, mas a recompensa é em dobro.",
+    ],
+  },
+  {
+    versao: "3.0.32", data: "28/11/2026", hora: "12:40:23", titulo: "Masmorras melhores e servidor mais estável",
+    itens: [
+      "A masmorra garantida das Terras Inexploradas agora prefere masmorras de verdade (torres, fortalezas, catacumbas) em vez de estruturas pequenas.",
+      "Corrigida uma queda do servidor causada por carrinhos de mina do Create.",
+    ],
+  },
+  {
     versao: "3.0.31", data: "28/11/2026", hora: "08:39:44", titulo: "Terras Inexploradas mais perigosas",
     itens: [
       "Toda expedição tem uma masmorra de mod garantida, sempre diferente das anteriores, marcada em vermelho no mapa de quem entra.",

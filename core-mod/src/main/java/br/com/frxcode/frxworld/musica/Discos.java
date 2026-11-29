@@ -133,7 +133,13 @@ public class Discos {
         return s;
     }
 
-    private static boolean ehDisco(ItemStack s) { return s.is(Blocos.DISCO.get()) && s.hasTag() && !s.getTag().getString(NBT).isEmpty(); }
+    public static boolean ehDisco(ItemStack s) { return s.is(Blocos.DISCO.get()) && s.hasTag() && !s.getTag().getString(NBT).isEmpty(); }
+
+    /** Som do disco (frxworld:disco.<codigo>, do pacote de recursos do painel). Usado também pelos toca-discos das mochilas. */
+    public static SoundEvent somDe(ItemStack s) { return SoundEvent.createVariableRangeEvent(som(s.getTag().getString(NBT))); }
+
+    /** Duração em ticks (5 min se o painel não informou). */
+    public static int duracaoTicks(ItemStack s) { int d = s.hasTag() ? s.getTag().getInt(NBT_DUR) : 0; return (d > 0 ? d : 300) * 20; }
 
     // ------------------------------------------------------------------ loja do NPC (tela própria)
 

@@ -268,7 +268,7 @@ public class FlorestaSombria {
 
             if (bool("soAPe", true)) {
                 if (p.isFallFlying()) { p.stopFallFlying(); p.displayClientMessage(Component.literal("Os galhos fechados não deixam voar aqui.").withStyle(ChatFormatting.DARK_RED), true); }
-                if (p.getVehicle() != null) { p.stopRiding(); p.displayClientMessage(Component.literal("A mata é fechada demais para montaria. Siga a pé.").withStyle(ChatFormatting.DARK_RED), true); }
+                if (p.getVehicle() != null) br.com.frxcode.frxworld.protecao.BarreiraMontaria.segurar(p, "A mata é fechada demais para montaria.");
             }
             if (bool("escuridao", true) && seg % 4 == 0)
                 p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100, 0, true, false, false));

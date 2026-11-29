@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "br.com.frxcode.frxworld.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "MochilaViajanteDisco"
+  ],
+  "client": [
+    "MochilaViajanteTelaDisco"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

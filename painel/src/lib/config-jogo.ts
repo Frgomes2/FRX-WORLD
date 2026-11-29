@@ -42,7 +42,7 @@ export const BANCO_PADRAO = { ativo: true, taxaInicial: 0.5, aumento: 0.1, aCada
 export const DESENCANTO_PADRAO = { ativo: true, moedasPorNivel: 2000, multComum: 1, multIncomum: 1.5, multRaro: 2.5, multMuitoRaro: 4, multTesouro: 1.5, xpBase: 5, xpPorNivel: 3, xpMax: 30, chance4: 85, chance5: 70, runa1: 1000, runa2: 2500, runa3: 5000 };
 
 /** Recompensa em moedas (cobre) para cada jogador que derrota o chefão do portal, por rank F, E, D, C, B, A, S. */
-export const PORTAIS_PADRAO = { moedasPorRank: [100, 200, 400, 800, 1500, 2500, 4000], intervaloMinutos: 15, chance: 80 };
+export const PORTAIS_PADRAO = { moedasPorRank: [100, 200, 400, 800, 1500, 2500, 4000], intervaloMinutos: 15, chance: 80, chanceVermelho: 20 };
 
 /** Chefões de masmorra (catacumbas e estruturas de outros mods): cobre por nível do chefão, para cada jogador. */
 export const MASMORRAS_PADRAO = { moedasPorNivel: 40 };
@@ -210,6 +210,7 @@ export const configSchema = z.object({
       moedasPorRank: z.array(z.number().int().min(0).max(10_000_000)).length(7),
       intervaloMinutos: z.number().int().min(1).max(1440).default(15),   // entre tentativas de abrir portal
       chance: z.number().int().min(0).max(100).default(80),              // % de cada tentativa abrir
+      chanceVermelho: z.number().int().min(0).max(100).default(20),      // % de o portal sair vermelho (sem saída, paga em dobro)
     })
     .default(PORTAIS_PADRAO),
   masmorras: z.object({ moedasPorNivel: z.number().int().min(0).max(1_000_000) }).default(MASMORRAS_PADRAO),

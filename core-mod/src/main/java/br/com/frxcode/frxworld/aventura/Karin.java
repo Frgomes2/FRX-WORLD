@@ -264,7 +264,7 @@ public class Karin {
             p.getAbilities().mayfly = false;
             p.onUpdateAbilities();
         }
-        if (p.isPassenger()) { p.stopRiding(); aviso(p, "Montarias não sobem o Templo Karin."); }
+        if (p.isPassenger()) br.com.frxcode.frxworld.protecao.BarreiraMontaria.segurar(p, "Montarias não sobem o Templo Karin.");
         boolean apoio = p.onGround() || p.onClimbable() || p.isInWater() || p.isInLava();
         Vec3 v = p.getDeltaMovement();
         if (apoio) st[0] = 0;

@@ -134,7 +134,8 @@ rem guarda o log do painel anterior: se o painel cair sozinho, a causa fica em p
 if exist "%~dp0logs\painel.log" copy /y "%~dp0logs\painel.log" "%~dp0logs\painel-anterior.log" >nul
 if not exist "%~dp0logs\node" mkdir "%~dp0logs\node"
 rem relatorio do node se o painel travar (causa das quedas): fica em logs\node
-start "FRX-WORLD Painel" /min cmd /k "cd /d "%~dp0painel" && set NODE_OPTIONS=--report-on-fatalerror --report-uncaught-exception --report-directory=%~dp0logs\node&& npm run start > "%~dp0logs\painel.log" 2>&1"
+rem sem janela: um Ctrl+C ou fechar de janela derrubava o painel (quedas de 28 e 29/11)
+powershell -NoProfile -Command "Start-Process -FilePath '%~dp0painel\rodar-painel.bat' -WindowStyle Hidden"
 
 set /a TENTATIVAS=0
 :esperaPainel
@@ -143,7 +144,7 @@ curl -s -o nul http://localhost:3000/login
 if not errorlevel 1 goto :painelOk
 set /a TENTATIVAS+=1
 if %TENTATIVAS% LSS 60 goto :esperaPainel
-echo [ERRO] O painel nao respondeu. Veja a janela "FRX-WORLD Painel" na barra de tarefas.
+echo [ERRO] O painel nao respondeu. Veja logs\painel.log.
 (if not defined AUTO pause) & exit /b 1
 :painelOk
 echo       ok
@@ -177,5 +178,5 @@ echo [4/4] Abrindo o painel...
 if not defined AUTO start "" http://localhost:3000/admin/servidor
 echo.
 echo   Tudo no ar. O servidor esta ligando: quando o console mostrar "Done", abra o jogo.
-echo   As janelas "FRX-WORLD Pack" e "FRX-WORLD Painel" ficam minimizadas: nao feche.
+echo   A janela "FRX-WORLD Pack" fica minimizada: nao feche. O painel roda escondido (log em logs\painel.log).
 timeout /t 6 >nul

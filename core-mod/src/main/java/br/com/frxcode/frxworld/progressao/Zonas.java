@@ -199,6 +199,34 @@ public class Zonas {
         return 1;
     }
 
+    private static final Map<UUID, Long> AVISO_ZONA_FRACA = new HashMap<>();
+
+    /**
+     * Quem caça monstros 10 ou mais níveis abaixo do seu (XP a 40% ou 10%) recebe, no máximo a cada 5 minutos, um aviso
+     * com o XP reduzido e, no mundo normal, a que distância do centro ficam os monstros do nível dele.
+     */
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public void zonaFraca(net.minecraftforge.event.entity.living.LivingDeathEvent ev) {
+        if (!(ev.getSource().getEntity() instanceof ServerPlayer p) || !(ev.getEntity() instanceof Mob m) || !Progressao.temDados(p)) return;
+        if (nivelDo(m) <= 0 || chefe(m)) return;
+        double f = fatorXp(m, p);
+        if (f > 0.4) return;
+        long agora = System.currentTimeMillis();
+        Long ultimo = AVISO_ZONA_FRACA.get(p.getUUID());
+        if (ultimo != null && agora - ultimo < 5 * 60_000L) return;
+        AVISO_ZONA_FRACA.put(p.getUUID(), agora);
+        int nv = Progressao.dados(p).nivel();
+        String onde;
+        if (p.level().dimension() == Level.OVERWORLD) {
+            int alvo = Math.min(ConfigJogo.zonaNivelMax(), nv);
+            long dist = (long) Math.max(0, alvo - 1) * ConfigJogo.zonaBlocosPorNivel();
+            onde = alvo < nv ? " Os monstros mais fortes da superfície (nível " + alvo + ") ficam a uns " + dist + " blocos do centro do mundo; acima disso, as outras dimensões e as masmorras."
+                    : " Monstros do seu nível ficam a uns " + dist + " blocos do centro do mundo (a cada " + ConfigJogo.zonaBlocosPorNivel() + " blocos, +1 nível).";
+        } else onde = " Procure uma área mais difícil desta dimensão.";
+        p.sendSystemMessage(Component.literal("⚠ Estes monstros (nível " + nivelDo(m) + ") são fracos para você (nível " + nv + "): o XP deles vale só "
+                + Math.round(f * 100) + "%." + onde).withStyle(ChatFormatting.GOLD));
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGH)
     public void perigo(LivingHurtEvent ev) {
         LivingEntity vitima = ev.getEntity();

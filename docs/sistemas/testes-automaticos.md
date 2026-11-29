@@ -28,3 +28,9 @@ Jogadores falsos (sem cliente) que conferem os sistemas do servidor sem precisar
 - `Testes.Boneco` é um `FakePlayer` que leva dano e fere como jogador (o do Forge é invulnerável e não fere), sem a proteção de chegada, com os atributos de arma e armadura aplicados à mão (o jogador de verdade faz isso no tick).
 - Nunca vão ao painel (`Progressao.enviarAoPainel` ignora `FakePlayer`) nem ao registro de equilíbrio (`Registro.TESTE` recebe o que geraria).
 - O que não dá para testar assim: telas, teclas, movimento e o que só existe no cliente.
+
+## Fenda (`/frx teste fenda`, entra no "tudo")
+
+- Gera 7 fendas (uma por rank, umas azuis e outras vermelhas) com sementes novas, só no cálculo, sem pôr nada no mundo.
+- Confere cada uma: todas as câmaras e os baús das chaves alcançáveis passando pelos selos e paredes rachadas; com os selos fechados, não dá para sair da primeira câmara; com as paredes rachadas inteiras, os baús escondidos ficam fechados.
+- Mostra o tema, as câmaras, os blocos, os baús e o tempo de cálculo de cada uma, e quantos desafios de cada tipo saíram.

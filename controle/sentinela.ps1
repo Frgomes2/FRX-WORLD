@@ -1,4 +1,4 @@
-# FRX-WORLD - sentinela de quedas
+﻿# FRX-WORLD - sentinela de quedas
 # Lancada pelo iniciar-frx.bat a cada vez que o servidor liga. Fica olhando o painel (porta 3000) e o Minecraft (25565).
 # Se um dos dois morrer sem que o agente tenha mandado desligar, ela:
 #   1. grava em logs\quedas\queda-*.txt quem morreu primeiro, os processos que nasceram e morreram nos ultimos minutos
@@ -172,6 +172,15 @@ try {
       $texto = "sentinela: queda (painel '$morteNode', minecraft '$morteJava') - foto em $arq"
       if ($pediu) { $texto = $texto + " - pedi $acao" } else { $texto = $texto + ' - nao pedi reiniciar (limite ou agente ocupado); a vigia cuida' }
       Add-Content -Path $eventos -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $texto" -Encoding UTF8
+      # o relatorio de erro do Windows (WER / 'Application Error') sai alguns segundos depois da queda: anota 40 s depois
+      Start-Sleep -Seconds 40
+      & {
+        "== eventos de 3 min antes ate agora, sem o ruido do HttpService (anotado 40 s depois da queda)"
+        Get-WinEvent -FilterHashtable @{ LogName = 'System', 'Application'; StartTime = (Get-Date).AddMinutes(-3) } -MaxEvents 400 | Where-Object { $_.ProviderName -ne 'Microsoft-Windows-HttpService' } | Sort-Object TimeCreated | ForEach-Object {
+          $m = ("$($_.Message)" -replace '\s+', ' ')
+          "{0:HH:mm:ss} [{1}] {2} #{3}: {4}" -f $_.TimeCreated, $_.LevelDisplayName, $_.ProviderName, $_.Id, $m.Substring(0, [Math]::Min(400, $m.Length))
+        }
+      } *>> $arq
       exit
     }
     if ($intenso) { Start-Sleep -Milliseconds 800 } else { Start-Sleep -Seconds 3 }

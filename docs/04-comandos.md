@@ -90,7 +90,9 @@
 | `/frx chefe agora` · `tempo` · `cancelar` | Chefe mundial |
 | `/frx evento ...` | Evento de estrada |
 | `/frx masmorra entradas` · `/frx masmorra entradas refazer [id]` | Lista as entradas das masmorras / refaz todas ou só uma |
-| `/frx portal aqui [rank]` · `/frx portal fechar` | Abre / fecha um portal (gate) |
+| `/frx portal aqui [rank] [azul\|vermelho]` · `/frx portal fechar` | Abre / fecha um portal (gate) e a fenda dele |
+| `/frx fenda lista` · `/frx fenda ir` | Fendas abertas (vaga, tema, quem está dentro) / ir à chegada da fenda pronta (no criativo) |
+| `/frx teste fenda` | Gera 7 fendas e confere caminhos, selos e passagens escondidas |
 | `/setworldspawn` (vanilla) | Marca o ponto inicial: a abertura isekai passa a nascer e renascer ali |
 
 > Para a sintaxe exata de cada subcomando, use o autocompletar (Tab) no jogo.
@@ -105,7 +107,7 @@
 | `/torre` · `/torre sair` · `/torre continuar` | Recorde e entrada da Torre Infinita · desiste da subida · começa o próximo andar já |
 | `/torre placar` · `/torre loja` · `/torre comprar <item>` | Rankings da Torre · Loja da Torre (fichas) · compra |
 | `/runas` | Lista e explica as runas |
-| `/portal sair` | Desiste da dungeon de portal |
+| `/portal sair` | Sai da fenda (só no portal azul; no vermelho não há saída) |
 | `/frx classe` · `/frx classe definir <F..S\|livre\|automatica>` | Mostra a classe do item na mão · fixa uma exceção |
 | `/frx torre aqui` · `desfazer` · `andar <n>` | Ergue a torre onde o admin está · remove · define o andar seguro do admin |
 | `/frx historia <jogador> <capítulo>` | Põe o jogador num capítulo |

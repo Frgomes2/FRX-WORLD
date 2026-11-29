@@ -6,9 +6,64 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
-## 3.0.32 (pendente) — Masmorra da expedição com cara de masmorra
+## 3.0.40 (29/11)
+
+- `TelaInicialFrx`: cabeças com a mesma skin do site (baixada de `/api/publico/skin?nick=`, pela conta; enquanto não chega, a padrão), também no botão "Um jogador". Painel "Mais fortes" mais largo, nome e classe cortados com "..." para não encostar no nível; texto do "Jogar" sem encostar no ícone; frase amarela mais para dentro.
+
+## 3.0.39 (29/11)
+
+- `cliente/TelaInicialFrx` (novo): tela inicial própria no lugar da do Minecraft e da do Ice and Fire (ScreenEvent.Opening, LOWEST). Fundo do castelo ao luar e logo FRX-WORLD (`textures/gui/menu/fundo.png` e `logo.png`), botões em pixel (Jogar no FRX-WORLD entra direto no servidor do playit da lista de servidores, Shift abre a lista; Um jogador, Mods, Opções, Sair) e o painel "Mais fortes" com o top 10, cabeça da skin, classe, nível e rank. Área virtual 1280×720 escalada para a janela. Se der erro, volta para a tela normal até fechar o jogo.
+- Painel: `GET /api/publico/menu` (top 10 de "Mais fortes", servidor online, jogadores e a frase amarela = título da última nota).
+
+## 3.0.38 (29/11)
+
+- `Portais.aoVencerDungeon`: recompensa do chefão da fenda ×1,5 (XP 450 × nível, moedas do rank × 1,5), ainda ×2 no vermelho. Compensa as 10 etapas.
+
+## 3.0.37 (29/11)
+
+- `FendaGerador`: toda fenda tem 9 câmaras + a arena (10 etapas); a vermelha, 11 + arena (12). Antes eram de 3 a 6 pelo rank.
+- `Fenda.bonusEtapa`: os monstros de cada câmara sobem de +0 a +6 níveis até a última antes da arena; mais monstros por câmara (+índice/2, teto 22) e por onda (+índice/3, teto 16); chance da lista forte +6% por etapa; guardião nível + 3 + bônus. Chefão: nível + 7 (+ 9 no vermelho), antes + 2 (+ 4). Tempo: azul 75 min (era 40), vermelho 60 (era 30). Aviso "Etapa X de N".
+- `Habilidades.domado`: invocado de mod com dono que não é OwnableEntity (método público `getOwnerUuid`/`getOwnerUUID`/`getOwnerId` devolvendo UUID, ex. Ghoulings dos cajados de osso do Graveyard) também não leva dano de habilidade.
+
+## 3.0.36 (28/11)
+
+- `Fenda`: o nível da fenda é a média dos níveis de quem já entrou, menos 2, nunca abaixo do mínimo do rank do portal (antes era só o mínimo do rank: um portal E dava nível 10 para jogadores de nível 30). Barra e aviso mostram o nível.
+- `Portais.intervaloEfetivo`: com até 2 jogadores online o tempo entre tentativas dobra; com 3 ou 4, ×1,5.
+- `Zonas.zonaFraca`: quem mata monstro 10+ níveis abaixo (XP a 40% ou 10%) recebe, a cada 5 min no máximo, um aviso com o XP reduzido e a distância do centro onde ficam os monstros do seu nível.
+- `PreGeracao`: o mundo normal só gera de madrugada (1h–7h de Brasília) com o servidor vazio; as outras dimensões continuam gerando com o servidor vazio a qualquer hora. Tarefa do mundo normal reativada (`cancelled=false`).
+- `Registro.local`: "Templo Karin" ganhou nome próprio.
+
+- `FendaGerador`: passagem escondida que encosta em outro vão (o baú da chave dava para alcançar sem quebrar a parede) vira câmara de guardião, e o baú vira tesouro comum. Achado pelo teste automático.
+
+## 3.0.35 (28/11)
+
+- `protecao/BarreiraMontaria` (novo): onde não se anda montado (Templo Karin, Floresta Sombria), a montaria volta para onde estava uns 3 s antes, com o jogador em cima, e aparece o aviso (antes derrubava; um dragão ficava parado no ar).
+- `Pokebola`: depois de capturar, a pokébola fica presa ao bicho. Clique direito solta na frente; clique de novo chama de volta (até 96 blocos, carregado); agachado desfaz o vínculo. Bicho morto libera a pokébola do dono. Bicho solto de pokébola não pode ser capturado por outra pessoa.
+- `aventura/LapideSegura` (novo): quem morre no topo do Templo Karin (arena do Vegeta) tem a lápide na entrada sul do santuário, ao lado da waystone.
+- Discos do painel nos toca-discos das mochilas: `musica/DiscosArmazem` registra um tratador de disco no Sophisticated Core (mochilas e baús; todos por perto ouvem). Mochila do Viajante por mixin (`mixin/MochilaViajanteDisco`, `MochilaViajanteTelaDisco`, `frxworld.mixins.json`; só quem usa ouve). Primeiro mixin do mod: `MixinConfigs` no manifest do jar (build.gradle).
+- `FendaGerador`: a área livre do portal de saída vai até a chegada (numa fenda rara a chegada caía dentro da rocha e deixava um buraco na casca; achado pelo teste automático).
+
+## 3.0.34 (28/11) — Chefões de mod na Fenda
+
+- `Fenda.chefeDeMod`: o chefão da arena é um chefe de mod pouco enfrentado, pelo rank (lista em `CHEFES_DE_MOD`), sem repetir os 3 últimos. Arena maior (raio 20 a 24, altura 18 a 22).
+- `protecao/MochilaLigada` (novo): mochila ou baú ligado pelo Ender Linker (Sophisticated Core) não abre na Fenda, na Torre, nas Terras Inexploradas nem no X1 (a tela fecha no mesmo tick, com aviso).
+- `Terrenos.aoClicarNoBloco`: qualquer um usa waystone dentro de terreno comprado (quebrar e colocar continuam protegidos).
+- `FendaGerador.casca`: a casca também cobre em volta dos selos e paredes rachadas (abrir um selo deixava buraco para o vazio); `conferir` acusa buraco na casca.
+
+## 3.0.33 (28/11) — Fenda nova e Onde empacam
+
+- **Fenda nova** (`aventura/Fenda` reescrita, `aventura/FendaGerador` novo): dimensão `frxworld:fenda` com 6 biomas de tema (`data/frxworld/worldgen/biome/fenda_*`), cavernas geradas a cada portal, selos com chaves (guardião, altar, escondida), arena do chefão, portais azul (sai e volta) e vermelho (sem saída, paga em dobro; `portais.chanceVermelho`, padrão 20%). Blocos `fenda_portal_azul`/`_vermelho` (véu animado) e item `chave_fenda`. `Portais`: moldura 6×7, entrada pelo véu, `aoVencerDungeon(..., vermelha)`, `/frx portal aqui [rank] [azul|vermelho]`. `Masmorras.porBau` e `TABELA` públicos. `/frx fenda lista|ir`, `/frx teste fenda` (entra no "tudo").
+
+### Onde empacam
+
+- `Registro`: grava `tempo` (1 por minuto por jogador online, origem = lugar ou "Parado"), `morte` (lugar e quem matou) e o lugar `l` em toda linha (`Registro.local`: X1, Torre Infinita, Fenda, Dungeon, Terras Inexploradas, Masmorra de mod, Superfície em faixas de 10 níveis de zona, ou o nome da dimensão).
+- Painel: `lib/empacados.ts` e `/admin/equilibrio/empacados` (botão "Onde empacam" no Equilíbrio). `resumir` do Equilíbrio ignora as linhas novas.
+
+## 3.0.32 (28/11) — Masmorra com cara de masmorra e proteção do Create
 
 - `Expedicao.pareceMasmorra`: no sorteio da masmorra, primeiro as estruturas com torre, castelo, cripta, catacumba, fortaleza, templo, covil e parecidos no nome; as pequenas (small, tiny, mini, covas) ficam no fim. `/expedicao masmorra` sorteia outra a cada vez (antes repetia a mesma).
+- `acesso/CarrinhosCreate` (novo): evita a queda do Create 6.0.8 (`MinecartController.getWorld` nulo) segurando os carrinhos de mina durante o tick do Create. Queda de 28/11 12:23, durante a pré-geração.
+- Chunky: tarefa do Mundo Normal parada em ~67%.
 
 ## 3.0.31 (28/11) — Expedição: masmorra garantida e mais monstros
 

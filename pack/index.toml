@@ -296,8 +296,8 @@ hash = "dd7c74c71d3facf74a684055b546cef5430b06b18dfe85cf8761b61ee9c92881"
 metafile = true
 
 [[files]]
-file = "mods/frxworld-3.0.31.jar"
-hash = "2a01a7b4cb2774c63b1ae45facc3d9ffea8150f415e2f4facc6e264e710f7c44"
+file = "mods/frxworld-3.0.40.jar"
+hash = "2d2be59a66ee3c94f3e6553c15a188e67f40923b293f81ad4f00590b45763ae0"
 
 [[files]]
 file = "mods/ftb-library-forge.pw.toml"
@@ -821,6 +821,11 @@ metafile = true
 [[files]]
 file = "mods/zeta.pw.toml"
 hash = "b43f507cffbcc7178b184fa63b2d74fc6b2b8103c4d299ec5633ccf1f5abdafb"
+metafile = true
+
+[[files]]
+file = "resourcepacks/beautiful-enchanted-books.pw.toml"
+hash = "3805e9b0d768dc71c5e0fcde9e2a37a0ed50b062237b01c5206ef8f06e680ea9"
 metafile = true
 
 [[files]]

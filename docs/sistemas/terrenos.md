@@ -84,3 +84,7 @@ Dentro de terreno comprado, quem não é dono nem foi liberado não quebra, não
 ## Mesa de Triagem
 
 Só funciona dentro de terreno e segue a permissão dos baús do terreno. Tudo sobre ela em [mesa-triagem.md](mesa-triagem.md).
+
+## Waystones
+
+- Waystone (e os outros blocos do mod Waystones) dentro de terreno comprado: qualquer jogador pode usar (clicar para viajar), mesmo sem estar liberado. Quebrar e colocar continuam protegidos. As opções da própria waystone (pública ou privada) continuam valendo.

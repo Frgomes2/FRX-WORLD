@@ -40,6 +40,9 @@ export default async function EquilibrioPage({ searchParams }: { searchParams: P
               {d === 1 ? "24 horas" : `${d} dias`}
             </Link>
           ))}
+          <Link href={`/admin/equilibrio/empacados?dias=${dias}`} className="ml-auto rounded-md border border-ouro/60 px-3 py-1 text-sm text-ouro hover:border-ouro">
+            🧗 Onde empacam →
+          </Link>
         </div>
       </div>
 

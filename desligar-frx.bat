@@ -37,7 +37,7 @@ if not exist "backups" mkdir "backups"
 rem Reinicio (nao desligamento): o mundo so e compactado uma vez por dia (o primeiro reinicio do dia, normalmente o das 05:00).
 rem Compactar o mundo inteiro (mais de 10 GB com o mapa pre-gerado) levava uns 5 minutos a cada reinicio.
 set "PULAR_MUNDO="
-findstr /i "reiniciando" "%~dp0controle\estado.txt" >nul 2>&1 && for /f %%H in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0controle\backup-hoje.ps1"') do if "%%H"=="sim" set "PULAR_MUNDO=1"
+findstr /i "reiniciando religando" "%~dp0controle\estado.txt" >nul 2>&1 && for /f %%H in ('powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0controle\backup-hoje.ps1"') do if "%%H"=="sim" set "PULAR_MUNDO=1"
 if defined PULAR_MUNDO (
   echo       mundo: ja tem backup de hoje, pulado neste reinicio
 ) else if exist "server\FRX-WORLD\level.dat" (
@@ -53,6 +53,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0controle\limpar-backup
 
 echo [3/4] Fechando painel, pack e tunel...
 taskkill /fi "WINDOWTITLE eq FRX-WORLD Painel*" /t /f >nul 2>&1
+rem o painel roda escondido em painel\rodar-painel.bat, que o sobe de novo se ele cair: fecha esse primeiro
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='cmd.exe'\" | Where-Object { $_.CommandLine -match 'rodar-painel' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -EA 0 }"
 taskkill /fi "WINDOWTITLE eq FRX-WORLD Pack*" /t /f >nul 2>&1
 taskkill /fi "WINDOWTITLE eq FRX-WORLD Tunel*" /t /f >nul 2>&1
 rem garante: mata quem ainda estiver ouvindo nas portas do painel (3000) e do pack (8080)

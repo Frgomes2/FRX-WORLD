@@ -22,6 +22,7 @@ public final class ClienteMenus {
             if (mc.screen instanceof TelaMesa t) t.atualizar(msg.dados()); else TelaMesa.pendente = msg.dados();   // a tela (menu) abre pelo servidor
             return;
         }   // estado do botão Triagem do baú aberto
+        if (msg.tipo().equals("disco_armazem")) { ClienteDiscoArmazem.tocar(msg.dados()); return; }   // disco do painel no toca-discos de mochila/baú Sophisticated
         if (msg.tipo().equals("x1")) {
             if (msg.dados().getBoolean("fechar")) { if (mc.screen instanceof TelaX1) mc.setScreen(null); return; }   // o duelo começou
             if (mc.screen instanceof TelaX1 t) t.atualizar(msg.dados());

@@ -30,7 +30,7 @@ O próprio mod (`ReinicioDiario`) escreve `reiniciar` em `controle/pedido.txt` �
 ### O que o `desligar-frx.bat` faz
 
 1. Para o servidor Minecraft salvando o mundo. Usa o `SERVIDOR_TOKEN` do `painel\.env`. Se a porta 25565 continuar aberta 30 s depois (Minecraft que ficou sem painel), encerra o processo dela à força.
-2. **Backup:** compacta o mundo em `backups\mundo-AAAAMMDD-HHMM.zip` e salva o banco do painel em `backups\painel-AAAAMMDD-HHMM.sql`. Num **reinício**, o mundo só é compactado se ainda não houver zip do dia (na prática, o reinício das 05:00); os outros reinícios do dia pulam essa parte (o mundo passa de 10 GB e o zip levava uns 5 minutos). Desligar de verdade sempre compacta. O banco do painel é salvo sempre. A limpeza (`controle\limpar-backups.ps1`) guarda em camadas: os 7 mais recentes, o último de cada dia dos últimos 7 dias e o último de cada semana das últimas 5 semanas. O backup só acontece ao desligar ou reiniciar; não há backup periódico com o servidor ligado nem cópia fora do PC.
+2. **Backup:** compacta o mundo em `backups\mundo-AAAAMMDD-HHMM.zip` e salva o banco do painel em `backups\painel-AAAAMMDD-HHMM.sql`. Num **reinício** (pedido ou religando sozinho depois de uma queda), o mundo só é compactado se ainda não houver zip do dia (na prática, o reinício das 05:00); os outros reinícios do dia pulam essa parte (o mundo passa de 10 GB e o zip levava uns 5 minutos). Desligar de verdade sempre compacta. O banco do painel é salvo sempre. A limpeza (`controle\limpar-backups.ps1`) guarda em camadas: os 7 mais recentes, o último de cada dia dos últimos 7 dias e o último de cada semana das últimas 5 semanas. O backup só acontece ao desligar ou reiniciar; não há backup periódico com o servidor ligado nem cópia fora do PC.
 3. Fecha o painel, o pack e o túnel do playit.
 4. Para o banco.
 
@@ -48,6 +48,8 @@ O próprio mod (`ReinicioDiario`) escreve `reiniciar` em `controle/pedido.txt` �
 O Claude também pode ligar, desligar e reiniciar o servidor sem ninguém clicar nos atalhos.
 
 - **Instalação, uma vez:** `controle\instalar-agente.bat`. Ele cria o atalho "FRX-WORLD agente" na pasta Inicializar do Windows e já põe o agente para rodar.
+- **PC reiniciou sozinho (atualização do Windows):** o agente, ao arrancar, não sobe o servidor e grava "aguardando um ligar". O `controle\religar-no-boot.ps1` (atalho "FRX-WORLD religar" na pasta Inicializar, instalado uma vez por `controle\instalar-religar.bat`) espera essa linha aparecer depois do boot, dá 1 minuto e escreve `ligar` no `pedido.txt`. Se o servidor tinha sido desligado de propósito, não acontece nada.
+- **Painel sem janela (29/11):** o `iniciar-frx.bat` e o `reiniciar-painel.bat` sobem o painel escondido por `painel\rodar-painel.bat` (log em `logs\painel.log`). Se o painel morrer sozinho, o próprio `rodar-painel.bat` o sobe de novo em 3 s (anota "rodar-painel: o painel caiu" no `agente-eventos.log`); ele sai se a porta 3000 já estiver ocupada ou se a sentinela estiver "parada". O `desligar-frx.bat` e o `reiniciar-painel.bat` fecham esse laço antes de fechar o painel. A sentinela, 40 s depois de uma queda, anexa à foto os eventos do Windows dos 3 minutos anteriores sem o ruído do HttpService (para pegar o relatório de erro do Windows, se houver).
 - O agente (`controle\agente-frx.ps1`) roda escondido e olha `controle\pedido.txt` a cada 3 s. Os pedidos são `ligar`, `desligar` e `reiniciar`.
   - Ele roda os mesmos `.bat` dos atalhos. O `iniciar-frx.bat /auto` funciona sem perguntas, sem pausas e sem abrir o navegador.
 - **Estado:** `controle\estado.txt` (ligando, ligado, desligado, erro…). Eventos em `logs\agente-eventos.log`; a saída de cada execução vai para um arquivo próprio em `logs\agente\`.
@@ -183,12 +185,14 @@ O .bat confere o código antes (com erro, não mexe em nada), fecha só o painel
 ## Pré-geração do mapa (Chunky)
 
 - O Chunky (só no servidor) gera o terreno antes de alguém explorar. As tarefas ficam em `server/config/chunky/tasks/` e continuam sozinhas depois de um reinício (`continueOnRestart`).
-- Situação em 27/11/2026: Mundo Normal já gerado por completo até raio 10000 em volta de 0,0. Tarefas atuais (quadrado em volta de 0,0): Mundo Normal raio 15000, Twilight Forest raio 4000, Nether raio 2000. A Expedição tem a tarefa própria dela.
+- Situação em 27/11/2026: Mundo Normal já gerado por completo até raio 10000 em volta de 0,0. Em 28/11 o Nether (raio 2000) e o Twilight Forest (raio 4000) terminaram e a tarefa do Mundo Normal (raio 15000) foi parada em ~67% (`cancelled=true` em `tasks/minecraft/overworld.properties`, cópia em `backups/chunky-overworld-20261128.properties`) depois de uma queda do Create durante a geração. Para retomar, volte `cancelled=false` com o servidor desligado. A Expedição tem a tarefa própria dela.
+- **Mundo normal só de madrugada:** entre 1h e 7h de Brasília, com o servidor vazio há 2 minutos. Fora disso, as outras dimensões continuam (servidor vazio) e o mundo normal fica pausado. Em 28/11 a tarefa do mundo normal (raio 15000, em ~67%) foi reativada com a proteção dos carrinhos do Create já no ar.
 - O core mod (`PreGeracao`) pausa a tarefa quando alguém entra (sempre, mesmo que já estivesse marcada como pausada) e continua depois de 2 minutos com o servidor vazio. Uma tarefa pausada à mão também volta quando o servidor esvazia.
 - Comandos úteis no console: `chunky progress`, `chunky pause`, `chunky continue`, `chunky cancel`. Para uma área nova: `chunky world <dimensão>`, `chunky center <x> <z>`, `chunky radius <r>`, `chunky start`.
 
 ## Desempenho
 
+- Queda do Create 6.0.8 (`NullPointerException` em `MinecartController.getWorld`): o Create guarda os carrinhos de mina por referência fraca e o coletor de lixo pode apagar um no meio do tick dele. O core mod (`acesso/CarrinhosCreate`) segura uma referência forte de cada carrinho durante o tick do Create e tira da lista os que já sumiram; no log aparece "[create] proteção dos carrinhos de mina ativa".
 - `view-distance=8` e `simulation-distance=8` em `server/server.properties` (vale no próximo reinício).
 - Para achar o que trava: `spark profiler start --only-ticks-over 1000 --timeout <segundos>` registra só os ticks acima de 1 s; no fim, o link do relatório aparece no log do servidor. `spark tps` mostra o TPS na hora.
 

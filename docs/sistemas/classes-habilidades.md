@@ -160,7 +160,7 @@ Na janela de Habilidades, o botão **Dano em jogadores** (canto inferior esquerd
 
 ## Alvos e Assassino (3.0.4)
 
-- Nenhuma habilidade acerta bicho de jogador: domados (lobo, gato, papagaio, dragões), cavalos e lhamas domados, criaturas de mods com dono e NPCs do servidor. Invocações de outro jogador só em PvP, como antes.
+- Nenhuma habilidade acerta bicho de jogador: domados (lobo, gato, papagaio, dragões), cavalos e lhamas domados, criaturas de mods com dono (inclusive as que guardam o dono num método próprio, como os Ghoulings dos cajados de osso do Graveyard) e NPCs do servidor. Invocações de outro jogador só em PvP, como antes.
 - **Passo Fantasma:** depois do golpe pelas costas o alvo fica atordoado ~1 s (não ataca e fica lento).
 - **Mil Cortes (ultimate):** some e reaparece em volta do alvo 6 vezes (atrás, esquerda, direita, frente, esquerda, atrás), um golpe em cada; o dano da habilidade é dividido entre os golpes, com o último mais forte. Resistência alta durante a rajada.
 - **Dança da Morte (ultimate):** um salto a cada 0,3 s entre até 6 inimigos, com rastro de sombra, e volta ao ponto de partida.

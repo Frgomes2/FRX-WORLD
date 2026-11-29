@@ -64,8 +64,12 @@ import java.util.concurrent.ThreadLocalRandom;
  *    cada uma mais cara que a anterior. Comprada, fica presa ao comprador: só ele joga, pega do chão e solta.
  *  - Domado pelo próprio dono (dragões inclusive): captura sempre. Selvagem pacífico (até 60 de vida): 60% de chance, mais até 30% com o bicho ferido.
  *    Domado por outra pessoa, monstros, aldeões, golens, NPCs, chefes e as criaturas do FRX: nunca. Nem dentro do terreno de outra pessoa.
- *  - Falhou ou soltou: a pokébola cai no chão (só o dono pega). Não queima, não explode e não some com o tempo.
- * Guardado no item: frx_dono, frx_dono_nome, frx_numero e, cheia, frx_mob (dados completos da criatura) e frx_mob_nome.
+ *  - Falhou: a pokébola cai no chão (só o dono pega). Não queima, não explode e não some com o tempo.
+ *  - Depois de capturar, a pokébola fica presa ao bicho: clique direito solta ele na sua frente; clique de novo e ele
+ *    volta para a pokébola, sem precisar jogar (precisa estar carregado e a até 96 blocos). Agachar + clique com ela
+ *    "fora" desfaz o vínculo (o bicho fica solto de vez). Se o bicho morrer, a pokébola fica vazia e livre de novo.
+ * Guardado no item: frx_dono, frx_dono_nome, frx_numero; cheia, frx_mob (dados completos da criatura) e frx_mob_nome;
+ * com o bicho solto, frx_fora (UUID dele) e frx_fora_nome. No bicho solto: frx_pokebola_dono.
  */
 public class Pokebola {
     private static final DeferredRegister<Item> ITENS = DeferredRegister.create(ForgeRegistries.ITEMS, FrxWorld.MOD_ID);
@@ -86,7 +90,7 @@ public class Pokebola {
     public static final class ItemPokebola extends Item {
         ItemPokebola() { super(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()); }
 
-        @Override public boolean isFoil(ItemStack s) { return cheia(s); }
+        @Override public boolean isFoil(ItemStack s) { return cheia(s) || vinculada(s); }
 
         @Override
         public InteractionResultHolder<ItemStack> use(Level nv, Player p, InteractionHand mao) {
@@ -95,6 +99,17 @@ public class Pokebola {
             if (!ehDono(s, p)) {
                 p.displayClientMessage(Component.literal("Esta pokébola é de " + s.getOrCreateTag().getString("frx_dono_nome") + ". Só o dono pode usar.").withStyle(ChatFormatting.RED), true);
                 return InteractionResultHolder.fail(s);
+            }
+            if (p instanceof ServerPlayer sp0 && nv instanceof ServerLevel snv0) {
+                // cheia: solta o bicho na frente, sem jogar; ela fica presa a ele
+                if (cheia(s)) { soltarNaFrente(snv0, s, sp0); p.getCooldowns().addCooldown(this, 15); return InteractionResultHolder.success(s); }
+                // presa a um bicho que está solto: chama de volta (agachado: desfaz o vínculo)
+                if (vinculada(s)) {
+                    if (p.isShiftKeyDown()) desvincular(s, sp0);
+                    else recolher(s, sp0);
+                    p.getCooldowns().addCooldown(this, 15);
+                    return InteractionResultHolder.success(s);
+                }
             }
             // montado no próprio bicho (dragão, cavalo...): a pokébola vazia guarda a montaria direto, sem jogar
             if (!cheia(s) && p instanceof ServerPlayer sp && nv instanceof ServerLevel snv && p.getVehicle() instanceof Mob montaria
@@ -118,13 +133,23 @@ public class Pokebola {
             CompoundTag t = s.getTag();
             if (t == null || !t.contains("frx_dono")) { l.add(Component.literal("Sem dono (compre com o Treinador).").withStyle(ChatFormatting.GRAY)); return; }
             l.add(Component.literal("Nº " + t.getInt("frx_numero") + " de " + t.getString("frx_dono_nome")).withStyle(ChatFormatting.GRAY));
-            l.add(cheia(s) ? Component.literal("Dentro: " + t.getString("frx_mob_nome")).withStyle(ChatFormatting.GREEN)
-                    : Component.literal("Vazia. Jogue num bicho pacífico ou num bicho seu. Montado no seu bicho (dragão, cavalo), clique com ela para guardar a montaria.").withStyle(ChatFormatting.DARK_GRAY));
-            l.add(Component.literal(cheia(s) ? "Jogue para soltar onde ela cair." : "Só o dono pode usar.").withStyle(ChatFormatting.DARK_GRAY));
+            if (cheia(s)) {
+                l.add(Component.literal("Dentro: " + t.getString("frx_mob_nome")).withStyle(ChatFormatting.GREEN));
+                l.add(Component.literal("Clique direito: solta na sua frente.").withStyle(ChatFormatting.DARK_GRAY));
+            } else if (vinculada(s)) {
+                l.add(Component.literal("Fora: " + t.getString("frx_fora_nome")).withStyle(ChatFormatting.AQUA));
+                l.add(Component.literal("Clique direito: chama de volta. Agachado: desfaz o vínculo.").withStyle(ChatFormatting.DARK_GRAY));
+            } else {
+                l.add(Component.literal("Vazia. Jogue num bicho pacífico ou num bicho seu. Montado no seu bicho (dragão, cavalo), clique com ela para guardar a montaria.").withStyle(ChatFormatting.DARK_GRAY));
+                l.add(Component.literal("Só o dono pode usar.").withStyle(ChatFormatting.DARK_GRAY));
+            }
         }
     }
 
     public static boolean cheia(ItemStack s) { return s.hasTag() && s.getTag().contains("frx_mob"); }
+
+    /** Presa a um bicho que está solto no mundo. */
+    public static boolean vinculada(ItemStack s) { return s.hasTag() && s.getTag().hasUUID("frx_fora"); }
 
     private static boolean ehDono(ItemStack s, Player p) {
         CompoundTag t = s.getTag();
@@ -180,6 +205,8 @@ public class Pokebola {
         if (e.getPersistentData().contains("frx_papel") || e instanceof AbstractVillager || e instanceof AbstractGolem)
             return "Aldeões, golens e NPCs não entram na pokébola.";
         if (!br.com.frxcode.frxworld.protecao.Terrenos.podeUsar(p, e.blockPosition())) return "Esse bicho está no terreno de outra pessoa.";
+        if (e.getPersistentData().hasUUID("frx_pokebola_dono") && !e.getPersistentData().getUUID("frx_pokebola_dono").equals(p.getUUID()))
+            return "Esse bicho é da pokébola de outra pessoa.";
         // domado pelo próprio jogador (inclusive dragões e outras feras domáveis): sempre cabe
         if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) return o.getOwnerUUID().equals(p.getUUID()) ? null : "Esse bicho tem dono.";
         if (e.getType().is(Tags.EntityTypes.BOSSES)) return "Essa criatura é poderosa demais para a pokébola.";
@@ -232,14 +259,14 @@ public class Pokebola {
         p.displayClientMessage(Component.literal("✦ " + nome + " foi capturado!").withStyle(ChatFormatting.GREEN), true);
     }
 
-    private static void soltar(ServerLevel nv, ItemStack bola, Vec3 onde, ServerPlayer p) {
+    private static Entity soltar(ServerLevel nv, ItemStack bola, Vec3 onde, ServerPlayer p) {
         CompoundTag t = bola.getOrCreateTag();
         CompoundTag dados = t.getCompound("frx_mob").copy();
         dados.remove("UUID");   // nasce com identidade nova (evita duplicar se algo der errado)
         Entity e = EntityType.loadEntityRecursive(dados, nv, x -> { x.moveTo(onde.x, onde.y, onde.z, x.getYRot(), x.getXRot()); return x; });
         if (e == null) {
             if (p != null) p.displayClientMessage(Component.literal("Não consegui soltar o bicho aqui. Tente em outro lugar.").withStyle(ChatFormatting.RED), true);
-            return;
+            return null;
         }
         nv.addFreshEntity(e);
         t.remove("frx_mob");
@@ -247,6 +274,88 @@ public class Pokebola {
         bola.resetHoverName();
         nv.sendParticles(ParticleTypes.CLOUD, onde.x, onde.y + 0.5, onde.z, 20, 0.4, 0.4, 0.4, 0.02);
         nv.playSound(null, BlockPos.containing(onde), SoundEvents.CHICKEN_EGG, SoundSource.PLAYERS, 0.8f, 0.8f);
+        return e;
+    }
+
+    /** Clique com a pokébola cheia: solta o bicho uns passos à frente (onde o olhar bate) e a pokébola fica presa a ele. */
+    private static void soltarNaFrente(ServerLevel nv, ItemStack bola, ServerPlayer p) {
+        Vec3 olho = p.getEyePosition(), dir = p.getLookAngle();
+        net.minecraft.world.phys.BlockHitResult r = nv.clip(new net.minecraft.world.level.ClipContext(olho, olho.add(dir.scale(6)),
+                net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, p));
+        Vec3 onde = r.getType() == HitResult.Type.MISS ? olho.add(dir.scale(3)) : r.getLocation().subtract(dir.scale(0.6));
+        String nome = bola.getOrCreateTag().getString("frx_mob_nome");
+        Entity e = soltar(nv, bola, onde, p);
+        if (e == null) return;
+        CompoundTag t = bola.getOrCreateTag();
+        t.putUUID("frx_fora", e.getUUID());
+        t.putString("frx_fora_nome", nome);
+        bola.setHoverName(Component.literal("Pokébola: " + nome + " (fora)").withStyle(x -> x.withItalic(false)));
+        e.getPersistentData().putUUID("frx_pokebola_dono", p.getUUID());
+        p.displayClientMessage(Component.literal("✦ Vai, " + nome + "! Clique de novo com a pokébola para chamar de volta.").withStyle(ChatFormatting.GREEN), true);
+    }
+
+    private static Entity acharSolto(ServerPlayer p, UUID id) {
+        for (ServerLevel l : p.server.getAllLevels()) { Entity e = l.getEntity(id); if (e != null) return e; }
+        return null;
+    }
+
+    /** Clique com a pokébola presa: o bicho volta para dentro (sem chance de escapar). */
+    private static void recolher(ItemStack bola, ServerPlayer p) {
+        CompoundTag t = bola.getOrCreateTag();
+        String nome = t.getString("frx_fora_nome");
+        Entity e = acharSolto(p, t.getUUID("frx_fora"));
+        if (e == null || !e.isAlive()) {
+            p.displayClientMessage(Component.literal(nome + " não está por perto (precisa estar num lugar carregado). Agache e clique para desfazer o vínculo.").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        if (e.level() != p.level() || e.distanceToSqr(p) > 96 * 96) {
+            p.displayClientMessage(Component.literal(nome + " está longe demais para voltar (até 96 blocos).").withStyle(ChatFormatting.YELLOW), true);
+            return;
+        }
+        e.ejectPassengers();
+        e.stopRiding();
+        e.getPersistentData().remove("frx_pokebola_dono");
+        CompoundTag dados = new CompoundTag();
+        if (!e.save(dados)) { p.displayClientMessage(Component.literal("Não consegui guardar esse bicho.").withStyle(ChatFormatting.RED), true); return; }
+        t.put("frx_mob", dados);
+        t.putString("frx_mob_nome", nome);
+        t.remove("frx_fora");
+        t.remove("frx_fora_nome");
+        bola.setHoverName(Component.literal("Pokébola: " + nome).withStyle(x -> x.withItalic(false)));
+        ServerLevel nv = (ServerLevel) e.level();
+        nv.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY() + 0.5, e.getZ(), 25, 0.3, 0.4, 0.3, 0.05);
+        nv.playSound(null, e.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8f, 0.6f);
+        e.discard();
+        p.displayClientMessage(Component.literal("✦ " + nome + " voltou para a pokébola.").withStyle(ChatFormatting.GREEN), true);
+    }
+
+    private static void desvincular(ItemStack bola, ServerPlayer p) {
+        CompoundTag t = bola.getOrCreateTag();
+        String nome = t.getString("frx_fora_nome");
+        Entity e = acharSolto(p, t.getUUID("frx_fora"));
+        if (e != null) e.getPersistentData().remove("frx_pokebola_dono");
+        t.remove("frx_fora");
+        t.remove("frx_fora_nome");
+        bola.resetHoverName();
+        p.displayClientMessage(Component.literal("Vínculo desfeito: " + nome + " fica solto. A pokébola está vazia.").withStyle(ChatFormatting.GRAY), true);
+    }
+
+    /** Bicho solto de uma pokébola morreu: a pokébola do dono (se ele estiver no jogo) fica vazia e livre. */
+    @SubscribeEvent
+    public void bichoMorreu(net.minecraftforge.event.entity.living.LivingDeathEvent ev) {
+        Entity e = ev.getEntity();
+        if (e.level().isClientSide() || !e.getPersistentData().hasUUID("frx_pokebola_dono") || e.getServer() == null) return;
+        ServerPlayer dono = e.getServer().getPlayerList().getPlayer(e.getPersistentData().getUUID("frx_pokebola_dono"));
+        if (dono == null) return;
+        for (int i = 0; i < dono.getInventory().getContainerSize(); i++) {
+            ItemStack s = dono.getInventory().getItem(i);
+            if (!s.is(POKEBOLA.get()) || !vinculada(s) || !s.getTag().getUUID("frx_fora").equals(e.getUUID())) continue;
+            String nome = s.getTag().getString("frx_fora_nome");
+            s.getTag().remove("frx_fora");
+            s.getTag().remove("frx_fora_nome");
+            s.resetHoverName();
+            dono.displayClientMessage(Component.literal("✝ " + nome + " morreu. A pokébola está vazia de novo.").withStyle(ChatFormatting.RED), false);
+        }
     }
 
     // ------------------------------------------------------------------ Treinador (vendedor)

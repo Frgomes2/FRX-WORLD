@@ -168,3 +168,11 @@ Escolhidos do top 100 do CurseForge (Forge 1.20.1, por popularidade).
 - Conferir no primeiro início se convivem com o Shield Expansion, o Sword Blocking Mechanics e o Golden Age Combat (aparar e bloquear).
 - Conferir no `logs/pack.log` se cada nome em "successfully added" é o esperado.
 - Textos traduzidos em `frxtraducao` (256 linhas, 3.0.12). Os textos do livro do Botania ficam em inglês (o Botania não está no pack).
+
+## Livros encantados e Advanced Netherite (29/11/2026)
+
+| Mod | Fonte | Lado | Observação |
+|---|---|---|---|
+| Advanced Netherite 2.1.3 | Modrinth `advanced-netherite` | os dois | Já estava no pack: 4 níveis acima da netherita (Ferro, Ouro, Esmeralda, Diamante) na mesa de ferraria, com tradução própria. |
+| Beautiful Enchanted Books [MOD EDITION] | Modrinth `pcqEicMM` | só cliente | Cada livro encantado com desenho próprio. **Pendente:** o `pack\adicionar-livros-encantados.bat` de 29/11 trouxe por engano a versão de pacote de texturas (`pack\resourcepacks\beautiful-enchanted-books.pw.toml`, que exige CIT Resewn e não funciona sozinha); o .bat atual tira essa e põe a versão mod. Rodar de novo no PC. |
+

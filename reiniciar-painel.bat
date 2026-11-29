@@ -20,7 +20,7 @@ popd
 echo [2/6] Fechando o painel atual (o jogo continua no ar)...
 rem a sentinela sai sozinha (este fechamento e de proposito); outra nasce no fim
 >"%~dp0controle\sentinela.txt" echo parada
-powershell -NoProfile -Command "$ids=@(Get-NetTCPConnection -State Listen -LocalPort 3000 -EA 0 | ForEach-Object OwningProcess); Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'node.exe' -or $_.Name -eq 'cmd.exe') -and $_.CommandLine -match 'npm(-cli\.js)?\W+run start|next\W+start|next\\dist\\bin\\next' } | ForEach-Object { $ids += $_.ProcessId }; $ids | Select-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -EA 0 }"
+powershell -NoProfile -Command "$ids=@(Get-NetTCPConnection -State Listen -LocalPort 3000 -EA 0 | ForEach-Object OwningProcess); Get-CimInstance Win32_Process | Where-Object { ($_.Name -eq 'node.exe' -or $_.Name -eq 'cmd.exe') -and $_.CommandLine -match 'npm(-cli\.js)?\W+run start|next\W+start|next\\dist\\bin\\next|rodar-painel' } | ForEach-Object { $ids += $_.ProcessId }; $ids | Select-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -EA 0 }"
 set /a TENTATIVAS=0
 :esperaFechar
 netstat -ano | findstr /r /c:":3000 .*LISTENING" >nul || goto :fechou
@@ -50,7 +50,8 @@ popd
 echo [4/6] Ligando o painel...
 if exist "%~dp0logs\painel.log" copy /y "%~dp0logs\painel.log" "%~dp0logs\painel-anterior.log" >nul
 if not exist "%~dp0logs\node" mkdir "%~dp0logs\node"
-start "FRX-WORLD Painel" /min cmd /k "cd /d "%~dp0painel" && set NODE_OPTIONS=--report-on-fatalerror --report-uncaught-exception --report-directory=%~dp0logs\node&& npm run start > "%~dp0logs\painel.log" 2>&1"
+rem sem janela: um Ctrl+C ou fechar de janela derrubava o painel
+powershell -NoProfile -Command "Start-Process -FilePath '%~dp0painel\rodar-painel.bat' -WindowStyle Hidden"
 set /a TENTATIVAS=0
 :esperaPainel
 timeout /t 2 /nobreak >nul

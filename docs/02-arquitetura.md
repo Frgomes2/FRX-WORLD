@@ -75,6 +75,7 @@ Mod (PainelApi)  ── POST/GET  /api/servidor/*  (header x-servidor-token) ─
 Painel (servidorMc.comando) ── comandos de console ──▶ Servidor Minecraft
 Painel ── lê arquivos em SERVIDOR_DIR (reinos, logs, config) ──▶ disco
 Visitante ── GET / e /api/publico/* (sem login) ──▶ Painel (site público)
+Jogo (cliente) ── GET /api/publico/menu e /api/publico/skin ──▶ Painel (tela inicial: ranking e cabeças)
 ```
 
 - `painel.url` e `painel.token` ficam no config do mod. O token tem de ser igual a `SERVIDOR_TOKEN`.

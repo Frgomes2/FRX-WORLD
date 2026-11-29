@@ -351,4 +351,27 @@ final class TestesJogo {
         r.conferir(Moedas.contar(b) == depois, tipo + ": entregar de novo não paga duas vezes");
         return true;
     }
+
+    /**
+     * Fenda: gera 7 masmorras (uma por rank, umas azuis e outras vermelhas) com sementes novas e confere cada uma:
+     * todas as câmaras e baús de chave alcançáveis passando pelos selos, selos que realmente fecham o caminho e
+     * passagens escondidas fechadas pela parede rachada. Só calcula, não coloca nada no mundo.
+     */
+    static void fenda(Relatorio r) {
+        java.util.Map<String, Integer> desafios = new java.util.TreeMap<>();
+        long total = 0;
+        for (int rank = 0; rank < 7; rank++) {
+            boolean vermelha = rank % 3 == 2;
+            long semente = java.util.concurrent.ThreadLocalRandom.current().nextLong();
+            long t0 = System.currentTimeMillis();
+            br.com.frxcode.frxworld.aventura.FendaGerador.Plano pl = br.com.frxcode.frxworld.aventura.FendaGerador.gerar(semente, rank, vermelha, new net.minecraft.core.BlockPos(30000, 100, 0));
+            String erro = br.com.frxcode.frxworld.aventura.FendaGerador.conferir(pl);
+            long ms = System.currentTimeMillis() - t0;
+            total += ms;
+            for (var c : pl.camaras) desafios.merge(c.desafio.name(), 1, Integer::sum);
+            r.conferir(erro.isEmpty(), "Fenda Rank " + br.com.frxcode.frxworld.progressao.ConfigJogo.nomeRank(rank) + (vermelha ? " vermelha" : " azul") + " · " + pl.tema.nome()
+                    + " · " + pl.camaras.size() + " câmaras · " + pl.blocos.size() + " blocos · " + pl.baus.size() + " baús · " + ms + " ms" + (erro.isEmpty() ? "" : " → " + erro + " (semente " + semente + ")"));
+        }
+        r.info("Desafios sorteados: " + desafios + " · tempo total " + total + " ms");
+    }
 }

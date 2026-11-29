@@ -53,8 +53,10 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Portais de masmorra: de tempos em tempos um portal com rank (F a S) abre perto de uma capital.
- * Quem tem o rank do portal (ou maior) atravessa e cai na dungeon temporária do portal, a mesma para todos e com lotação por rank (aventura/Fenda): câmaras e um chefão.
+ * Portais de masmorra: de tempos em tempos um portal com rank (F a S) abre perto de uma capital, azul ou (às vezes) vermelho.
+ * Quem tem o rank do portal (ou maior) atravessa e cai na fenda do portal (aventura/Fenda), uma caverna de outro mundo
+ * gerada na hora, a mesma para todos e com lotação por rank: câmaras com selos e chaves, e um chefão no fim.
+ * Azul: dá para sair e voltar. Vermelho: não tem saída até vencer ou cair, e paga em dobro.
  * Derrotou o chefão, o portal fecha e o grupo ganha XP e chance de runa, tomo e mapa. Se ninguém fechar, o portal se rompe e uma horda ataca a capital.
  */
 public class Portais {
@@ -68,6 +70,12 @@ public class Portais {
         return 15 * 60_000L;
     }
 
+    /** Com pouca gente, os portais demoram mais: até 2 online, o dobro do tempo; 3 ou 4, uma vez e meia. */
+    private static long intervaloEfetivo(MinecraftServer s) {
+        int n = s.getPlayerCount();
+        return (long) (intervaloMs() * (n <= 2 ? 2.0 : n <= 4 ? 1.5 : 1.0));
+    }
+
     /** Chance (%) de cada tentativa abrir um portal (padrão 80). */
     private static int chance() {
         try { JsonObject o = ConfigJogo.secaoCrua("portais"); if (o != null && o.has("chance")) return Math.max(0, Math.min(100, o.get("chance").getAsInt())); } catch (Exception ignorado) { }
@@ -79,6 +87,15 @@ public class Portais {
     private static Reino reino;
     private static BlockPos pos;
     private static int rank, onda;
+    private static boolean vermelho;
+
+    /** Chance (%) de um portal sair vermelho (padrão 20). Painel: Economia → Portais. */
+    private static int chanceVermelho() {
+        try { JsonObject o = ConfigJogo.secaoCrua("portais"); if (o != null && o.has("chanceVermelho")) return Math.max(0, Math.min(100, o.get("chanceVermelho").getAsInt())); } catch (Exception ignorado) { }
+        return 20;
+    }
+
+    private static String nomePortal() { return "Portal " + (vermelho ? "Vermelho" : "Azul") + " · Rank " + nomeRank(); }
     private static long limite, proximaTentativa = System.currentTimeMillis() + 5 * 60_000L;
     private static final Set<UUID> vivos = new HashSet<>();
     private static final Map<UUID, Integer> entrando = new java.util.HashMap<>();
@@ -162,9 +179,11 @@ public class Portais {
     private static void pilarDeLuz(ServerLevel nivel) {
         for (ServerPlayer p : nivel.players()) {
             if (!p.blockPosition().closerThan(pos, 500)) continue;
+            net.minecraft.core.particles.ParticleOptions cor = new net.minecraft.core.particles.DustParticleOptions(
+                    vermelho ? new org.joml.Vector3f(1f, 0.1f, 0.05f) : new org.joml.Vector3f(0.2f, 0.55f, 1f), 3f);
             for (int i = 0; i < 20; i++)
-                nivel.sendParticles(p, i % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.DRAGON_BREATH, true,
-                        pos.getX() + 1, pos.getY() + 6 + i * 4, pos.getZ() + 0.5, 3, 0.15, 1.6, 0.15, 0.0);
+                nivel.sendParticles(p, i % 2 == 0 ? ParticleTypes.END_ROD : cor, true,
+                        pos.getX() + 2, pos.getY() + 8 + i * 4, pos.getZ() + 0.5, 3, 0.15, 1.6, 0.15, 0.0);
         }
     }
 
@@ -176,11 +195,16 @@ public class Portais {
 
     // ------------------------------------------------------------------ construção
 
-    /** Moldura 4x5 de obsidiana chorosa com "véu" roxo no meio, virada para o eixo X. */
+    /** Moldura 6x7 (véu de 4x5 no meio), virada para o eixo X: obsidiana no azul, tijolo do Nether vermelho no vermelho. */
     private static List<BlockPos> moldura(BlockPos b) {
         List<BlockPos> l = new ArrayList<>();
-        for (int dx = -1; dx <= 2; dx++) for (int dy = 0; dy <= 4; dy++) l.add(b.offset(dx, dy, 0));
+        for (int dx = -1; dx <= 4; dx++) for (int dy = 0; dy <= 6; dy++) l.add(b.offset(dx, dy, 0));
         return l;
+    }
+
+    private static boolean dentroDoVeu(ServerPlayer p) {
+        return p.getX() >= pos.getX() - 0.2 && p.getX() <= pos.getX() + 4.2 && p.getY() >= pos.getY() + 0.5 && p.getY() <= pos.getY() + 6
+                && Math.abs(p.getZ() - (pos.getZ() + 0.5)) < 1.1;
     }
 
     private static void construir(ServerLevel nivel) {
@@ -188,8 +212,11 @@ public class Portais {
         for (BlockPos b : moldura(pos)) {
             salvos.put(b, nivel.getBlockState(b));
             int dx = b.getX() - pos.getX(), dy = b.getY() - pos.getY();
-            boolean borda = dx == -1 || dx == 2 || dy == 0 || dy == 4;
-            nivel.setBlock(b, (borda ? Blocks.CRYING_OBSIDIAN : Blocks.PURPLE_STAINED_GLASS).defaultBlockState(), 3);
+            boolean borda = dx == -1 || dx == 4 || dy == 0 || dy == 6, canto = (dx == -1 || dx == 4) && (dy == 0 || dy == 6);
+            BlockState st = !borda ? (vermelho ? br.com.frxcode.frxworld.blocos.Blocos.FENDA_PORTAL_VERMELHO.get() : br.com.frxcode.frxworld.blocos.Blocos.FENDA_PORTAL_AZUL.get()).defaultBlockState()
+                    : canto ? (vermelho ? Blocks.POLISHED_BLACKSTONE_BRICKS : Blocks.CRYING_OBSIDIAN).defaultBlockState()
+                    : (vermelho ? Blocks.RED_NETHER_BRICKS : Blocks.OBSIDIAN).defaultBlockState();
+            nivel.setBlock(b, st, 2 | 16);
         }
         try { Files.writeString(arquivo(nivel.getServer()), pos.getX() + " " + pos.getY() + " " + pos.getZ()); } catch (Exception ignorado) { }
     }
@@ -212,7 +239,9 @@ public class Portais {
             ServerLevel nivel = ev.getServer().overworld();
             for (BlockPos m : moldura(b)) {
                 BlockState st = nivel.getBlockState(m);
-                if (st.is(Blocks.CRYING_OBSIDIAN) || st.is(Blocks.PURPLE_STAINED_GLASS)) nivel.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
+                if (st.is(Blocks.CRYING_OBSIDIAN) || st.is(Blocks.PURPLE_STAINED_GLASS) || st.is(Blocks.OBSIDIAN) || st.is(Blocks.RED_NETHER_BRICKS)
+                        || st.is(Blocks.POLISHED_BLACKSTONE_BRICKS) || st.getBlock() instanceof br.com.frxcode.frxworld.blocos.BlocoPortalFenda)
+                    nivel.setBlock(m, Blocks.AIR.defaultBlockState(), 3);
             }
             Files.deleteIfExists(a);
         } catch (Exception e) { FrxWorld.LOG.warn("Portal antigo não pôde ser limpo: {}", e.toString()); }
@@ -239,32 +268,40 @@ public class Portais {
         return null;
     }
 
-    static boolean abrir(MinecraftServer s, Reino r, BlockPos onde, int rankPedido) {
+    static boolean abrir(MinecraftServer s, Reino r, BlockPos onde, int rankPedido) { return abrir(s, r, onde, rankPedido, null); }
+
+    static boolean abrir(MinecraftServer s, Reino r, BlockPos onde, int rankPedido, Boolean corPedida) {
         if (fase != Fase.NADA) return false;
         ServerLevel nivel = s.overworld();
         BlockPos b = onde != null ? onde : lugarPerto(nivel, r);
         if (b == null) return false;
         reino = r; pos = b; rank = Math.max(0, Math.min(ConfigJogo.totalRanks() - 1, rankPedido));
         onda = 0; vivos.clear();
+        vermelho = corPedida != null ? corPedida : ThreadLocalRandom.current().nextInt(100) < chanceVermelho();
         fase = Fase.ABERTO;
         limite = System.currentTimeMillis() + ABERTO_MS;
         construir(nivel);
+        br.com.frxcode.frxworld.aventura.Fenda.preparar(s, pos, rank, nivelDoPortal(), vermelho);
         nivel.playSound(null, pos, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 4f, 0.8f);
-        todos(s, "Portal Rank " + nomeRank() + " aberto", "Perto de " + (r != null ? r.nome() : "você") + ", em " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
-                + ". Leva a uma dungeon de nível " + nivelDoPortal() + " com um chefão no fim. Só Rank " + nomeRank() + " ou superior da Guilda entra, no máximo " + br.com.frxcode.frxworld.aventura.Fenda.lotacao(rank) + " aventureiros por vez. Fechem em " + ABERTO_MS / 60_000 + " minutos ou ele se rompe! (/portal)", Sistema.ROXO, ChatFormatting.LIGHT_PURPLE);
+        todos(s, nomePortal() + " aberto", "Perto de " + (r != null ? r.nome() : "você") + ", em " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
+                + ". Leva a uma fenda do nível de quem entrar (mínimo " + nivelDoPortal() + "): explorem as câmaras, achem as chaves dos selos e derrotem o chefão no fim. "
+                + (vermelho ? "PORTAL VERMELHO: lá dentro não há saída até vencer ou cair, mas a recompensa é dobrada. " : "")
+                + "Só Rank " + nomeRank() + " ou superior da Guilda entra, no máximo " + br.com.frxcode.frxworld.aventura.Fenda.lotacao(rank) + " aventureiros. Fechem em " + ABERTO_MS / 60_000 + " minutos ou ele se rompe! (/portal)",
+                vermelho ? Sistema.VERMELHO : Sistema.ROXO, vermelho ? ChatFormatting.RED : ChatFormatting.LIGHT_PURPLE);
         for (ServerPlayer jogador : s.getPlayerList().getPlayers()) { mostrarNoMapa(jogador); marcarNoMapa(jogador, false); }
         pontoGlobal(false);
         return true;
     }
 
     private static void fechar(MinecraftServer s) {
+        if (pos != null) br.com.frxcode.frxworld.aventura.Fenda.portalFechou(s, pos);
         for (ServerLevel l : s.getAllLevels()) for (UUID u : vivos) { Entity e = l.getEntity(u); if (e != null) e.discard(); }
         vivos.clear();
         desmontar(s);
         for (ServerPlayer jogador : s.getPlayerList().getPlayers()) marcarNoMapa(jogador, true);
         fase = Fase.NADA;
         pontoGlobal(true);
-        proximaTentativa = System.currentTimeMillis() + intervaloMs();
+        proximaTentativa = System.currentTimeMillis() + intervaloEfetivo(s);
     }
 
     private static List<ServerPlayer> perto(MinecraftServer s, double raio) {
@@ -277,7 +314,7 @@ public class Portais {
         Reino r = reino;
         String onde = r != null ? r.nome() : "a região";
         fechar(s);
-        todos(s, "O portal se rompeu!", "Ninguém fechou o Portal Rank " + nomeRank() + ". Os monstros marcham sobre " + onde + "!", Sistema.VERMELHO, ChatFormatting.RED);
+        todos(s, "O portal se rompeu!", "Ninguém fechou o " + nomePortal() + ". Os monstros marcham sobre " + onde + "!", Sistema.VERMELHO, ChatFormatting.RED);
         if (r != null) Invasoes.comecar(s, r, new BlockPos(r.centroX(), r.chao() + 1, r.centroZ()));
     }
 
@@ -294,17 +331,19 @@ public class Portais {
         return MOEDAS_PADRAO[r];
     }
 
-    public static void aoVencerDungeon(MinecraftServer s, List<ServerPlayer> quem, int rankDungeon, int nivel, BlockPos portal) {
-        long xp = 300L * Math.max(1, nivel), moedas = moedasDoRank(rankDungeon);
+    public static void aoVencerDungeon(MinecraftServer s, List<ServerPlayer> quem, int rankDungeon, int nivel, BlockPos portal, boolean fendaVermelha) {
+        int mult = fendaVermelha ? 2 : 1;
+        // ×1,5 desde a 3.0.38: a fenda passou a ter 10 etapas (12 no vermelho)
+        long xp = 450L * Math.max(1, nivel) * mult, moedas = moedasDoRank(rankDungeon) * mult * 3 / 2;
         StringBuilder nomes = new StringBuilder();
         for (ServerPlayer p : quem) {
             Progressao.ganharXp(p, xp);
             if (moedas > 0) Moedas.dar(p, moedas);
             br.com.frxcode.frxworld.progressao.Conquistas.somar(p, "portais", 1);
             br.com.frxcode.frxworld.progressao.Conquistas.somar(p, "chefes", 1);
-            br.com.frxcode.frxworld.aventura.Tesouros.talvezDar(p, 20);
-            br.com.frxcode.frxworld.aventura.Runas.talvezDar(p, 40, rankDungeon >= 4 ? 3 : rankDungeon >= 2 ? 2 : 1);
-            if (p.getRandom().nextInt(100) < 30 + rankDungeon * 10) {
+            br.com.frxcode.frxworld.aventura.Tesouros.talvezDar(p, 20 * mult);
+            br.com.frxcode.frxworld.aventura.Runas.talvezDar(p, 40 * mult, rankDungeon >= 4 ? 3 : rankDungeon >= 2 ? 2 : 1);
+            if (p.getRandom().nextInt(100) < (30 + rankDungeon * 10) * mult) {
                 ItemStack tomo = new ItemStack(br.com.frxcode.frxworld.blocos.Blocos.TOMO_ARCANO.get());
                 if (!p.getInventory().add(tomo)) p.drop(tomo, false);
             }
@@ -313,7 +352,7 @@ public class Portais {
         }
         String r = ConfigJogo.nomeRank(rankDungeon);
         if (fase != Fase.NADA && pos != null && pos.equals(portal)) fechar(s);
-        todos(s, "Portal Rank " + r + " fechado", (nomes.length() > 0 ? nomes + " derrotou o chefão da dungeon. " : "") + "Recompensa: " + xp + " XP" + (moedas > 0 ? " e " + Moedas.texto(moedas) : "") + " para cada um, com chance de runa, tomo e mapa do tesouro.",
+        todos(s, "Portal " + (fendaVermelha ? "Vermelho" : "Azul") + " · Rank " + r + " fechado", (nomes.length() > 0 ? nomes + " derrotou o chefão da fenda. " : "") + "Recompensa: " + xp + " XP" + (moedas > 0 ? " e " + Moedas.texto(moedas) : "") + " para cada um, com chance de runa, tomo e mapa do tesouro.",
                 Sistema.OURO, ChatFormatting.GOLD);
     }
 
@@ -391,7 +430,7 @@ public class Portais {
         long agora = System.currentTimeMillis();
         if (fase == Fase.NADA) {
             if (agora < proximaTentativa) return;
-            proximaTentativa = agora + intervaloMs();
+            proximaTentativa = agora + intervaloEfetivo(s);
             List<ServerPlayer> online = s.overworld().players();
             if (online.isEmpty() || ThreadLocalRandom.current().nextInt(100) >= chance()) return;
             // Um jogador ao acaso (dos que estão a até 800 blocos de uma capital) vira a referência: o portal abre perto
@@ -413,7 +452,7 @@ public class Portais {
             return;
         }
         ServerLevel nivel = s.overworld();
-        nivel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 1, pos.getY() + 2, pos.getZ() + 0.5, 40, 0.8, 1.2, 0.3, 0.6);
+        nivel.sendParticles(ParticleTypes.PORTAL, pos.getX() + 2, pos.getY() + 3, pos.getZ() + 0.5, 40, 1.4, 1.8, 0.3, 0.6);
         pilarDeLuz(nivel);
         long resta = Math.max(0, (limite - agora) / 1000);
         String relogio = resta / 60 + ":" + String.format("%02d", resta % 60);
@@ -423,22 +462,23 @@ public class Portais {
                 else { romper(s); return; }
             }
             for (ServerPlayer p : perto(s, 40))
-                p.displayClientMessage(Component.literal("Portal Rank " + nomeRank() + " · rompe em " + relogio + " · encoste no portal para entrar (Rank " + nomeRank() + " ou superior)").withStyle(ChatFormatting.LIGHT_PURPLE), true);
-            // atravessar: ficar 2 s encostado no portal. Só entra quem tem o rank do portal ou maior.
-            entrando.keySet().removeIf(u -> { ServerPlayer q = s.getPlayerList().getPlayer(u); return q == null || !q.blockPosition().closerThan(pos.offset(1, 1, 0), 3); });
-            for (ServerPlayer p : perto(s, 4)) {
-                if (!p.blockPosition().closerThan(pos.offset(1, 1, 0), 3)) continue;
+                p.displayClientMessage(Component.literal(nomePortal() + " · rompe em " + relogio + " · entre no portal para atravessar (Rank " + nomeRank() + " ou superior)").withStyle(vermelho ? ChatFormatting.RED : ChatFormatting.AQUA), true);
+            // atravessar: ficar 1 s dentro do véu. Só entra quem tem o rank do portal ou maior.
+            entrando.keySet().removeIf(u -> { ServerPlayer q = s.getPlayerList().getPlayer(u); return q == null || !dentroDoVeu(q); });
+            for (ServerPlayer p : perto(s, 8)) {
+                if (!dentroDoVeu(p)) continue;
                 int t = entrando.merge(p.getUUID(), 1, Integer::sum);
                 if (t < 2) continue;
                 entrando.remove(p.getUUID());
                 if (br.com.frxcode.frxworld.progressao.Guilda.indice(p) < rank && !p.isCreative()) {
                     p.displayClientMessage(Component.literal("O portal te repele: só Rank " + nomeRank() + " ou superior da Guilda entra (você é Rank "
                             + br.com.frxcode.frxworld.progressao.Guilda.rank(p) + ").").withStyle(ChatFormatting.RED), true);
-                    p.knockback(1.0, pos.getX() + 1 - p.getX(), pos.getZ() - p.getZ());
+                    p.knockback(1.0, pos.getX() + 2 - p.getX(), pos.getZ() + 0.5 - p.getZ());
                     p.hurtMarked = true;
                     continue;
                 }
-                br.com.frxcode.frxworld.aventura.Fenda.entrar(p, rank, nivelDoPortal(), pos);
+                if (br.com.frxcode.frxworld.aventura.Fenda.entrar(p, rank, nivelDoPortal(), pos, vermelho)) entrando.remove(p.getUUID());
+                else entrando.put(p.getUUID(), 1);
             }
             return;
         }
@@ -458,7 +498,7 @@ public class Portais {
         ev.getDispatcher().register(Commands.literal("portal").executes(ctx -> {
             ServerPlayer p = ctx.getSource().getPlayerOrException();
             if (fase == Fase.NADA) p.sendSystemMessage(Component.literal("Nenhum portal aberto agora. Eles surgem perto das capitais de tempos em tempos.").withStyle(ChatFormatting.GRAY));
-            else p.sendSystemMessage(Component.literal("◈ Portal Rank " + nomeRank() + " em " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
+            else p.sendSystemMessage(Component.literal("◈ " + nomePortal() + " em " + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
                     + (fase == Fase.LUTA ? " — incursão na onda " + onda + "/" + ONDAS : " — aguardando aventureiros")).withStyle(ChatFormatting.LIGHT_PURPLE));
             if (fase != Fase.NADA) mostrarNoMapa(p);
             return 1;
@@ -468,20 +508,25 @@ public class Portais {
                 .then(Commands.literal("portal")
                         .then(Commands.literal("fechar").executes(ctx -> { if (fase != Fase.NADA) fechar(ctx.getSource().getServer()); return 1; }))
                         .then(Commands.literal("aqui")
-                                .executes(ctx -> abrirAqui(ctx.getSource().getPlayerOrException(), 0))
+                                .executes(ctx -> abrirAqui(ctx.getSource().getPlayerOrException(), 0, null))
                                 .then(Commands.argument("rank", StringArgumentType.word())
                                         .suggests((c, b) -> SharedSuggestionProvider.suggest(ranks, b))
                                         .executes(ctx -> abrirAqui(ctx.getSource().getPlayerOrException(),
-                                                Math.max(0, ranks.indexOf(StringArgumentType.getString(ctx, "rank").toUpperCase(java.util.Locale.ROOT)))))))));
+                                                Math.max(0, ranks.indexOf(StringArgumentType.getString(ctx, "rank").toUpperCase(java.util.Locale.ROOT))), null))
+                                        .then(Commands.argument("cor", StringArgumentType.word())
+                                                .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("azul", "vermelho"), b))
+                                                .executes(ctx -> abrirAqui(ctx.getSource().getPlayerOrException(),
+                                                        Math.max(0, ranks.indexOf(StringArgumentType.getString(ctx, "rank").toUpperCase(java.util.Locale.ROOT))),
+                                                        "vermelho".equalsIgnoreCase(StringArgumentType.getString(ctx, "cor")))))))));
     }
 
-    private static int abrirAqui(ServerPlayer p, int rankPedido) {
+    private static int abrirAqui(ServerPlayer p, int rankPedido, Boolean cor) {
         if (p.level() != p.server.overworld()) { p.sendSystemMessage(Component.literal("Portais só abrem na superfície.").withStyle(ChatFormatting.RED)); return 0; }
         Reino perto = null; int menor = Integer.MAX_VALUE;
         for (Reino r : Reinos.todos()) { int d = r.distancia(p.getBlockX(), p.getBlockZ()); if (d < menor) { menor = d; perto = r; } }
         BlockPos b = p.blockPosition().relative(p.getDirection(), 8);
         b = new BlockPos(b.getX(), p.serverLevel().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ()), b.getZ());
-        if (!abrir(p.server, perto, b, rankPedido)) { p.sendSystemMessage(Component.literal("Já existe um portal aberto (/frx portal fechar).").withStyle(ChatFormatting.RED)); return 0; }
+        if (!abrir(p.server, perto, b, rankPedido, cor)) { p.sendSystemMessage(Component.literal("Já existe um portal aberto (/frx portal fechar).").withStyle(ChatFormatting.RED)); return 0; }
         return 1;
     }
 }

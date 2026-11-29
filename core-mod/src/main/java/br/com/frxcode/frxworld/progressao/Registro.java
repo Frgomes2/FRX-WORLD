@@ -11,6 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.event.entity.player.TradeWithVillagerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -21,10 +23,13 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Registro da economia e da progressão, para equilibrar o jogo com dados (Admin → Equilíbrio no painel).
@@ -33,6 +38,11 @@ import java.util.Set;
  * Para não gerar uma linha por monstro, soma por (personagem, tipo, origem[, item]) e grava a cada minuto em
  * <mundo>/frx_registro/AAAA-MM-DD.jsonl (uma linha JSON por soma). A foto é a do último evento da soma.
  * A origem é a classe e o método do mod que chamou (ex.: "Missoes.concluir"); o painel traduz para um nome.
+ *
+ * Para achar onde os jogadores empacam (Admin → Equilíbrio → Onde empacam), também grava:
+ * - "tempo": 1 por minuto online, com o lugar onde o jogador está como origem ("Parado" se não se mexeu no minuto);
+ * - "morte": cada morte, com o lugar como origem e quem matou como item;
+ * - "l" em toda linha: o lugar no momento (Superfície 1–10, Terras Inexploradas, Torre Infinita, Fenda, X1...).
  */
 public class Registro {
     private static final Set<String> PULAR = Set.of(Registro.class.getName(), Progressao.class.getName(),
@@ -40,6 +50,26 @@ public class Registro {
     private static final StackWalker PILHA = StackWalker.getInstance();
     private static final Map<String, JsonObject> SOMAS = new LinkedHashMap<>();
     private static int relogio;
+    private static final Map<UUID, double[]> ULTIMA_POSICAO = new HashMap<>();
+
+    /** Onde o jogador está, em poucas categorias (a superfície em faixas de 10 níveis de zona). */
+    public static String local(ServerPlayer p) {
+        try {
+            if (br.com.frxcode.frxworld.aventura.X1.emDuelo(p)) return "X1";
+            if (br.com.frxcode.frxworld.aventura.Karin.naArea(p.level(), p.getX(), p.getZ())) return "Templo Karin";
+            if (br.com.frxcode.frxworld.aventura.Torre.dentro(p)) return "Torre Infinita";
+            if (br.com.frxcode.frxworld.aventura.Fenda.dentro(p)) return "Fenda";
+            if (br.com.frxcode.frxworld.dungeon.Dungeons.dentro(p)) return "Dungeon";
+            net.minecraft.world.level.Level l = p.level();
+            if (br.com.frxcode.frxworld.aventura.Expedicao.naExpedicao(l)) return "Terras Inexploradas";
+            if (l.dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+                if (AreasNivel.em(p.blockPosition()) > 0) return "Masmorra de mod";
+                int f = (Math.max(1, Zonas.nivel(l, p.blockPosition())) - 1) / 10;
+                return "Superfície " + (f * 10 + 1) + "–" + (f * 10 + 10);
+            }
+            return Zonas.nomeDimensao(l);
+        } catch (Throwable t) { return "?"; }
+    }
 
     /** Quem chamou: primeira classe fora do registro, da progressão e das moedas. */
     private static String origem() {
@@ -59,6 +89,7 @@ public class Registro {
         o.addProperty("v", Math.round(p.getMaxHealth()));
         o.addProperty("d", Math.round(p.getAttributeValue(Attributes.ATTACK_DAMAGE) * 10) / 10.0);
         o.addProperty("a", p.getArmorValue());
+        o.addProperty("l", local(p));
     }
 
     /** Testes automáticos: o que os bonecos (jogadores falsos) gerariam vai para cá ("tipo|origem|item|qtd"), nunca para o arquivo. */
@@ -126,9 +157,36 @@ public class Registro {
         // moeda por moeda (câmbio) não cria nem gasta nada
     }
 
+    /** Morte de verdade (prioridade mínima e sem as canceladas: totem, fim de X1 e parecidos não contam). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void aoMorrer(LivingDeathEvent ev) {
+        if (!(ev.getEntity() instanceof ServerPlayer p)) return;
+        net.minecraft.world.entity.Entity k = ev.getSource().getEntity();
+        String quem = k == null ? ev.getSource().getMsgId()
+                : k instanceof net.minecraft.world.entity.player.Player ? "jogador"
+                : String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(k.getType()));
+        somar(p, "morte", local(p), quem, 1);
+    }
+
+    /** Um minuto de jogo para cada jogador online, no lugar onde ele está. */
+    private static void contarTempo(MinecraftServer s) {
+        Set<UUID> online = new HashSet<>();
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            if (p instanceof net.minecraftforge.common.util.FakePlayer || p.isSpectator() || !Progressao.temDados(p)) continue;
+            online.add(p.getUUID());
+            double[] b = {p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()};
+            double[] a = ULTIMA_POSICAO.put(p.getUUID(), b);
+            boolean parado = a != null && Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1.5
+                    && Math.abs(a[3] - b[3]) + Math.abs(a[4] - b[4]) < 1;
+            somar(p, "tempo", parado ? "Parado" : local(p), "", 1);
+        }
+        ULTIMA_POSICAO.keySet().retainAll(online);
+    }
+
     @SubscribeEvent
     public void tick(TickEvent.ServerTickEvent ev) {
         if (ev.phase != TickEvent.Phase.END || ++relogio % 1200 != 0) return;
+        try { contarTempo(ev.getServer()); } catch (Exception e) { FrxWorld.LOG.warn("Registro: tempo falhou: {}", e.toString()); }
         gravar(ev.getServer());
     }
 
