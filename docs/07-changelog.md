@@ -6,6 +6,10 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.58 (01/12)
+
+- Biblioteca: o livro "Guerra dos Reinos" passou a aparecer sempre, como prévia. Enquanto o sistema está fechado, a primeira página leva o aviso "Em breve"; o aviso some sozinho quando o sistema abre (`reinosAberto` em `lib/livros.ts`).
+
 ## 3.0.57 (01/12)
 
 - Guerra dos Reinos, modo Comandante: dá para **construir e mudar estruturas de lugar pela visão de cima**. No modo Comandante, "Mudar de lugar" e a compra na loja não dão planta: o pedido fica pendente (`PENDENTE`), o contorno aparece no chão onde o dono olha (`contorno` com alcance de 200 blocos) e a 1ª tecla de habilidade confirma (`colocarEm`); a 2ª cancela. A 4ª tecla abre o menu do reino, porque o observador não abre o inventário.

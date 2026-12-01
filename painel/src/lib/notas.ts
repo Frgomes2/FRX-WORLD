@@ -16,6 +16,12 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.58", data: "01/12/2026", hora: "10:23:15", titulo: "Prévia da Guerra dos Reinos na Biblioteca",
+    itens: [
+      "Livro novo na Biblioteca do site: Guerra dos Reinos. Ele mostra como vai funcionar o reino de cada jogador, o exército, as invasões e a guerra do fim de semana. O sistema ainda está em testes e abre em breve.",
+    ],
+  },
+  {
     versao: "3.0.57", data: "01/12/2026", hora: "10:13:42", titulo: "Ajustes internos",
     itens: [
       "Mais uma etapa de um sistema que ainda está em testes fechados.",

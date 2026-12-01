@@ -558,11 +558,14 @@ export async function livros(): Promise<Livro[]> {
     },
   ];
 
-  // Guerra dos Reinos: o livro só aparece quando o sistema está aberto aos jogadores (o mod informa no retrato do servidor)
-  if (guerraReinosAtual()?.aberto) mundo.push({
+  // Guerra dos Reinos: o livro fica sempre na Biblioteca. Enquanto o sistema não abre aos jogadores (o mod informa no
+  // retrato do servidor), a primeira página leva o aviso de que é uma prévia.
+  const reinosAberto = !!guerraReinosAtual()?.aberto;
+  mundo.push({
     id: "guerra-dos-reinos", titulo: "Guerra dos Reinos", subtitulo: "O seu reino, o seu exército e a guerra do fim de semana", icone: "⚔️", cor: "#6b1f1f", grupo: "Mundo",
     paginas: [
       { titulo: "O seu reino", blocos: [
+        ...(reinosAberto ? [] : [nota("Em breve! A Guerra dos Reinos ainda está em testes e não abriu para os jogadores. Este livro mostra como ela vai funcionar; alguns detalhes e números ainda podem mudar até o lançamento.")]),
         p("Cada conta tem um reino só, na Terra dos Reinos. Para entrar, fale com o Arauto dos Reinos numa capital ou use /reino. Para voltar, /reino sair."),
         lista("Você entra com o seu personagem inteiro: itens, acessórios e habilidades.", "Lá dentro não dá para voar, e montarias, pets e invocações não entram.", "Todo reino começa igual: Castelo nível 1, um Armazém, uma Casa, 3 aldeões e 1 construtor.", "O menu do reino (também na aba \"Meu reino\" do inventário) tem tudo: estruturas, loja, economia, mapa e exército."),
         nota("Ninguém perde o reino nem os itens. Reino novo começa protegido por 3 dias."),

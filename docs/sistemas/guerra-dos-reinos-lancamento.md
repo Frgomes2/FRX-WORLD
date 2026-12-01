@@ -75,7 +75,7 @@ Título: **Guerra dos Reinos**
 
 ### Livro da Biblioteca (`painel/src/lib/livros.ts`, grupo Mundo)
 
-Já está programado desde a 3.0.56 e aparece sozinho quando o sistema for aberto (`/frx reinos abrir`). O texto:
+Está na Biblioteca desde a 3.0.58, como prévia, com o aviso "Em breve" na primeira página. O aviso some sozinho quando o sistema for aberto (`/frx reinos abrir`). O texto:
 
 Título: **Guerra dos Reinos** · subtítulo: "O seu reino, o seu exército e a guerra do fim de semana" · ícone: ⚔
 
