@@ -22,6 +22,7 @@ public final class EventosCliente {
             evento.registerAbove(VanillaGuiOverlay.CHAT_PANEL.id(), "nivel", new HudNivel());
             evento.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "habilidades", new HudHabilidades());
             evento.registerAboveAll("chefe", new HudChefe());
+            evento.registerAboveAll("reino", new HudReino());
             evento.registerAboveAll("sistema", new HudSistema());
         }
 

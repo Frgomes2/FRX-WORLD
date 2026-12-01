@@ -163,6 +163,16 @@ public class Personagens {
     }
 
     /** Vaga em uso da conta, para o que é enviado ao painel sem o jogador em mãos (0 = ainda não se sabe). */
+    /** O maior rank da Guilda entre os personagens da conta (0 = F ... 6 = S): o do personagem em uso, ao vivo, e o guardado dos outros. */
+    public static int maiorRank(ServerPlayer p) {
+        int maior = br.com.frxcode.frxworld.progressao.Guilda.indice(p);
+        try {
+            JsonObject i = indice(p.server, p.getUUID());
+            for (int n = 1; n <= 3; n++) { int r = "FEDCBAS".indexOf(texto(vaga(i, n), "rank")); if (texto(vaga(i, n), "rank").length() == 1 && r > maior) maior = r; }
+        } catch (Exception ignorado) { }
+        return maior;
+    }
+
     public static int vagaDaConta(UUID conta) { return VAGA_DA_CONTA.getOrDefault(conta, 0); }
 
     /**

@@ -187,6 +187,8 @@ public class FrxWorld {
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.racas.Evolucao());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.Abertura());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.reinos.Portais());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.guerra.GuerraReinos());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.protecao.TumuloDoDono());
         LOG.info("FRX-WORLD Core carregado.");
     }
 

@@ -259,6 +259,16 @@ public final class FendaGerador {
                 cm.rachado = null;
                 cm.desafio = Desafio.GUARDIAO;
             }
+        // o contrário também acontece (raro): a salinha do baú ficou isolada e nem quebrando a parede se chega nela.
+        // Sem isto a fenda não teria como ser terminada; a câmara passa a ter guardião, que carrega a chave.
+        LongOpenHashSet comTudo = alcance(pl, true, true);
+        for (Camara cm : pl.camaras)
+            if (cm.bauChave != null && !comTudo.contains(cm.bauChave.asLong())) {
+                br.com.frxcode.frxworld.FrxWorld.LOG.warn("Fenda: baú da chave da câmara {} isolado (semente {}); a câmara virou de guardião.", cm.indice, semente);
+                cm.bauChave = null;
+                cm.rachado = null;
+                cm.desafio = Desafio.GUARDIAO;
+            }
         return pl;
     }
 

@@ -147,6 +147,7 @@ public class StatusPainel {
 
         JsonObject chefe = ChefeMundial.statusPainel(s);
         if (chefe != null) o.add("chefe", chefe);
+        try { o.add("guerraReinos", br.com.frxcode.frxworld.guerra.GuerraReinos.paraPainel()); } catch (Exception ignorado) { }
         return o;
     }
 }

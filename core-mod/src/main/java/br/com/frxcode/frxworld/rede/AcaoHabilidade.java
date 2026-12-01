@@ -9,7 +9,7 @@ import java.util.function.Supplier;
 
 /** Cliente → servidor: usar a habilidade de um espaço da barra, escolher classe ou mudar a barra. */
 public record AcaoHabilidade(int acao, int numero, String texto) {
-    public static final int USAR = 0, CLASSE = 1, DEFINIR_ESPACO = 2, DESPERTAR = 3, NOME_CLA = 4, PERSONAGEM = 5, FUNDAR_CLA = 6, BORDAR_NOME = 7, PVP = 8, SHENLONG = 9, DEATH_NOTE = 10;
+    public static final int USAR = 0, CLASSE = 1, DEFINIR_ESPACO = 2, DESPERTAR = 3, NOME_CLA = 4, PERSONAGEM = 5, FUNDAR_CLA = 6, BORDAR_NOME = 7, PVP = 8, SHENLONG = 9, DEATH_NOTE = 10, FUNDAR_REINO = 11;
 
     public void codificar(FriendlyByteBuf b) { b.writeVarInt(acao); b.writeVarInt(numero); b.writeUtf(texto, 64); }
 
@@ -19,7 +19,7 @@ public record AcaoHabilidade(int acao, int numero, String texto) {
         ServerPlayer p = ctx.get().getSender();
         if (p == null) return;
         switch (acao) {
-            case USAR -> Habilidades.usar(p, numero);
+            case USAR -> { if (!br.com.frxcode.frxworld.guerra.GuerraReinos.ordemDoComandante(p, numero)) Habilidades.usar(p, numero); }
             case CLASSE -> Habilidades.escolherClasse(p, texto, false);
             case DEFINIR_ESPACO -> Habilidades.definirEspaco(p, numero, texto);
             case SHENLONG -> br.com.frxcode.frxworld.aventura.Esferas.desejo(p, numero, texto);
@@ -29,6 +29,7 @@ public record AcaoHabilidade(int acao, int numero, String texto) {
             case NOME_CLA -> br.com.frxcode.frxworld.clas.Clas.renomear(p, texto);
             case FUNDAR_CLA -> br.com.frxcode.frxworld.clas.Clas.fundar(p, texto);
             case BORDAR_NOME -> br.com.frxcode.frxworld.reinos.Costureira.bordarNome(p, numero, texto);
+            case FUNDAR_REINO -> br.com.frxcode.frxworld.guerra.GuerraReinos.fundar(p, numero, texto);
             case PERSONAGEM -> br.com.frxcode.frxworld.acesso.Personagens.nomear(p, numero, texto);
             default -> { }
         }

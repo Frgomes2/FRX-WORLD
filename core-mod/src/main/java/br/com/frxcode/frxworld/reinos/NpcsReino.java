@@ -86,7 +86,9 @@ public class NpcsReino {
             new Papel("escravos", "nitwit", 10, 10, new String[]{"Mão de obra boa e barata. Só para quem a Guilda respeita.", "Sem profissão, sem vício: você ensina o que quiser.", "Rank D para cima. Abaixo disso, nem conversa."}),
             new Papel("costureira", "shepherd", -10, -10, new String[]{"Calça sem bolso é calça pela metade.", "Traga a calça que eu costuro: um bolso de cada vez, até doze.", "Linha boa, ponto firme. Bolso meu não rasga."}),
             new Papel("dragoes", "cleric", -10, -14, new String[]{"Um ovo destes vale mais que a sua casa. E a casa do vizinho.", "Dragão não se compra: se conquista. Mas o ovo, esse eu vendo.", "Volte quando a bolsa pesar. Muito."}),
-            new Papel("contrabandista", "nitwit", 14, -14, new String[]{"Fale baixo.", "Você nunca me viu."})
+            new Papel("contrabandista", "nitwit", 14, -14, new String[]{"Fale baixo.", "Você nunca me viu."}),
+            // Guerra dos Reinos: leva o jogador ao reino dele. Só nasce onde um admin colocar (/frx npc aqui arauto).
+            new Papel("arauto", "cartographer", 14, 14, new String[]{"Todo aventureiro merece uma terra para chamar de sua.", "Além deste mundo fica a Terra dos Reinos. Fale comigo e eu levo você.", "Um castelo começa com um salão de madeira e muita paciência."})
     );
     private static final int GUARDAS = 6;
 
@@ -135,6 +137,7 @@ public class NpcsReino {
             case "escravos" -> "Mercador de Escravos";
             case "dragoes" -> "Criador de Dragões";
             case "contrabandista" -> "Contrabandista";
+            case "arauto" -> "Arauto dos Reinos";
             default -> Character.toUpperCase(papel.charAt(0)) + papel.substring(1);
         };
     }
@@ -361,6 +364,7 @@ public class NpcsReino {
             if (soPapel != null && !soPapel.equals(p.id())) continue;
             // só existem fora das capitais: Contrabandista (/frx npc aqui contrabandista) e Criador de Dragões (no Labirinto)
             if (p.id().equals("contrabandista") || p.id().equals("dragoes") || semPapel(r.id(), p.id())) continue;
+            if (p.id().equals("arauto") && soPapel == null && (sobre == null || !sobre.has("arauto"))) continue;   // só onde um admin já colocou
             BlockPos casa = casas.get(p.id());
             BlockPos b;
             float yaw;
@@ -552,6 +556,12 @@ public class NpcsReino {
         // ferreiro/armeiro: clique abre o menu (forja + loja); agachado abre a troca clássica do aldeão
         if ((papel.equals("ferreiro") || papel.equals("armeiro") || papel.equals("cozinheiro") || papel.equals("pedreiro")) && !evento.getEntity().isShiftKeyDown()) {
             if (evento.getEntity() instanceof ServerPlayer jogador) MenusNpc.abrirForja(jogador, e, VidaNpc.saudacao(jogador, e), true);
+            evento.setCanceled(true);
+            evento.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+        if (papel.equals("arauto")) {
+            if (evento.getEntity() instanceof ServerPlayer jogador) br.com.frxcode.frxworld.guerra.GuerraReinos.abrir(jogador, 0, 0, "", true);
             evento.setCanceled(true);
             evento.setCancellationResult(InteractionResult.SUCCESS);
             return;

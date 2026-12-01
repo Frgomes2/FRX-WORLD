@@ -53,6 +53,18 @@ export const COMPRADOR_PADRAO = {
   limiteBaseOuro: 20, limitePorNivelOuro: 3,
 };
 
+/** Guerra dos Reinos: números que o mod lê a cada 10 s (guerra/Ajustes.java). Multiplicadores: 1 = padrão do código. */
+export const GUERRA_REINOS_PADRAO = {
+  custo: 1, tempoObra: 1, producao: 1, capacidade: 1, tempoTreino: 1,
+  vidaPortao: 1, vidaCoracao: 1, inimigos: 1, premioInvasao: 1,
+  perdaInvasaoPct: 10, autoMinutos: 5, autoCastelo: 2,
+  guerra: "auto" as "auto" | "aberta" | "fechada", guerraTeste: true,
+  guerraCastelo: 3, guerraMinutos: 12, saquePct: 15, escudoHoras: 12, escudoPerda: 5000,
+  adormeceDias: 60,
+  soldoDia: 3, pontosMax: 3, pontoRenda: 1,
+  heroiVida: 1, heroiAtaque: 1, rankNoCastelo: true,
+};
+
 /** Missões urgentes da Guilda: de quanto em quanto tempo, prazo e quanto a recompensa cresce. */
 export const URGENTES_PADRAO = { ativo: true, intervaloMin: 45, duracaoMin: 20, multiplicador: 2 };
 
@@ -223,6 +235,22 @@ export const configSchema = z.object({
       multiplicador: z.number().min(1).max(10),
     })
     .default(URGENTES_PADRAO),
+  guerraReinos: z
+    .object({
+      custo: z.number().min(0.1).max(10), tempoObra: z.number().min(0.01).max(10), producao: z.number().min(0.1).max(20),
+      capacidade: z.number().min(0.1).max(20), tempoTreino: z.number().min(0.01).max(10),
+      vidaPortao: z.number().min(0.1).max(20), vidaCoracao: z.number().min(0.1).max(20),
+      inimigos: z.number().min(0.2).max(5), premioInvasao: z.number().min(0).max(20),
+      perdaInvasaoPct: z.number().min(0).max(50), autoMinutos: z.number().int().min(1).max(240), autoCastelo: z.number().int().min(1).max(15),
+      guerra: z.enum(["auto", "aberta", "fechada"]), guerraTeste: z.boolean(),
+      guerraCastelo: z.number().int().min(1).max(15), guerraMinutos: z.number().int().min(3).max(60),
+      saquePct: z.number().min(0).max(50), escudoHoras: z.number().int().min(0).max(168), escudoPerda: z.number().min(0).max(1_000_000_000),
+      adormeceDias: z.number().int().min(1).max(3650),
+      soldoDia: z.number().min(0).max(1000).default(3), pontosMax: z.number().int().min(0).max(17).default(3), pontoRenda: z.number().min(0).max(50).default(1),
+      heroiVida: z.number().min(0.25).max(10).default(1), heroiAtaque: z.number().min(0.25).max(10).default(1),
+      rankNoCastelo: z.boolean().default(true),
+    })
+    .default(GUERRA_REINOS_PADRAO),
   taverna: z
     .object({
       nome: z.string().trim().min(1).max(32),
@@ -266,6 +294,7 @@ export const CONFIG_PADRAO: ConfigJogo = {
   masmorras: MASMORRAS_PADRAO,
   dialogos: DIALOGOS_PADRAO,
   urgentes: URGENTES_PADRAO,
+  guerraReinos: GUERRA_REINOS_PADRAO,
   taverna: {
     nome: "Bartolomeu",
     falas: [

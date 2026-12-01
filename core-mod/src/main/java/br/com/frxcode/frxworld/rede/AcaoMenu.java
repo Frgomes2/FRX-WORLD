@@ -23,6 +23,8 @@ public record AcaoMenu(String tipo, int npc, int acao, long valor) {
     public void tratar(Supplier<NetworkEvent.Context> ctx) {
         ServerPlayer p = ctx.get().getSender();
         if (p == null) return;
+        if (tipo.equals("reino")) { br.com.frxcode.frxworld.guerra.GuerraReinos.acao(p, this); return; }
+        if (br.com.frxcode.frxworld.guerra.Terra.dentro(p)) return;   // na Terra dos Reinos só o menu do reino funciona (nada do mundo principal entra lá)
         if (tipo.equals("x1")) { br.com.frxcode.frxworld.aventura.X1.acao(p, this); return; }
         if (br.com.frxcode.frxworld.aventura.X1.emDuelo(p)) return;   // lutando: nenhum menu (banco, bolsos, mercado...) até o duelo acabar
         if (tipo.equals("abertura")) {

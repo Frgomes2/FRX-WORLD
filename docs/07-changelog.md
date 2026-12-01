@@ -6,6 +6,103 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.51 (01/12)
+
+- Guerra dos Reinos, Fatia 3 (parte 1) e pendências:
+  - **Guerra entre reinos** (`Invasao.atacar`, mesmo motor da invasão com `Estado.atacante`): pelo Mapa ("Atacar este reino", `ATACAR = 20`) ou `/reino atacar <reino>`. O dono e até 24 soldados vão para o cerco, fora do portão atacado; 20 s de aviso. Os soldados dos dois lados lutam por `Invasao.lutar` (alvo mais próximo, dano direto; arqueiro atira de longe). Acaba com o Coração zerado, com o atacante sem ninguém, saindo do reino, ou no teto de tempo. Saque = `saque` × parte do Coração destruída, de cada recurso; 50% ou mais é vitória. Prestígio: +3 (vitória), +5 (total), +2 para quem segura. Escudo de 12 h para quem perde feio ou acumula saque; atacar derruba o próprio escudo. Tropa que saiu não defende (`FORA`). Janela: sábado e domingo, ou `/frx reinos guerra abrir|fechar|painel`. Começa em **guerra de teste** (sem saque e sem escudo).
+  - `/frx reinos boneco`: cria o "Reino de Treino" (Castelo 3, muralha, torres, tropas) para testar ataque sem outro jogador.
+  - **Prestígio à vista**: aba Reino e Mapa do menu; `StatusPainel` manda `guerraReinos` (sem UUID nem posição); ranking em `/rankings` (só com o sistema aberto) e tabela em Admin → Guerra dos Reinos.
+  - **Reino adormecido**: depois de `adormeceDias` (60) sem o dono entrar, o reino sai do mapa (`adormecer`): estruturas apagadas, decoração guardada em `frx_reinos/adormecidos/<dono>.dat`, dados em `reinos.dat` (`dormindo`). Acorda quando o dono abre o menu (`acordar`), num hexágono livre, com escudo. `/frx reinos adormecer <dono>` força.
+  - **Estruturas danificadas** (`Estrutura.danificada/conserto`, `Modelos.danificar`): na vitória do atacante, cerca de 40% × estrago das estruturas param até o conserto (20% do custo, 10% do tempo, um construtor).
+  - **Soldo** (`Ajustes.soldoDia`, `ReinoJogador.moral`): FRX-Coin por vaga de tropa por dia; sem pagar, tropa a 70%.
+  - **Pontos de recurso** (`GuerraReinos.PONTOS`, `conquistar`, `renderPontos`, `PONTO = 21`): disputa resolvida na hora pelo Mapa, guarnição, renda por minuto, até 3 por reino.
+  - **Modo Comandante** (`COMANDANTE = 22`, `/reino comandante`): observador preso ao próprio terreno, para ver o reino de cima.
+  - **Personagem inteiro no reino**: acabou o inventário separado; o jogador entra com itens, acessórios, raça, talentos e habilidades (`Terra.entrar` guarda só o lugar). Fica só a trava de voo (`Heroi.ajustar`) e o Totem não é gasto.
+  - **Rank da Guilda no Castelo** (`travaRank`, `Personagens.maiorRank`): o Castelo só sobe com o rank que o nível pede (F, E, D, C, B, A, S).
+  - **Arsenal das tropas** (`arsenal`, `vestir`): o dono entrega peças de armadura às tropas clicando num soldado com a peça na mão; uma peça veste um soldado.
+  - **Rank do equipamento** (`rankDoCastelo`, `rankDoItem`): Castelo 1–3 E, 4–6 D, 7–9 C, 10–12 B, 13–14 A, 15 S. As tropas nascem com o equipamento do rank e só aceitam do dono peças do mesmo rank ou menor; o arsenal passou a aceitar arma.
+  - **Placar da guerra** (`Invasao.destruido`, `coracoes`, `baterNoMaisProximo`): cada estrutura tem um coração; a porcentagem destruída soma Castelo (40), estruturas (35), tropas mortas (15) e líder derrubado (10) e aparece na barra da batalha. Vitória com 50% ou com o Coração do Castelo destruído.
+  - A loja de decoração saiu do menu do reino.
+  - **Tropas novas**: Druida, Mago, Assassino e Engenheiro (Quartel 6, 8, 10 e 12), com papéis no combate (`Invasao.curar`, `magia`, bônus do Engenheiro no portão e no Coração). A aba Exército ganhou páginas (3 por página).
+  - **Habilidades de comando** (`Invasao.habilidade`): `/reino grito`, `/reino cura` e `/reino guarda` (Castelo 3, 7 e 9), só em batalha.
+  - **Ordens do Comandante** (`ordemDoComandante`): no modo Comandante, as teclas da barra de habilidades mandam as tropas reunir num ponto, defender o Castelo ou atacar à vontade.
+  - **Números pelo painel**: `guerra/Ajustes.java` + seção `guerraReinos` da config (Admin → Guerra dos Reinos): multiplicadores de custo, tempo, produção, capacidade, treino, portão, Coração, saqueadores e prêmio; perda da invasão; invasão automática; janela e regras da guerra; dias para adormecer. O mod relê a cada 10 s.
+
+## 3.0.50 (30/11)
+
+- Guerra dos Reinos, resto da Fatia 2:
+  - Invasão automática: de segunda a sexta, uma por dia e por reino, 5 minutos depois de o dono entrar no próprio reino (Castelo 2+). Força `1 + (castelo − 1) / 3`. Não paga FRX-Coin: vitória soma prestígio (`prestigio`, `defesas`, `quedas` no reino). Se o reino esvaziar ela é anulada e volta na próxima entrada (`autoDia` só é marcado com vitória ou derrota). `/frx reinos auto` chama na hora.
+  - Portão caído fica caído (`portoesQuebrados`, um bit por lado) até o conserto pago: 15% do preço do nível da Muralha por portão, em madeira e pedra, botão na aba Estruturas (`CONSERTAR = 19`). Lado com portão caído não segura a próxima invasão.
+  - Decoração não é defesa: saqueador ou soldado parado sem chegar ao alvo abre caminho pelos blocos de decoração (`Invasao.abrirCaminho`); os blocos (e o conteúdo de baús) voltam no fim (`devolverDecoracao`), inclusive se o servidor desligar no meio (`encerrarTudo(nivel)` anula as invasões antes de gravar).
+  - Cavaleiro luta montado: cavalo selado com armadura da era do Quartel (`Invasao.montar`); some no fim da invasão.
+
+## 3.0.49 (30/11)
+
+- Guerra dos Reinos, invasão (retorno do primeiro teste): portão bem mais resistente (`vidaPortao` 600 + 300 por nível, era 150 + 100); durante a luta o dono quebra qualquer bloco do próprio lote acima do chão (o que é de estrutura ou muralha some sem item e é redesenhado no fim); quem cai em batalha não volta mais: vira espectador sobre o Castelo (`frx_reino_caido` guarda o modo de jogo) e `levantarCaidos` devolve o modo e o leva ao Castelo quando a invasão acaba, se sair do reino ou ao reentrar.
+
+## 3.0.48 (30/11)
+
+- `TelaInicialFrx.jogar`, terceira e última parte do mapa escuro: as entradas de quem usa "Conexão direta" ficam escondidas no `servers.dat` e `ServerList.size()/get(int)` não as enxerga, então o botão continuava caindo no nome fixo. Agora o nome padrão é o do Minecraft (`selectServer.defaultName`, "Servidor de Minecraft", o mesmo da conexão direta), a entrada é procurada com `ServerList.get(ip)` (visíveis e escondidas) e o dono do servidor entra por `localhost` quando já entrou assim alguma vez e a porta local responde.
+
+## 3.0.47 (30/11)
+
+- `protecao/TumuloDoDono` (novo): nos primeiros 5 minutos depois da morte, só o dono (e admin) quebra o túmulo do mod GraveStone; depois disso qualquer jogador pode saquear. Lê dono e hora do próprio túmulo (`Death.PlayerUuid` e `Death.Timestamp`).
+- `TelaInicialFrx.jogar`: sem entrada do playit na lista, usa a entrada `localhost`/`127.0.0.1` (com o nome dela) se a porta 25565 local responder em 400 ms. O dono do servidor volta a entrar direto e a ver o mapa antigo do JourneyMap.
+
+## 3.0.46 (30/11)
+
+- **Correção do mapa escuro:** o botão Jogar da tela inicial (`TelaInicialFrx`, desde a 3.0.39) entrava com o nome fixo "FRX-WORLD", e o JourneyMap guarda o mapa explorado numa pasta com o nome do servidor; quem tinha o servidor salvo com outro nome via o mapa vazio. Agora o botão usa o nome que está na lista de servidores do jogador (só usa "FRX-WORLD" quando não há entrada). Na 3.0.47: quem não tem entrada do playit mas tem uma `localhost` (o dono do servidor) entra por ela, se a porta 25565 local responder; era o caso do Flavio, e por isso a 3.0.46 não bastou para ele.
+- **Correção nas fendas:** `FendaGerador.gerar` confere no fim se o baú da chave de cada câmara escondida é alcançável (com selos e paredes rachadas abertos). Se não for, a câmara vira de guardião e o caso vai para o log com a semente. O teste automático tinha acusado duas vezes na Caverna de Cristal.
+- **Guerra dos Reinos, Fatia 2 (parte 2: defesas e invasões)**, ainda fechada.
+  - `TORRE` (Torre de Arqueiros, 5×5): atira a cada 2 s no saqueador mais próximo; alcance 14 + nível, dano 3 + 1,5 × nível. Limite 2, 4, 6 e 8 nos Castelos 3, 6, 9 e 12.
+  - `MURALHA`: uma só, comprada sem planta; cerca o reino no raio `lote / 2 − 4`, com portão de 3 blocos em cada lado (`Modelos.desenharMuralha`). Acompanha o crescimento do terreno. Os portões só fecham durante uma invasão.
+  - `Invasao` (novo): 30 s de aviso, 3 ondas de saqueadores (husks, pillagers, vindicators e um ravager na última onda a partir do Castelo 6) por um dos lados. Com muralha, batem no portão daquele lado até cair. Perto do Castelo tiram vida do Coração. As tropas saem de verdade para lutar (até 24) e quem morre é perdido; as torres atiram; o jogador leva dano e, se cair, volta ao Castelo sem perder nada. Vitória paga 40 × Castelo × força em FRX-Coin (só nas 2 primeiras invasões de treino do dia); derrota leva 10% dos recursos. Reino vazio anula a invasão.
+  - Botão "Treino de defesa" na aba Reino; admin: `/frx reinos invasao [força 1 a 5]`.
+  - Na Terra dos Reinos nada deixa item nem XP, mobs não estragam blocos e ninguém morre.
+  - Loja em duas páginas.
+
+## 3.0.45 (30/11)
+
+- Guerra dos Reinos (fechada): `HudReino` no ar (faixa de recursos no topo da tela); texto das tropas não passa mais por baixo dos botões.
+- A Terra dos Reinos voltou ao bioma de planície: lá chove junto com o mundo principal (decisão do Flavio). O bioma `frxworld:terra_reinos` e `GuerraReinos.acertarBioma` ficaram no código, sem uso.
+
+## 3.0.44 (30/11)
+
+- **Correção:** `Costureira.arrumar` não despeja mais os bolsos da calça enquanto o jogador está na Terra dos Reinos (a calça fica guardada lá, e o conteúdo dos bolsos, que mora no personagem, ia parar no inventário do reino).
+- **Guerra dos Reinos, Fatia 2 (parte 1: exército)**, ainda fechada.
+  - Estruturas novas: `QUARTEL` e `ACAMPAMENTO` (Castelo 3). Quartel: 1, ou 2 no Castelo 9. Acampamento: 1, 2, 3 e 4 nos Castelos 3, 6, 10 e 13; cada um abriga 4 + 2 × nível vagas.
+  - `Balanco.Tropa`: Guerreiro (Quartel 1), Arqueiro (Quartel 2) e Cavaleiro (Quartel 4, 2 vagas), com custo, tempo de treino e fila de até 20. Cada vaga ocupada come 2 de comida por hora.
+  - Aba Exército no menu: treinar 1 ou 5, dispensar, cancelar a fila (devolve o que foi pago).
+  - Soldados à vista no Acampamento (até 8, guardas do Guard Villagers), com equipamento pela era do Quartel.
+  - Ainda sem combate: muralhas, torres e invasões vêm na parte 2.
+  - `cliente/HudReino` (novo): faixa no topo da tela, só dentro da Terra dos Reinos, com nome, nível do Castelo, os quatro recursos, aldeões, construtores livres e tropas. O servidor manda os números a cada 2 segundos (`AbrirMenu` tipo `reinohud`).
+
+## 3.0.43 (30/11)
+
+- `TelaStatus.ABAS`: saiu a aba "Reinos" (reputação com as capitais; o jogador acompanha pelo capítulo Reinos do FTB Quests e por `/reputacao`) e entrou "Meu reino" (estandarte), que abre o menu da Guerra dos Reinos. Enquanto o sistema está fechado, a aba só aparece para admin.
+- `TelaReino`: a mesma fileira de abas no topo do menu do reino. Aviso de melhoria travada com texto curto ("Melhore o Castelo primeiro").
+
+## 3.0.42 (30/11)
+
+- **Guerra dos Reinos, Fatia 1 (parte 2)**, ainda fechada para jogadores.
+  - `Modelos` refeito: cinco eras de material (a cada 3 níveis), telhados de degraus, estandartes de verdade e um acréscimo por nível no Castelo. `MODELOS = 2` em `reinos.dat` faz os reinos já desenhados serem redesenhados.
+  - Mudar de lugar (grátis, com a planta "Mudança") e demolir (devolve metade do custo de construção) no menu da estrutura.
+  - Aldeões e construtores à vista (figurantes, até 14 por reino, só com alguém no reino); ninguém negocia com eles.
+  - Aba Mapa no menu: os 37 hexágonos, com visita ao reino escolhido.
+  - NPC `arauto` (Arauto dos Reinos) nas capitais: só nasce onde um admin colocar com `/frx npc aqui arauto`; abre o menu do reino.
+  - Bioma próprio sem chuva; letreiros no tamanho 5 (`/frx reinos letreiro <n>` para testar); letreiros e figurantes que sobram de antes de ligar somem ao carregar.
+  - Admin: `/frx reinos vitrine` (todos os modelos no hexágono do centro) e `/frx reinos ir`.
+
+## 3.0.41 (30/11)
+
+- **Guerra dos Reinos, Fatia 1 (parte 1)** — pacote novo `guerra/`, fechado para jogadores (só admin) até `/frx reinos abrir`. Documento: [sistemas/guerra-dos-reinos.md](sistemas/guerra-dos-reinos.md).
+  - `Terra`: dimensão `frxworld:terra_reinos` (plana, sempre dia), entrada e saída com troca de inventário (o do mundo principal fica em `frx_reinos/jogadores/<conta>.dat`, com cópia `.bak`).
+  - `Hex`: mapa de 37 hexágonos (20 de reino, 17 de recurso), 400 blocos entre centros.
+  - `ReinoJogador` + `Balanco`: reino por conta, estruturas com nível, obras por relógio real, produção acumulada, aldeões alocados, limites pelo Castelo.
+  - `Modelos`: modelos das 9 estruturas gerados por código (um visual por nível no Castelo).
+  - `GuerraReinos`: `/reino`, fundação, loja com planta, coleta, melhoria, venda de minérios, conversão de ouro, decoração, proteção da dimensão, letreiros e comandos de admin.
+  - Cliente: `TelaReino` e `TelaFundarReino`. Rede: tipo de menu `reino` e `AcaoHabilidade.FUNDAR_REINO` (sem pacote novo).
+
 ## 3.0.40 (29/11)
 
 - `TelaInicialFrx`: cabeças com a mesma skin do site (baixada de `/api/publico/skin?nick=`, pela conta; enquanto não chega, a padrão), também no botão "Um jogador". Painel "Mais fortes" mais largo, nome e classe cortados com "..." para não encostar no nível; texto do "Jogar" sem encostar no ícone; frase amarela mais para dentro.

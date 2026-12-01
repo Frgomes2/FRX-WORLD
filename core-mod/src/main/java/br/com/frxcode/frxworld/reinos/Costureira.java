@@ -443,6 +443,7 @@ public class Costureira {
     /** O que está em bolso que o jogador não tem mais (tirou a calça, vestiu uma com menos bolsos) volta para a mochila; o que não couber cai no chão. */
     private static void arrumar(ServerPlayer p) {
         if (!pers(p).contains(GUARDADO)) return;
+        if (br.com.frxcode.frxworld.guerra.Terra.dentro(p)) return;   // na Terra dos Reinos a calça está guardada: os bolsos esperam a volta, sem despejar nada no inventário do reino
         int n = capacidade(p);
         NonNullList<ItemStack> l = ler(p);
         boolean sobra = false;

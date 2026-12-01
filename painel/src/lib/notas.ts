@@ -16,6 +16,78 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.51", data: "01/12/2026", hora: "08:26:20", titulo: "Ajustes internos",
+    itens: [
+      "Mais uma etapa de um sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.50", data: "30/11/2026", hora: "23:10:37", titulo: "Ajustes internos",
+    itens: [
+      "Mais ajustes em um sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.49", data: "30/11/2026", hora: "22:53:34", titulo: "Ajustes internos",
+    itens: [
+      "Ajustes em um sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.48", data: "30/11/2026", hora: "22:37:09", titulo: "Mapa de volta para quem usava conexão direta",
+    itens: [
+      "Quem entrava no servidor por Conexão direta, sem ter o servidor salvo na lista, ainda via o mapa escuro. Agora o botão Jogar entra com o mesmo nome de antes e o mapa explorado reaparece.",
+    ],
+  },
+  {
+    versao: "3.0.47", data: "30/11/2026", hora: "22:18:36", titulo: "Túmulo protegido por 5 minutos",
+    itens: [
+      "O botão Jogar agora também reconhece quem entra pelo próprio computador do servidor, e o mapa explorado volta a aparecer nesse caso.",
+      "Túmulo protegido: nos primeiros 5 minutos depois da morte, só o dono consegue quebrar o próprio túmulo. Passado esse tempo, qualquer um pode saquear.",
+    ],
+  },
+  {
+    versao: "3.0.46", data: "30/11/2026", hora: "21:26:57", titulo: "Mapa de volta e fendas sempre com saída",
+    itens: [
+      "O mapa voltou: quem entrava pelo botão Jogar da tela nova via o mapa todo escuro, como se nunca tivesse explorado nada. O que você já explorou não se perdeu e reaparece nesta versão.",
+      "Corrigido um caso raro em que a salinha do baú da chave de uma fenda ficava isolada e a fenda não podia ser terminada. Agora, quando isso acontece, a chave fica com um guardião.",
+      "Guerra dos Reinos (ainda fechada): chegaram as defesas e as invasões de saqueadores nos testes.",
+    ],
+  },
+  {
+    versao: "3.0.45", data: "30/11/2026", hora: "21:02:25", titulo: "Ajustes nos testes da Guerra dos Reinos",
+    itens: [
+      "Mais ajustes no sistema dos reinos, que continua fechado: os recursos do reino agora aparecem no topo da tela.",
+    ],
+  },
+  {
+    versao: "3.0.44", data: "30/11/2026", hora: "20:48:19", titulo: "Bolsos da calça mais seguros",
+    itens: [
+      "Correção interna nos bolsos da calça: o que está neles não sai mais do lugar quando a calça é guardada por um sistema do servidor.",
+      "A Guerra dos Reinos, ainda fechada, ganhou os primeiros soldados nos testes.",
+    ],
+  },
+  {
+    versao: "3.0.43", data: "30/11/2026", hora: "20:32:58", titulo: "Abas do inventário mais enxutas",
+    itens: [
+      "A aba de reputação com as capitais saiu do inventário. A reputação continua valendo: acompanhe pelo capítulo Reinos das missões e pelo comando /reputacao.",
+    ],
+  },
+  {
+    versao: "3.0.42", data: "30/11/2026", hora: "20:15:07", titulo: "Guerra dos Reinos: mais um passo",
+    itens: [
+      "A construção da Guerra dos Reinos avançou: os reinos de teste já têm castelos que mudam de visual a cada nível, aldeões andando e um mapa em hexágonos.",
+      "O sistema continua fechado, em testes.",
+    ],
+  },
+  {
+    versao: "3.0.41", data: "30/11/2026", hora: "19:59:29", titulo: "A Guerra dos Reinos vem aí",
+    itens: [
+      "Começou a construção da Guerra dos Reinos: cada jogador vai ter o próprio reino numa dimensão nova, a Terra dos Reinos.",
+      "Por enquanto o sistema está em testes e fechado. Quando abrir, avisamos no grupo.",
+    ],
+  },
+  {
     versao: "3.0.40", data: "29/11/2026", hora: "15:57:55", titulo: "Skins na tela inicial",
     itens: [
       "O ranking da tela inicial agora mostra a skin de verdade de cada jogador, a mesma do site.",

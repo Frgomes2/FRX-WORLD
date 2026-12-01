@@ -24,8 +24,12 @@ export type StatusJogo = {
   };
   chunksCarregados: number;
   reinos: { id: string; nome: string; x0: number; z0: number; x1: number; z1: number; subterraneo: boolean }[];
+  guerraReinos?: GuerraReinosStatus;
   chefe?: { fase: "aviso" | "ativo"; nome: string; x: number; z: number; surgeEmS?: number; fogeEmS?: number; vida?: number; participantes?: number };
 };
+
+export type ReinoGuerra = { nome: string; dono: string; cor: number; castelo: number; prestigio: number; defesas: number; quedas: number; vitorias: number; derrotas: number; resistiu: number; escudo: boolean; diasSemEntrar: number };
+export type GuerraReinosStatus = { aberto: boolean; guerraAberta: boolean; guerraTeste: boolean; adormecidos: number; reinos: ReinoGuerra[] };
 
 type Guardado = { dados: StatusJogo | null; recebidoEm: number; historico: { t: number; tps: number; mspt: number; memMb: number; memMaxMb: number; chunks: number; jogadores: number; entidades: number }[] };
 
@@ -77,6 +81,12 @@ export function guardarStatus(s: StatusJogo) {
 }
 
 /** null se o servidor não mandou nada nos últimos 45 s. */
+/** Último retrato da Guerra dos Reinos (vale mesmo com o servidor desligado, até o painel reiniciar). */
+export function guerraReinosAtual(): GuerraReinosStatus | null {
+  const g2 = loja.dados?.guerraReinos;
+  return g2 && Array.isArray(g2.reinos) ? g2 : null;
+}
+
 export function statusAtual() {
   const fresco = loja.dados && Date.now() - loja.recebidoEm < 45_000;
   return { dados: fresco ? loja.dados : null, recebidoEm: loja.recebidoEm || null, historico: loja.historico };

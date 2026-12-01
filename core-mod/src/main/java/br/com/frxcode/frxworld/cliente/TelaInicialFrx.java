@@ -172,13 +172,25 @@ public class TelaInicialFrx extends Screen {
     private void jogar() {
         Minecraft mc = Minecraft.getInstance();
         if (hasShiftDown()) { mc.setScreen(new JoinMultiplayerScreen(this)); return; }
-        String ip = ENDERECO_PADRAO;
+        // O JourneyMap guarda o mapa explorado numa pasta com o NOME do servidor. Para o mapa de cada um continuar valendo,
+        // o botão entra com o mesmo nome que o jogador já usava: o da entrada dele na lista ou, para quem entrava por
+        // "Conexão direta" (que não cria entrada visível), o nome padrão do Minecraft ("Servidor de Minecraft").
+        String ip = ENDERECO_PADRAO, nome = net.minecraft.client.resources.language.I18n.get("selectServer.defaultName");
         try {
             ServerList lista = new ServerList(mc);
             lista.load();
             for (int i = 0; i < lista.size(); i++) if (lista.get(i).ip.contains("ply.gg")) { ip = lista.get(i).ip; break; }
+            // dono do servidor: já entrou por localhost alguma vez (na lista ou por conexão direta) e o servidor responde neste computador
+            if (lista.get("localhost") != null || lista.get("127.0.0.1") != null || lista.get("localhost:25565") != null) {
+                try (java.net.Socket teste = new java.net.Socket()) {
+                    teste.connect(new java.net.InetSocketAddress("127.0.0.1", 25565), 400);
+                    ip = "localhost";
+                } catch (Exception foraDoAr) { /* não é o computador do servidor (ou ele está desligado): entra pelo endereço de fora */ }
+            }
+            ServerData salvo = lista.get(ip);   // procura nas entradas visíveis e nas de conexão direta
+            if (salvo != null && salvo.name != null && !salvo.name.isBlank()) nome = salvo.name;
         } catch (Exception ignorado) { /* sem servers.dat: fica o endereço padrão */ }
-        ServerData dados = new ServerData("FRX-WORLD", ip, false);
+        ServerData dados = new ServerData(nome, ip, false);   // o JourneyMap guarda o mapa pelo nome do servidor: com o nome da lista o mapa já explorado continua valendo
         ConnectScreen.startConnecting(this, mc, ServerAddress.parseString(ip), dados, false);
     }
 

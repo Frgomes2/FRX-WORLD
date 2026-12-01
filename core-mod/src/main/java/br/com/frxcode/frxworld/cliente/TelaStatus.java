@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 public class TelaStatus extends Screen {
     public static final String[][] ABAS = {
             {"INVENTARIO", "Inventário"}, {"STATUS", "Status"}, {"HABILIDADES", "Habilidades"}, {"TALENTOS", "Talentos"},
-            {"REINOS", "Reinos"}, {"X1", "X1 (duelo)"}};   // a aba Grupo saiu na 1.1.9: ficaram só os clãs
+            {"X1", "X1 (duelo)"}, {"MEUREINO", "Meu reino"}};   // a aba Grupo saiu na 1.1.9; a de reputação com as capitais saiu na 3.0.43 (fica no capítulo Reinos das missões e em /reputacao)
 
     // mesmas cores da tela de Habilidades (painel marrom-escuro, moldura marrom, títulos dourados)
     static final int FUNDO = 0xF017140F, MOLDURA = 0xFF5A3A1E, BORDA2 = 0xFF5A3A1E, TITULO = 0xFFD4A93A, TEXTO = 0xFFE9DFC8,
@@ -50,15 +50,19 @@ public class TelaStatus extends Screen {
             case "TALENTOS" -> net.minecraft.world.item.Items.NETHER_STAR;
             case "REINOS" -> net.minecraft.world.item.Items.GOLDEN_HELMET;
             case "X1" -> net.minecraft.world.item.Items.DIAMOND_SWORD;
+            case "MEUREINO" -> net.minecraft.world.item.Items.WHITE_BANNER;
             default -> net.minecraft.world.item.Items.SHIELD;
         });
     }
 
     /** Abas com ícone presas ao topo de um painel: x/y = canto de cima à esquerda do painel (as abas ficam logo acima). */
     public static void criarAbas(Consumer<AbaIcone> add, java.util.function.IntSupplier x, java.util.function.IntSupplier y, String atual, boolean escuro) {
+        Minecraft cliente = Minecraft.getInstance();
         for (int i = 0; i < ABAS.length; i++) {
             final int k = i;
             String id = ABAS[i][0];
+            // Guerra dos Reinos ainda fechada: a aba "Meu reino" só aparece para admin
+            if (id.equals("MEUREINO") && (cliente.player == null || !cliente.player.hasPermissions(2))) continue;
             add.accept(new AbaIcone(id, ABAS[i][1], icone(id), id.equals(atual), escuro,
                     () -> x.getAsInt() + k * AbaIcone.LARG, () -> y.getAsInt() - AbaIcone.ALT));
         }
@@ -70,6 +74,10 @@ public class TelaStatus extends Screen {
         switch (id) {
             case "INVENTARIO" -> mc.setScreen(new InventoryScreen(mc.player));
             case "HABILIDADES" -> mc.setScreen(new TelaHabilidades());
+            case "MEUREINO" -> {   // o servidor responde abrindo o menu do reino (ou a fundação)
+                mc.setScreen(null);
+                br.com.frxcode.frxworld.rede.Rede.CANAL.sendToServer(new br.com.frxcode.frxworld.rede.AcaoMenu("reino", 0, br.com.frxcode.frxworld.guerra.GuerraReinos.ABRIR, 0));
+            }
             case "X1" -> mc.setScreen(new TelaX1(new net.minecraft.nbt.CompoundTag()));   // a tela pede os dados ao servidor ao abrir
             default -> {
                 if (mc.screen instanceof TelaStatus t) { t.aba = id; t.rolagem = 0; t.rebuildWidgets(); }

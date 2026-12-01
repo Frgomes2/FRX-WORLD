@@ -34,6 +34,13 @@ public final class ClienteMenus {
             if (mc.screen instanceof TelaPersonagens t) t.atualizar(msg.dados()); else mc.setScreen(new TelaPersonagens(msg.dados()));
             return;
         }
+        if (msg.tipo().equals("reinohud")) { HudReino.receber(msg.dados()); return; }   // faixa de recursos no topo, dentro da Terra dos Reinos
+        if (msg.tipo().equals("reino")) {   // Guerra dos Reinos: menu do reino ou fundação
+            if (msg.dados().getBoolean("fechar")) { if (mc.screen instanceof TelaReino || mc.screen instanceof TelaFundarReino) mc.setScreen(null); return; }
+            if (msg.dados().getBoolean("fundar")) { if (mc.screen instanceof TelaFundarReino t) t.atualizar(msg.dados()); else mc.setScreen(new TelaFundarReino(msg.dados())); return; }
+            if (mc.screen instanceof TelaReino t) t.atualizar(msg.dados()); else mc.setScreen(new TelaReino(msg.dados()));
+            return;
+        }
         if (msg.tipo().equals("area")) { AreasMapa.tratar(msg.dados()); return; }   // área pintada no mapa: não abre tela   // ponto no mapa: não abre tela
         if (msg.tipo().equals("radar")) { mc.setScreen(new TelaRadar(msg.dados())); return; }
         if (msg.tipo().equals("pokebola")) { if (mc.screen instanceof TelaPokebola t) t.atualizar(msg.dados()); else mc.setScreen(new TelaPokebola(msg.dados())); return; }

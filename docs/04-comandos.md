@@ -188,3 +188,25 @@
 | `/frx mapa pontos` | Lista os pontos globais do JourneyMap |
 | `/frx mapa limparpontos` | Apaga no servidor os pontos globais de reino, de teste e repetidos (apagar pelo mapa do jogo só tira da tela de quem apagou) |
 | `/frx mapa publicos` · `/frx mapa apagarpublico <n>` | Lista / apaga um ponto público de jogador (apaga também no JourneyMap do dono) |
+
+### Guerra dos Reinos
+
+Enquanto o sistema está fechado, os comandos `/reino` só funcionam para admin. Detalhes em [sistemas/guerra-dos-reinos.md](sistemas/guerra-dos-reinos.md).
+
+| Comando | O que faz |
+|---|---|
+| `/reino` | Abre o menu do reino (ou a tela de fundação) |
+| `/reino entrar` · `/reino sair` | Vai para o próprio reino · volta ao mundo principal |
+| `/reino visitar <reino ou dono>` | Visita outro reino |
+| `/reino atacar <reino ou dono>` | Marcha com as tropas contra outro reino (só com a guerra aberta) |
+| `/reino comandante` | Liga e desliga o modo Comandante (visão de cima do próprio reino) |
+| `/reino grito` · `/reino cura` · `/reino guarda` | Habilidades de comando do dono, em batalha (Castelo 3, 7 e 9) |
+| `/frx reinos abrir` · `fechar` | Abre a Guerra dos Reinos para todos os jogadores · volta a só admin |
+| `/frx reinos lista` | Lista os reinos, com hexágono, Castelo e obras |
+| `/frx reinos tempo <h>` · `recursos <n>` · `nivel <n>` | Testes no próprio reino: adianta o relógio, dá recursos, define o nível de tudo |
+| `/frx reinos redesenhar` · `vitrine` · `ir` · `letreiro <n>` | Redesenha as estruturas · monta a vitrine dos modelos · vai até ela · tamanho dos letreiros |
+| `/frx reinos invasao [força]` · `/frx reinos auto` | Chama uma invasão de monstros de teste · chama a invasão automática do dia |
+| `/frx reinos guerra abrir` · `fechar` · `painel` | Força a janela de guerra até o servidor reiniciar · volta a seguir o painel |
+| `/frx reinos boneco` | Cria o "Reino de Treino", sem dono, para testar ataques |
+| `/frx reinos adormecer <dono>` | Põe um reino para dormir na hora (acorda quando o dono abrir o menu) |
+| `/frx reinos apagar <dono>` | Apaga um reino |
