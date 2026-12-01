@@ -11,7 +11,7 @@ type Config = {
   guerraCastelo: number; guerraMinutos: number; saquePct: number; escudoHoras: number; escudoPerda: number;
   adormeceDias: number;
   soldoDia: number; pontosMax: number; pontoRenda: number;
-  heroiVida: number; heroiAtaque: number; rankNoCastelo: boolean;
+  heroiVida: number; heroiAtaque: number; rankNoCastelo: boolean; escudoNovoHoras: number;
 };
 type Chave = Exclude<keyof Config, "guerra" | "guerraTeste" | "rankNoCastelo">;
 type Campo = { k: Chave; rotulo: string; dica: string; passo?: number; sufixo?: string };
@@ -38,6 +38,7 @@ const GRUPOS: { titulo: string; sub: string; campos: Campo[] }[] = [
     { k: "guerraMinutos", rotulo: "Teto de tempo da batalha", dica: "Passou disso, a batalha acaba pelo que foi destruído.", passo: 1, sufixo: "min" },
     { k: "saquePct", rotulo: "Saque máximo", dica: "Parte dos recursos levada com o Coração 100% destruído.", passo: 1, sufixo: "%" },
     { k: "escudoHoras", rotulo: "Duração do escudo", dica: "Proteção depois de perder feio. Atacar alguém derruba o próprio escudo.", passo: 1, sufixo: "h" },
+    { k: "escudoNovoHoras", rotulo: "Escudo de reino novo", dica: "Horas de proteção de um reino recém-fundado. Atacar alguém derruba o escudo.", passo: 1, sufixo: "h" },
     { k: "escudoPerda", rotulo: "Escudo por saque acumulado", dica: "Somando este tanto de recursos perdidos, o reino ganha escudo mesmo sem ter caído.", passo: 500, sufixo: "recursos" },
     { k: "soldoDia", rotulo: "Soldo das tropas", dica: "FRX-Coin por vaga de tropa ocupada, por dia. Sem FRX-Coin a tropa luta mais fraca.", passo: 0.5, sufixo: "coin/dia" },
   ] },

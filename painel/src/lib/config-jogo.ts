@@ -57,12 +57,12 @@ export const COMPRADOR_PADRAO = {
 export const GUERRA_REINOS_PADRAO = {
   custo: 1, tempoObra: 1, producao: 1, capacidade: 1, tempoTreino: 1,
   vidaPortao: 1, vidaCoracao: 1, inimigos: 1, premioInvasao: 1,
-  perdaInvasaoPct: 10, autoMinutos: 5, autoCastelo: 2,
+  perdaInvasaoPct: 10, autoMinutos: 5, autoCastelo: 3,
   guerra: "auto" as "auto" | "aberta" | "fechada", guerraTeste: true,
   guerraCastelo: 3, guerraMinutos: 12, saquePct: 15, escudoHoras: 12, escudoPerda: 5000,
   adormeceDias: 60,
-  soldoDia: 3, pontosMax: 3, pontoRenda: 1,
-  heroiVida: 1, heroiAtaque: 1, rankNoCastelo: true,
+  soldoDia: 30, pontosMax: 3, pontoRenda: 1,
+  heroiVida: 1, heroiAtaque: 1, rankNoCastelo: true, escudoNovoHoras: 72,
 };
 
 /** Missões urgentes da Guilda: de quanto em quanto tempo, prazo e quanto a recompensa cresce. */
@@ -246,9 +246,9 @@ export const configSchema = z.object({
       guerraCastelo: z.number().int().min(1).max(15), guerraMinutos: z.number().int().min(3).max(60),
       saquePct: z.number().min(0).max(50), escudoHoras: z.number().int().min(0).max(168), escudoPerda: z.number().min(0).max(1_000_000_000),
       adormeceDias: z.number().int().min(1).max(3650),
-      soldoDia: z.number().min(0).max(1000).default(3), pontosMax: z.number().int().min(0).max(17).default(3), pontoRenda: z.number().min(0).max(50).default(1),
+      soldoDia: z.number().min(0).max(1000).default(30), pontosMax: z.number().int().min(0).max(17).default(3), pontoRenda: z.number().min(0).max(50).default(1),
       heroiVida: z.number().min(0.25).max(10).default(1), heroiAtaque: z.number().min(0.25).max(10).default(1),
-      rankNoCastelo: z.boolean().default(true),
+      rankNoCastelo: z.boolean().default(true), escudoNovoHoras: z.number().int().min(0).max(720).default(72),
     })
     .default(GUERRA_REINOS_PADRAO),
   taverna: z

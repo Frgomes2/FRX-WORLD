@@ -102,7 +102,7 @@ Invasões automáticas na semana, conserto com custo, modo Comandante, guerra, p
 
 - Quando: sábado e domingo (painel: "aberta todo dia" ou "fechada"; admin: `/frx reinos guerra abrir|fechar|painel`). Castelo 3 ou mais dos dois lados.
 - Como atacar: aba Mapa → reino → "Atacar este reino", ou `/reino atacar <reino ou dono>`. Precisa estar dentro do próprio reino e ter tropas.
-- O dono atacante e até 24 soldados aparecem no cerco, fora de um dos portões. 20 segundos depois a batalha começa: portões fecham, as tropas do defensor saem, as torres atiram.
+- O dono atacante e os soldados que cabem na batalha (16 + 3 por nível de Castelo, até 60) aparecem no cerco, fora de um dos portões. 20 segundos depois a batalha começa: portões fecham, as tropas do defensor saem, as torres atiram.
 - Os atacantes derrubam o portão, lutam com os defensores e, perto do Castelo, tiram vida do Coração. O dono atacante também bate no portão e no Coração ficando perto.
 - Acaba quando: o Coração zera; o atacante fica sem soldados e cai; o atacante sai do reino; ou passam 12 minutos.
 - Resultado: saque de até 15% de cada recurso, proporcional à parte do Coração destruída. 50% ou mais é vitória do atacante (+3 de prestígio, +5 se o Coração cair); menos que isso, o defensor ganha +2.
@@ -112,7 +112,7 @@ Invasões automáticas na semana, conserto com custo, modo Comandante, guerra, p
 - **Guerra de teste** (ligada por padrão no painel): tudo acontece, mas sem saque e sem escudo.
 - Teste sem outro jogador: `/frx reinos boneco` cria o Reino de Treino.
 - Estruturas danificadas: na vitória do atacante (fora da guerra de teste), parte das estruturas do defensor fica danificada e para de funcionar (produção, torre). Conserto na aba Estruturas: 20% do preço do nível e 10% do tempo da obra (mínimo de 2 minutos), ocupando um construtor.
-- Soldo: cada vaga de tropa ocupada custa 3 FRX-Coin por dia. Sem FRX-Coin a tropa luta com 70% da força (junto com a falta de comida, 42%); ninguém vai embora.
+- Soldo: cada vaga de tropa ocupada custa 30 FRX-Coin por dia. Sem FRX-Coin a tropa luta com 70% da força (junto com a falta de comida, 42%); ninguém vai embora.
 
 ## Pontos de recurso
 
@@ -172,9 +172,45 @@ Vida, dano, velocidade e peso de cada tipo: `Balanco.TROPA_VIDA/DANO/VEL/PESO`.
 - Vitória do atacante: 50% ou mais, ou o Coração do Castelo destruído. A batalha só acaba antes do tempo com 100%. O saque é o saque máximo × a porcentagem.
 - Nas invasões de monstros nada mudou: só o Coração do Castelo conta.
 
+## Classe do equipamento das tropas
+
+- A classe do Castelo (1–3 E, 4–6 D, 7–9 C, 10–12 B, 13–14 A, 15 S) é também a classe do equipamento das tropas. A classe de um item é a do resto do jogo: `ClassesEquip.classe`, a que aparece na descrição do item ("Classe D — exige Rank D da Guilda") e já cobre os itens de todos os mods, o Códex e as exceções de `config/frx_classes.txt`.
+- As tropas nascem com o melhor conjunto do jogo que cabe na classe do Castelo (`faixaArmadura`, `faixaArma`): hoje, ferro na classe E, diamante na D e netherite na C; daí para cima, netherite com Proteção e Afiação de nível 1 (B), 2 (A) e 3 (S). O teste automático mostra a tabela que vale no servidor. (O Quartel continua dando a vida e o dano.)
+- O dono pode trocar por peças dele da **mesma classe ou menor** (`arsenal`): armadura para qualquer tropa, arma só para Guerreiro, Cavaleiro, Assassino e Engenheiro. Uma peça por soldado.
+- Peça guardada no arsenal que passa da classe do Castelo não é vestida.
+
+## Placar da guerra: quanto do reino foi destruído
+
+- Na guerra entre reinos, toda estrutura tem um coração (`Estado.coracoes`): vida de 80 + 50 por nível (`Balanco.vidaEstrutura`). O Coração do Castelo continua com 300 + 150 por nível do Castelo. A Muralha não tem coração (tem os portões).
+- Quem ataca e está sem inimigo à vista vai ao coração de pé mais próximo e bate nele (`baterNoMaisProximo`); o dono atacante também, encostando na estrutura. Estrutura com o coração zerado fica destruída na hora (torre para de atirar) e, fora da guerra de teste, fica danificada até o conserto.
+- O placar (`Invasao.destruido`) soma: Coração do Castelo 40, corações das outras estruturas 35 (cada uma pela vida que tem), tropa defensora morta 15 e o líder derrubado 10. O que não existe naquela batalha (reino sem outras estruturas, sem tropa, dono ausente) sai da conta e o resto vale mais.
+- A porcentagem aparece na barra do topo durante a batalha, em cada estrutura (vida do coração no letreiro) e no aviso a cada estrutura destruída.
+- Vitória do atacante: 50% ou mais, ou o Coração do Castelo destruído. A batalha só acaba antes do tempo com 100%. O saque é o saque máximo × a porcentagem.
+- Nas invasões de monstros nada mudou: só o Coração do Castelo conta.
+
 ## Rank do equipamento das tropas
 
 - O rank do Castelo é também o rank do equipamento das tropas. Elas já nascem com ele (`soldado`): E couro e espada de madeira, D malha e pedra, C ferro, B diamante, A netherite, S netherite com Proteção III e Afiação III. (Antes o equipamento vinha do nível do Quartel; o Quartel continua dando a vida e o dano.)
 - O dono pode trocar por peças dele do **mesmo rank ou menor** (`arsenal`): armadura para qualquer tropa, arma só para Guerreiro, Cavaleiro, Assassino e Engenheiro. Uma peça por soldado.
-- Rank de um item (`rankDoItem`), para qualquer mod: armadura pela defesa + dureza em relação à peça de diamante (até 35% E, 55% D, 75% C, 100% B, 125% A, acima S); arma pelo dano (até 4,5 E; 5,5 D; 6,5 C; 7,5 B; 9,5 A; acima S). Raridade épica sobe um rank, lendária dois; forja no nível 7 ou mais sobe um.
+- Rank de um item (`rankDoItem`), para qualquer mod: armadura pela defesa + dureza em relação à peça de diamante (até 35% E, 55% D, 75% C, 100% B, 125% A, acima S); arma pelo dano, comparado com o das espadas de madeira, pedra, ferro, diamante e netherite medidas no próprio servidor (`reguaDasEspadas`): até a de madeira E, pedra D, ferro C, diamante B, netherite e um pouco mais A, acima S. Raridade épica sobe um rank, lendária dois; forja no nível 7 ou mais sobe um.
 - Peça guardada no arsenal que passa do rank do Castelo não é vestida.
+
+## Proteções, diário e testes
+
+- Reino recém-fundado tem escudo de 72 horas (painel: "Escudo de reino novo"). Atacar alguém derruba o escudo.
+- O saque depende da diferença de Castelo (`Balanco.fatorSaque`): 20% a menos por nível que o defensor tem a menos (mínimo de 10% do normal), 10% a mais por nível que ele tem a mais (máximo de 150%). O Mapa mostra o percentual ao escolher o alvo.
+- Diário das batalhas: `<mundo>/frx_reinos/batalhas.log`, uma linha por acontecimento e um retrato a cada 15 segundos de luta. É por ele que se confere depois o que houve numa invasão ou guerra.
+- Testes automáticos do sistema: `guerra/Conferencia`, rodam ao ligar com os outros e em `/frx teste reino`. Só contas e dados, não mexem no mundo.
+
+## Lançamento: versão 4.0.0
+
+- Enquanto a Guerra dos Reinos está em testes fechados, as atualizações seguem em 3.0.x, com nota discreta no site ("ajustes internos").
+- No dia em que o sistema for finalizado e aberto aos jogadores (`/frx reinos abrir`), essa atualização sai como **4.0.0**, com a nota completa no site, a entrada na Biblioteca e uma linha no changelog dizendo que a 4.0 reúne tudo o que foi construído da 3.0.41 em diante. O que já foi publicado não é renumerado.
+
+## Equilíbrio (simulação de 01/12)
+
+- Simulação do Castelo 1 ao 15, construindo tudo o que cada nível permite: cerca de 300 dias com os construtores sempre ocupados, 330 para quem coleta duas vezes por dia. Até o Castelo 8 quem segura é a madeira; daí em diante, o tempo das obras.
+- Marcos: Castelo 3 em 4 dias, 5 em 15, 7 em 32, 10 em 75, 13 em 190.
+- Custos de uma obra: madeira e pedra pela tabela; comida (30% da soma) do nível 2 em diante; FRX-Coin (60% da soma) do nível 3 em diante.
+- Invasão automática a partir do Castelo 3. Soldados em batalha: 16 + 3 por nível de Castelo, até 60.
+- Não simulado: combate (vale o diário das batalhas) e o tempo para subir de rank na Guilda.

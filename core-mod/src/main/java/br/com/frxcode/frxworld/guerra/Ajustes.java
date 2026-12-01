@@ -13,7 +13,7 @@ public final class Ajustes {
     public static double vidaPortao = 1, vidaCoracao = 1, inimigos = 1, premioInvasao = 1;
     // invasões de monstros
     public static double perdaInvasao = 0.10;
-    public static int autoMinutos = 5, autoCastelo = 2;
+    public static int autoMinutos = 5, autoCastelo = 3;
     // guerra entre reinos
     /** "auto" (sábado e domingo), "aberta" (qualquer dia) ou "fechada". */
     public static String guerra = "auto";
@@ -22,7 +22,7 @@ public final class Ajustes {
     public static int guerraCastelo = 3, guerraMinutos = 12, escudoHoras = 12;
     public static double saque = 0.15, escudoPerda = 5000;
     /** FRX-Coin que cada vaga de tropa ocupada custa por dia (soldo). Sem FRX-Coin, a tropa luta mais fraca. */
-    public static double soldoDia = 3;
+    public static double soldoDia = 30;
     /** Pontos de recurso: quantos um reino segura e o multiplicador do que rendem. */
     public static int pontosMax = 3;
     public static double pontoRenda = 1;
@@ -30,6 +30,8 @@ public final class Ajustes {
     public static double heroiVida = 1, heroiAtaque = 1;
     /** O Castelo só sobe se a conta tiver o rank da Guilda que o nível pede. */
     public static boolean rankNoCastelo = true;
+    /** Reino recém-fundado: horas de escudo. */
+    public static int escudoNovoHoras = 72;
     // reino adormecido
     public static int adormeceDias = 60;
 

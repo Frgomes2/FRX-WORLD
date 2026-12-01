@@ -1,7 +1,7 @@
 # FRX-WORLD — Documentação (índice principal)
 
 > Modpack MMORPG para **Minecraft 1.20.1 / Forge 47.4.10**, com core mod próprio (`frxworld`) e painel administrativo em Next.js.
-> Versão atual do core mod: **3.0.51**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
+> Versão atual do core mod: **3.0.55**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
 
 Este é o ponto de entrada de toda a documentação. Cada arquivo cobre um assunto; comece por aqui e siga os links.
 
@@ -39,7 +39,7 @@ Na ordem da cadeia de progressão:
 | Aventura: história principal, temporadas, procurados, Torre Infinita, eventos do céu e mapas do tesouro | [sistemas/aventura.md](sistemas/aventura.md) |
 | Terras Inexploradas: mundo de expedição renovado a cada 2 dias | [sistemas/expedicao.md](sistemas/expedicao.md) |
 | X1: duelo combinado em arena (regras, aposta, plateia, placar) | [sistemas/x1.md](sistemas/x1.md) |
-| Guerra dos Reinos: o reino de cada jogador na Terra dos Reinos, com exército, invasões, guerra entre reinos e pontos de recurso (em testes fechados) | [sistemas/guerra-dos-reinos.md](sistemas/guerra-dos-reinos.md) |
+| Guerra dos Reinos: o reino de cada jogador na Terra dos Reinos, com exército, invasões, guerra entre reinos e pontos de recurso (em testes fechados) | [sistemas/guerra-dos-reinos.md](sistemas/guerra-dos-reinos.md) · [o que falta para abrir e material da 4.0.0](sistemas/guerra-dos-reinos-lancamento.md) |
 | Códex de Armas: armas únicas criadas no painel, com total no mundo, evolução e aparência própria | [sistemas/codex-armas.md](sistemas/codex-armas.md) |
 | Códex de Criaturas: chefes e monstros criados no painel, com golpes, lugares, recompensas e skin própria | [sistemas/codex-criaturas.md](sistemas/codex-criaturas.md) |
 | Contratos diários e semanais da Guilda, coleção de criaturas e chefões, clãs (FTB Teams) no site | [sistemas/contratos-colecao-clas.md](sistemas/contratos-colecao-clas.md) |

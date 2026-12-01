@@ -54,7 +54,7 @@ public final class Balanco {
     public static int limite(Tipo t, int castelo) {
         return switch (t) {
             case CASTELO -> 1;
-            case CASA -> Math.min(8, 1 + castelo / 2);
+            case CASA -> castelo < 3 ? 2 : Math.min(8, 3 + castelo / 2);   // acompanha as vagas de trabalho: sem isto faltava aldeão nos níveis 1, 3, 4, 6 e 7
             case SERRARIA, PEDREIRA, FAZENDA -> castelo < 3 ? 1 : castelo < 6 ? 2 : castelo < 10 ? 3 : 4;
             case ARMAZEM -> castelo < 5 ? 1 : castelo < 10 ? 2 : 3;
             case MINA -> castelo < 2 ? 0 : castelo < 7 ? 1 : 2;
@@ -84,6 +84,10 @@ public final class Balanco {
             {100, 400, 0, 0},      // MURALHA
     };
     private static final long[] COIN_CABANA = {500, 2000, 6000};
+    /** Parte do custo de madeira + pedra de uma obra que também é cobrada em FRX-Coin (do nível 3) e em comida (do nível 2). */
+    public static final double COIN_NA_OBRA = 0.6, COMIDA_NA_OBRA = 0.3;
+    /** Quantos soldados de um reino lutam ao mesmo tempo numa batalha: cresce com o Castelo (25 no 3, 46 no 10, 60 no 15). */
+    public static int maxSoldados(int castelo) { return Math.min(60, 16 + 3 * Math.max(1, castelo)); }
 
     /** Custo para construir (nivel 1) ou melhorar até {@code nivel}. jaTem: quantas do tipo o reino já tem (só a Cabana usa). */
     public static long[] custo(Tipo t, int nivel, int jaTem) {
@@ -94,7 +98,8 @@ public final class Balanco {
         fator *= Ajustes.custo;
         for (int i = 0; i < 3; i++) c[i] = arredondar(b[i] * fator);
         if (t == Tipo.CASTELO) c[COIN] = arredondar(b[COIN] * fator);
-        else if (nivel >= 3) c[COIN] = arredondar((b[MADEIRA] + b[PEDRA]) * 0.2 * fator);   // do nível 3 em diante, a obra também custa FRX-Coin
+        else if (nivel >= 3) c[COIN] = arredondar((b[MADEIRA] + b[PEDRA]) * COIN_NA_OBRA * fator);   // do nível 3 em diante, a obra também custa FRX-Coin
+        if (t != Tipo.CASTELO && nivel >= 2) c[COMIDA] = arredondar((b[MADEIRA] + b[PEDRA]) * COMIDA_NA_OBRA * fator);   // e comida para os trabalhadores, do nível 2 em diante
         return c;
     }
 
@@ -167,6 +172,16 @@ public final class Balanco {
     public static int forcaAuto(int castelo) { return Math.max(1, Math.min(5, 1 + (castelo - 1) / 3)); }
 
     public static double vidaPortao(int nivel) { return (600 + 300.0 * nivel) * Ajustes.vidaPortao; }
+    /**
+     * Quanto do saque vale o alvo, pela diferença de Castelo: atacar reino mais fraco rende 20% a menos por nível de
+     * diferença (mínimo de 10%); atacar mais forte rende 10% a mais por nível (máximo de 150%).
+     */
+    public static double fatorSaque(int casteloAtacante, int casteloDefensor) {
+        int dif = casteloDefensor - casteloAtacante;
+        double f = dif >= 0 ? Math.min(1.5, 1 + 0.1 * dif) : Math.max(0.1, 1 + 0.2 * dif);
+        return Math.round(f * 100) / 100.0;
+    }
+
     /** Coração de uma estrutura comum, na guerra entre reinos. */
     public static double vidaEstrutura(int nivel) { return (80 + 50.0 * Math.max(1, nivel)) * Ajustes.vidaCoracao; }
     public static double vidaCoracao(int castelo) { return (300 + 150.0 * castelo) * Ajustes.vidaCoracao; }

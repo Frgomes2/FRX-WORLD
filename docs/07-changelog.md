@@ -6,6 +6,31 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.55 (01/12)
+
+- Guerra dos Reinos: o rank do equipamento das tropas passou a ser a **classe de equipamento que o jogo já tem** (`ClassesEquip.classe`, a que aparece na descrição de cada item e vale para todos os mods), em vez de uma régua própria do reino. `rankDoItem` só repassa. O equipamento de fábrica das tropas é o melhor conjunto do jogo que cabe na classe do Castelo (`faixaArmadura`, `faixaArma`), com encantamento quando o Castelo passa da classe do netherite (`encantoDeFabrica`). Saiu a régua das espadas da 3.0.53.
+
+## 3.0.54 (01/12)
+
+- Guerra dos Reinos, equilíbrio depois da simulação do Castelo 1 ao 15 (cerca de 300 dias para quem joga bem, 330 para quem coleta duas vezes por dia; nenhum custo passa da capacidade do Armazém):
+  - Invasão automática só a partir do Castelo 3 (no 2 não há tropa, torre nem muralha). Padrão novo de `autoCastelo`.
+  - Soldo de 3 para 30 FRX-Coin por vaga por dia (padrão novo de `soldoDia`).
+  - Obras também custam comida do nível 2 em diante (30% da madeira + pedra) e mais FRX-Coin do nível 3 em diante (60%, era 20%): moeda e comida sobravam em todos os níveis (`Balanco.COMIDA_NA_OBRA`, `COIN_NA_OBRA`).
+  - Casas: 2 até o Castelo 2 e 3 + Castelo/2 depois (máximo de 8). Faltava aldeão nos níveis 1, 3, 4, 6 e 7 e a produção rodava pela metade.
+  - Soldados em batalha: de 24 fixos para 16 + 3 por nível de Castelo, até 60 (`Balanco.maxSoldados`).
+
+## 3.0.53 (01/12)
+
+- Guerra dos Reinos: o rank das armas saía um acima do certo, porque neste pack as espadas têm 1 de dano a mais que no jogo puro (achado pelo teste automático novo). `rankDoItem` agora mede as cinco espadas do jogo no próprio servidor (`reguaDasEspadas`) e usa esses valores como régua.
+
+## 3.0.52 (01/12)
+
+- Guerra dos Reinos:
+  - **Diário das batalhas** (`Invasao.registrar`, `retrato`): `<mundo>/frx_reinos/batalhas.log` recebe o começo de cada invasão e guerra (lado, tropas, portão, Coração), a queda do portão, cada onda, cada estrutura destruída, um retrato a cada 15 s (quantos de cada lado, portão, Coração, placar e quem está parado, com a posição a partir do Castelo) e o fim (resultado, duração, saque, tropas que restam, decoração aberta). Passou de 4 MB, vira `batalhas-antigo.log`.
+  - **Testes automáticos** (`guerra/Conferencia`, `/frx teste reino`, na rodada ao ligar): mapa de hexágonos, custos e tempos, tabelas das tropas, rank do Castelo e dos itens, equipamento de fábrica dentro do rank, gravar e ler um reino, conserto sem subir nível, soldo e comida, fator de saque e placar da guerra.
+  - **Reino novo protegido**: escudo de 72 horas na fundação (`escudoNovoHoras` no painel).
+  - **Alvo fraco rende pouco** (`Balanco.fatorSaque`): o saque cai 20% por nível de Castelo que o defensor tem a menos (mínimo de 10%) e sobe 10% por nível a mais (máximo de 150%). O Mapa mostra o percentual antes do ataque.
+
 ## 3.0.51 (01/12)
 
 - Guerra dos Reinos, Fatia 3 (parte 1) e pendências:

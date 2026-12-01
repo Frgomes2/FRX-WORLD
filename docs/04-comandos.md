@@ -210,3 +210,4 @@ Enquanto o sistema está fechado, os comandos `/reino` só funcionam para admin.
 | `/frx reinos boneco` | Cria o "Reino de Treino", sem dono, para testar ataques |
 | `/frx reinos adormecer <dono>` | Põe um reino para dormir na hora (acorda quando o dono abrir o menu) |
 | `/frx reinos apagar <dono>` | Apaga um reino |
+| `/frx teste reino` | Roda só os testes automáticos da Guerra dos Reinos |

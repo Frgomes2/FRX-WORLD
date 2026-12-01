@@ -214,7 +214,7 @@ public class TelaReino extends Screen {
                         .bounds(x0 + 236, y0 + ALT - 48, 132, 20).build());
                 if (!h.getBoolean("meu"))
                     addRenderableWidget(Button.builder(Component.literal("⚔ Atacar este reino"), b -> enviar(GuerraReinos.ATACAR, casa, 0))
-                            .bounds(x0 + 236, y0 + ALT - 72, 132, 20).build()).active = h.getString("travaAtaque").isEmpty();
+                            .bounds(x0 + 236, y0 + ALT - 72, 132, 20).build()).active = h.getBoolean("podeAtacar");
             }
             if (mapaSel >= 0 && mapaSel < l.size() && l.getCompound(mapaSel).contains("ponto") && !l.getCompound(mapaSel).getBoolean("pontoMeu")) {
                 final int ponto = l.getCompound(mapaSel).getInt("ponto");
@@ -399,7 +399,7 @@ public class TelaReino extends Screen {
                     if (h.getBoolean("meu")) g.drawString(font, "Este é o seu reino.", xi, y + 60, VERDE, false);
                     else {
                         String tg = h.getString("travaAtaque");
-                        if (!tg.isEmpty()) { int ly = y + 60; for (net.minecraft.util.FormattedCharSequence linha : font.split(Component.literal(tg), 180)) { g.drawString(font, linha, xi, ly, VERMELHO, false); ly += 10; } }
+                        if (!tg.isEmpty()) { int ly = y + 60; for (net.minecraft.util.FormattedCharSequence linha : font.split(Component.literal(tg), 180)) { g.drawString(font, linha, xi, ly, h.getBoolean("podeAtacar") ? CINZA : VERMELHO, false); ly += 10; } }
                     }
                 } else if (h.getBoolean("reino")) {
                     g.drawString(font, "Terreno livre", xi, y, OURO, false);

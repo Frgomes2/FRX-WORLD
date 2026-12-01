@@ -234,6 +234,7 @@ public class GuerraReinos {
         ReinoJogador r = new ReinoJogador();
         r.dono = p.getUUID(); r.nick = p.getGameProfile().getName(); r.nome = nome; r.cor = Math.floorMod(cor, 16); r.casa = livre;
         r.criado = agora; r.ultimoAcesso = agora; r.calculado = agora;
+        r.escudoAte = agora + Ajustes.escudoNovoHoras * 3_600_000L;   // reino novo começa protegido
         System.arraycopy(Balanco.INICIAL, 0, r.rec, 0, 4);
         pronta(r, Tipo.CASTELO, 0, 0);
         pronta(r, Tipo.ARMAZEM, -22, 6);
@@ -422,7 +423,12 @@ public class GuerraReinos {
                 h.putBoolean("meu", o == r);
                 h.putLong("escudo", Math.max(0, o.escudoAte - agora));
                 h.putInt("prestigio", o.prestigio);
-                if (o != r) { String tg = travaAtaque(p, r, o); h.putString("travaAtaque", tg == null ? "" : tg); }
+                if (o != r) {
+                    String tg = travaAtaque(p, r, o);
+                    double fs = Balanco.fatorSaque(r.nivelCastelo(), o.nivelCastelo());
+                    h.putString("travaAtaque", tg != null ? tg : fs != 1.0 ? "Saque contra este reino: " + Math.round(fs * 100) + "% do normal." : "");
+                    h.putBoolean("podeAtacar", tg == null);
+                }
             }
             mapa.add(h);
         }
@@ -792,12 +798,13 @@ public class GuerraReinos {
             Ajustes.vidaPortao = num(o, "vidaPortao", 1, 0.1, 20); Ajustes.vidaCoracao = num(o, "vidaCoracao", 1, 0.1, 20);
             Ajustes.inimigos = num(o, "inimigos", 1, 0.2, 5); Ajustes.premioInvasao = num(o, "premioInvasao", 1, 0, 20);
             Ajustes.perdaInvasao = num(o, "perdaInvasaoPct", 10, 0, 50) / 100.0;
-            Ajustes.autoMinutos = (int) num(o, "autoMinutos", 5, 1, 240); Ajustes.autoCastelo = (int) num(o, "autoCastelo", 2, 1, 15);
+            Ajustes.autoMinutos = (int) num(o, "autoMinutos", 5, 1, 240); Ajustes.autoCastelo = (int) num(o, "autoCastelo", 3, 1, 15);
             Ajustes.guerraCastelo = (int) num(o, "guerraCastelo", 3, 1, 15); Ajustes.guerraMinutos = (int) num(o, "guerraMinutos", 12, 3, 60);
             Ajustes.escudoHoras = (int) num(o, "escudoHoras", 12, 0, 168); Ajustes.saque = num(o, "saquePct", 15, 0, 50) / 100.0;
             Ajustes.escudoPerda = num(o, "escudoPerda", 5000, 0, 1e9); Ajustes.adormeceDias = (int) num(o, "adormeceDias", 60, 1, 3650);
+            Ajustes.escudoNovoHoras = (int) num(o, "escudoNovoHoras", 72, 0, 720);
             Ajustes.heroiVida = num(o, "heroiVida", 1, 0.25, 10); Ajustes.heroiAtaque = num(o, "heroiAtaque", 1, 0.25, 10);
-            Ajustes.soldoDia = num(o, "soldoDia", 3, 0, 1000); Ajustes.pontosMax = (int) num(o, "pontosMax", 3, 0, 17); Ajustes.pontoRenda = num(o, "pontoRenda", 1, 0, 50);
+            Ajustes.soldoDia = num(o, "soldoDia", 30, 0, 1000); Ajustes.pontosMax = (int) num(o, "pontosMax", 3, 0, 17); Ajustes.pontoRenda = num(o, "pontoRenda", 1, 0, 50);
             if (o.has("guerra")) { String g = o.get("guerra").getAsString(); if (g.equals("auto") || g.equals("aberta") || g.equals("fechada")) Ajustes.guerra = g; }
             if (o.has("guerraTeste")) Ajustes.guerraTeste = o.get("guerraTeste").getAsBoolean();
             if (o.has("rankNoCastelo")) Ajustes.rankNoCastelo = o.get("rankNoCastelo").getAsBoolean();
@@ -1165,28 +1172,50 @@ public class GuerraReinos {
     static int rankDoCastelo(int nivel) { return nivel <= 3 ? 1 : nivel <= 6 ? 2 : nivel <= 9 ? 3 : nivel <= 12 ? 4 : nivel <= 14 ? 5 : 6; }
 
     /**
-     * O rank de um equipamento (1 = E ... 6 = S), pela força dele: armadura pela defesa + dureza comparada à de diamante da
-     * mesma peça; arma pelo dano. Raridade épica sobe um rank, lendária dois; forja no nível 7 ou mais sobe um.
-     * Serve para qualquer item, de qualquer mod. Devolve 0 se o item não é arma nem armadura.
+     * A classe de um equipamento (0 = F ... 6 = S, -1 se não é arma nem armadura): a mesma do resto do jogo
+     * ({@code ClassesEquip}), que aparece na descrição do item e já vale para os itens de todos os mods.
      */
-    static int rankDoItem(ItemStack st) {
-        int rank;
-        if (st.getItem() instanceof net.minecraft.world.item.ArmorItem a && a.getEquipmentSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR) {
-            double[] diamante = {5, 8, 10, 5};   // bota, calça, peitoral, capacete: defesa + dureza do diamante
-            double forca = (a.getDefense() + a.getToughness()) / diamante[a.getEquipmentSlot().getIndex()];
-            rank = forca <= 0.35 ? 1 : forca <= 0.55 ? 2 : forca <= 0.75 ? 3 : forca <= 1.0 ? 4 : forca <= 1.25 ? 5 : 6;
-        } else {
-            double dano = 1;
-            boolean arma = false;
-            for (net.minecraft.world.entity.ai.attributes.AttributeModifier mod : st.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
-                if (mod.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) { dano += mod.getAmount(); arma = true; }
-            if (!arma || dano <= 1.5) return 0;
-            rank = dano <= 4.5 ? 1 : dano <= 5.5 ? 2 : dano <= 6.5 ? 3 : dano <= 7.5 ? 4 : dano <= 9.5 ? 5 : 6;
+    static int rankDoItem(ItemStack st) { return br.com.frxcode.frxworld.progressao.ClassesEquip.classe(st); }
+
+    private static final Item[][] ARMADURAS = {
+            {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
+            {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
+            {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS},
+            {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS},
+            {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}};
+    private static final Item[] ESPADAS = {Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD};
+    private static final Item[] PICARETAS = {Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE};
+
+    /** A melhor armadura do jogo (0 couro ... 4 netherite) que a classe do Castelo permite: o conjunto inteiro precisa caber no rank. */
+    static int faixaArmadura(int castelo) {
+        int rank = rankDoCastelo(castelo), melhor = 0;
+        for (int i = 0; i < ARMADURAS.length; i++) {
+            boolean cabe = true;
+            for (Item peca : ARMADURAS[i]) if (rankDoItem(new ItemStack(peca)) > rank) cabe = false;
+            if (cabe) melhor = i;
         }
-        int rar = br.com.frxcode.frxworld.armas.Armas.raridade(st);
-        rank += rar >= 4 ? 2 : rar >= 3 ? 1 : 0;
-        if (br.com.frxcode.frxworld.armas.Armas.nivel(st) >= 7) rank++;
-        return Math.min(6, rank);
+        return melhor;
+    }
+
+    /** A melhor arma da lista (madeira ... netherite) que a classe do Castelo permite. */
+    static int faixaArma(int castelo, Item[] armas) {
+        int rank = rankDoCastelo(castelo), melhor = 0;
+        for (int i = 0; i < armas.length; i++) if (rankDoItem(new ItemStack(armas[i])) <= rank) melhor = i;
+        return melhor;
+    }
+
+    /** Quantos ranks o Castelo está acima do netherite: vira nível de encantamento no equipamento de fábrica (até 4). */
+    static int encantoDeFabrica(int castelo) {
+        if (faixaArmadura(castelo) < 4) return 0;
+        return Math.max(0, Math.min(4, rankDoCastelo(castelo) - rankDoItem(new ItemStack(Items.NETHERITE_CHESTPLATE))));
+    }
+
+    private static boolean ehArma(ItemStack st) {
+        if (st.getItem() instanceof net.minecraft.world.item.ProjectileWeaponItem || st.getItem() instanceof net.minecraft.world.item.ShieldItem || st.getItem() instanceof net.minecraft.world.item.ArmorItem) return false;
+        double dano = 1;
+        for (net.minecraft.world.entity.ai.attributes.AttributeModifier mod : st.getAttributeModifiers(net.minecraft.world.entity.EquipmentSlot.MAINHAND).get(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
+            if (mod.getOperation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADDITION) dano += mod.getAmount();
+        return dano >= 3;
     }
 
     /** Por que o dono não pode subir o Castelo para {@code nivelAlvo} (null se pode): vale o maior rank entre os personagens da conta. */
@@ -1214,7 +1243,7 @@ public class GuerraReinos {
             ListTag l = pecas(r, t, i);
             if (ordem < 0 || ordem >= l.size()) continue;
             ItemStack st = ItemStack.of(l.getCompound(ordem));
-            if (st.isEmpty() || rankDoItem(st) > teto) continue;
+            if (st.isEmpty() || rankDoItem(st) > teto) continue;   // peça acima da classe do Castelo fica guardada, sem vestir
             m.setItemSlot(i < 4 ? PECAS[i] : net.minecraft.world.entity.EquipmentSlot.MAINHAND, st);
         }
     }
@@ -1237,7 +1266,7 @@ public class GuerraReinos {
         String[] letra = {"F", "E", "D", "C", "B", "A", "S"};
         int rankItem = rankDoItem(mao), rankReino = rankDoCastelo(r.nivelCastelo());
         boolean armadura = mao.getItem() instanceof net.minecraft.world.item.ArmorItem pa && pa.getEquipmentSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR;
-        boolean armaDeMao = !armadura && rankItem > 0;
+        boolean armaDeMao = !armadura && rankItem >= 0 && ehArma(mao);
         if ((armadura || armaDeMao) && rankItem > rankReino) {
             aviso(p, mao.getHoverName().getString() + " é rank " + letra[rankItem] + ". Com o Castelo nível " + r.nivelCastelo() + " as tropas usam até o rank " + letra[rankReino] + ".", false);
             return;
@@ -1687,34 +1716,26 @@ public class GuerraReinos {
         if (tipo == null || !(tipo.create(n) instanceof net.minecraft.world.entity.Mob m)) return null;
         m.moveTo(x + 0.5, Terra.CHAO + 1, z + 0.5);
         try { m.finalizeSpawn(n, n.getCurrentDifficultyAt(new BlockPos(x, Terra.CHAO + 1, z)), MobSpawnType.COMMAND, null, null); } catch (Exception ignorado) { }
-        int rankEquip = rankDoCastelo(castelo) - 1;   // 0 = E ... 5 = S
-        int f = Math.max(0, Math.min(4, rankEquip));
-        Item[][] armadura = {
-                {Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS},
-                {Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS},
-                {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS},
-                {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS},
-                {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}};
-        Item[] espada = {Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD};
-        net.minecraft.world.entity.EquipmentSlot[] partes = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
-                net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+        int f = faixaArmadura(castelo), fa = faixaArma(castelo, ESPADAS), fp = faixaArma(castelo, PICARETAS), encanto = encantoDeFabrica(castelo);
+        Item[][] armadura = ARMADURAS;
+        Item[] espada = ESPADAS;
+        net.minecraft.world.entity.EquipmentSlot[] partes = PECAS;
         boolean leve = t == Balanco.Tropa.ARQUEIRO;
         // Druida, Mago e Assassino vestem couro tingido (verde, roxo, preto), cada um com a sua arma
         int tinta = t == Balanco.Tropa.DRUIDA ? 0x3F7A2A : t == Balanco.Tropa.MAGO ? 0x6A2FA0 : t == Balanco.Tropa.ASSASSINO ? 0x1B1B1F : -1;
         for (int i = 0; i < 4; i++) {
             ItemStack peca;
             if (tinta >= 0) { peca = new ItemStack(armadura[0][i]); ((net.minecraft.world.item.DyeableLeatherItem) peca.getItem()).setColor(peca, tinta); if (i == 0 && t != Balanco.Tropa.ASSASSINO) peca = ItemStack.EMPTY; }
-            else peca = leve && (i == 0 || i == 2) ? ItemStack.EMPTY : new ItemStack(armadura[t == Balanco.Tropa.CAVALEIRO ? Math.min(4, f + 1) : t == Balanco.Tropa.ENGENHEIRO ? Math.max(1, f) : f][i]);
+            else peca = leve && (i == 0 || i == 2) ? ItemStack.EMPTY : new ItemStack(armadura[f][i]);
             m.setItemSlot(partes[i], peca);
         }
-        Item[] picareta = {Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.NETHERITE_PICKAXE};
-        Item arma = leve ? Items.BOW : t == Balanco.Tropa.DRUIDA ? Items.STICK : t == Balanco.Tropa.MAGO ? Items.BLAZE_ROD : t == Balanco.Tropa.ENGENHEIRO ? picareta[f] : espada[f];
+        Item arma = leve ? Items.BOW : t == Balanco.Tropa.DRUIDA ? Items.STICK : t == Balanco.Tropa.MAGO ? Items.BLAZE_ROD : t == Balanco.Tropa.ENGENHEIRO ? PICARETAS[fp] : espada[fa];
         m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new ItemStack(arma));
         m.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND, t == Balanco.Tropa.CAVALEIRO ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
-        if (rankEquip >= 5) {   // rank S: o equipamento já vem encantado
-            for (net.minecraft.world.entity.EquipmentSlot s : PECAS) { ItemStack st = m.getItemBySlot(s); if (!st.isEmpty()) st.enchant(net.minecraft.world.item.enchantment.Enchantments.ALL_DAMAGE_PROTECTION, 3); }
+        if (encanto > 0) {   // Castelo acima da classe do netherite: o equipamento de fábrica vem encantado
+            for (net.minecraft.world.entity.EquipmentSlot s : PECAS) { ItemStack st = m.getItemBySlot(s); if (!st.isEmpty() && st.getItem() instanceof net.minecraft.world.item.ArmorItem) st.enchant(net.minecraft.world.item.enchantment.Enchantments.ALL_DAMAGE_PROTECTION, encanto); }
             ItemStack armaS = m.getMainHandItem();
-            if (armaS.getItem() instanceof net.minecraft.world.item.SwordItem) armaS.enchant(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, 3);
+            if (armaS.getItem() instanceof net.minecraft.world.item.SwordItem) armaS.enchant(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS, encanto);
         }
         for (net.minecraft.world.entity.EquipmentSlot s : net.minecraft.world.entity.EquipmentSlot.values()) m.setDropChance(s, 0f);
         return m;

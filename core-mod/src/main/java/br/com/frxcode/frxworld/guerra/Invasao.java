@@ -42,7 +42,7 @@ import java.util.UUID;
  */
 public final class Invasao {
     static final String TAG_INIMIGO = "frx_gr_inimigo", TAG_SOLDADO = "frx_gr_soldado";
-    private static final int AVISO_S = 30, ENTRE_ONDAS_S = 12, LIMITE_S = 12 * 60, MAX_SOLDADOS = 24;
+    private static final int AVISO_S = 30, ENTRE_ONDAS_S = 12, LIMITE_S = 12 * 60;
 
     static final class Estado {
         final UUID reino;
@@ -64,6 +64,7 @@ public final class Invasao {
         final Map<Integer, double[]> coracoes = new java.util.LinkedHashMap<>();
         int defInicial, defMortos;
         boolean liderVisto, liderMorto;
+        final Map<UUID, double[]> retratoPos = new HashMap<>();
         final java.util.Set<UUID> guardaReal = new java.util.HashSet<>();
         int fase;            // 0 aviso, 1 lutando, 2 entre ondas
         int onda;
@@ -99,7 +100,7 @@ public final class Invasao {
         if (def.castelo() == null) return "Esse reino não tem Castelo.";
         int[] vai = new int[atk.tropas.length];
         int total = 0;
-        for (int t = 0; t < vai.length; t++) { vai[t] = Math.min(atk.tropas[t], MAX_SOLDADOS - total); total += vai[t]; }
+        for (int t = 0; t < vai.length; t++) { vai[t] = Math.min(atk.tropas[t], Balanco.maxSoldados(atk.nivelCastelo()) - total); total += vai[t]; }
         if (total == 0) return "Você não tem tropas para marchar.";
         Estado e = new Estado(def.dono, 1, false);
         e.atacante = atk.dono;
@@ -128,6 +129,7 @@ public final class Invasao {
         if (dono != null && !GuerraReinos.noReino(dono, def)) dono.displayClientMessage(Component.literal("⚔ Seu reino está sendo atacado por " + atk.nome + "! Use /reino para ir defender." + teste).withStyle(ChatFormatting.RED), false);
         for (ServerPlayer x : n.players()) if (GuerraReinos.noReino(x, def)) x.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2f, 0.8f);
         FrxWorld.LOG.info("Guerra dos Reinos: {} atacou {} com {} soldados{}.", atk.nome, def.nome, total, e.teste ? " (teste)" : "");
+        registrar(n, e, "começou: " + atk.nome + " (Castelo " + atk.nivelCastelo() + ") ataca pelo " + lados[e.lado] + " com " + tropasTxt(vai) + (e.teste ? " · guerra de teste" : "") + " · defesa: " + tropasTxt(def.tropas) + ", portão " + (e.temMuralha ? (int) e.portao + " de vida" : "sem muralha") + ", Coração " + (int) e.coracao);
         return null;
     }
 
@@ -260,6 +262,47 @@ public final class Invasao {
         return true;
     }
 
+    // ------------------------------------------------------------------ registro das batalhas
+
+    /**
+     * Diário das batalhas, em {@code <mundo>/frx_reinos/batalhas.log}: começo, portão, ondas, estruturas destruídas, um retrato
+     * a cada 15 segundos (quantos de cada lado, vida do portão e do Coração, quem está parado e onde) e o fim.
+     * Serve para entender depois o que aconteceu numa batalha, sem depender de quem estava olhando.
+     */
+    static void registrar(ServerLevel n, Estado e, String texto) {
+        try {
+            java.nio.file.Path a = Terra.pasta(n.getServer()).resolve("batalhas.log");
+            java.nio.file.Files.createDirectories(a.getParent());
+            if (java.nio.file.Files.exists(a) && java.nio.file.Files.size(a) > 4_000_000) java.nio.file.Files.move(a, a.resolveSibling("batalhas-antigo.log"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            ReinoJogador r = GuerraReinos.reino(e.reino);
+            String linha = java.time.LocalDateTime.now(java.time.ZoneId.of("America/Sao_Paulo")).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM HH:mm:ss"))
+                    + " [" + (e.atacante != null ? "guerra" : e.automatica ? "invasão do dia" : "invasão") + " em " + (r == null ? "?" : r.nome) + "] " + texto + "\n";
+            java.nio.file.Files.writeString(a, linha, java.nio.charset.StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        } catch (Exception ignorado) { }
+    }
+
+    private static String tropasTxt(int[] t) {
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < t.length; i++) if (t[i] > 0) b.append(b.length() > 0 ? ", " : "").append(t[i]).append(' ').append(Balanco.Tropa.values()[i].nome);
+        return b.length() == 0 ? "nenhuma" : b.toString();
+    }
+
+    /** Retrato da batalha para o diário. Quem não saiu do lugar desde o último retrato aparece como parado, com a posição. */
+    private static void retrato(ServerLevel n, ReinoJogador r, Estado e) {
+        StringBuilder parados = new StringBuilder();
+        int qtd = 0;
+        for (int lado = 0; lado < 2; lado++) for (UUID id : lado == 0 ? e.mobs : e.soldados.keySet()) {
+            if (!(n.getEntity(id) instanceof Mob m)) continue;
+            double[] antes = e.retratoPos.put(id, new double[]{m.getX(), m.getZ()});
+            if (antes == null || (m.getX() - antes[0]) * (m.getX() - antes[0]) + (m.getZ() - antes[1]) * (m.getZ() - antes[1]) > 1) continue;
+            qtd++;
+            if (qtd <= 8) parados.append(parados.length() > 0 ? "; " : "").append(lado == 0 ? "atacante" : "defensor").append(" em ").append((int) (m.getX() - r.cx())).append(',').append((int) (m.getZ() - r.cz()));
+        }
+        registrar(n, e, "retrato: onda " + e.onda + " · " + e.mobs.size() + " atacantes · " + e.soldados.size() + " defensores · portão " + (e.temMuralha ? (e.portaoAberto ? "caído" : (int) Math.max(0, e.portao) + "/" + (int) e.portaoMax) : "sem muralha")
+                + " · Coração " + (int) Math.max(0, e.coracao) + "/" + (int) e.coracaoMax + (e.atacante != null ? " · " + (int) Math.round(destruido(e) * 100) + "% destruído" : "")
+                + " · parados há 15 s: " + qtd + (qtd > 0 ? " (" + parados + (qtd > 8 ? "; ..." : "") + "; posições a partir do Castelo)" : ""));
+    }
+
     // ------------------------------------------------------------------ placar da guerra
 
     private static final double PESO_CASTELO = 40, PESO_ESTRUTURAS = 35, PESO_TROPAS = 15, PESO_LIDER = 10;
@@ -321,6 +364,7 @@ public final class Invasao {
                     Modelos.danificar(n, alvo.x, alvo.z, alvo.tipo, alvo.nivel);
                     n.sendParticles(ParticleTypes.EXPLOSION, alvo.x + 0.5, Terra.CHAO + 3, alvo.z + 0.5, 6, alvo.raio() * 0.5, 1, alvo.raio() * 0.5, 0);
                     n.playSound(null, new BlockPos(alvo.x, Terra.CHAO + 2, alvo.z), SoundEvents.GENERIC_EXPLODE, SoundSource.HOSTILE, 1.5f, 0.8f);
+                    registrar(n, e, alvo.tipo.nome + " nível " + alvo.nivel + " destruída · " + (int) Math.round(destruido(e) * 100) + "% do reino");
                     avisar(n, r, "✖ " + alvo.tipo.nome + " destruída! " + (int) Math.round(destruido(e) * 100) + "% do reino já caiu.", ChatFormatting.RED);
                 }
             }
@@ -437,6 +481,7 @@ public final class Invasao {
         ATIVAS.put(r.dono, e);
         String[] lados = {"sul", "norte", "leste", "oeste"};
         avisar(n, r, "⚔ Saqueadores se aproximam pelo " + lados[e.lado] + "! Eles chegam em " + AVISO_S + " segundos." + (jaCaido ? " O portão desse lado está caído e não vai segurar ninguém!" : e.temMuralha ? " Os portões vão fechar." : ""), ChatFormatting.RED);
+        registrar(n, e, "começou: força " + e.forca + ", lado " + lados[e.lado] + ", Castelo " + r.nivelCastelo() + ", tropas da casa: " + tropasTxt(r.tropas) + ", portão " + (e.temMuralha ? (jaCaido ? "já caído" : (int) e.portao + " de vida") : "sem muralha") + ", Coração " + (int) e.coracao);
         if (automatica) avisar(n, r, "Esta é a invasão do dia: vencer vale prestígio. Se você sair do reino, ela volta quando você entrar de novo.", ChatFormatting.GOLD);
         for (ServerPlayer p : n.players()) if (GuerraReinos.noReino(p, r)) p.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2f, 1f);
         return null;
@@ -498,6 +543,7 @@ public final class Invasao {
             e.mobs.add(m.getUUID());
         }
         avisar(n, r, "⚔ Onda " + e.onda + " de " + Balanco.ONDAS + ": " + quantos + " saqueadores!", ChatFormatting.RED);
+        registrar(n, e, "onda " + e.onda + ": " + quantos + " saqueadores");
         n.playSound(null, new BlockPos(g[0], Terra.CHAO + 2, g[1]), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 3f, 0.9f);
     }
 
@@ -509,7 +555,7 @@ public final class Invasao {
         int i = 0;
         int quartel = Math.max(1, r.nivelQuartel());
         int[] fora = FORA.get(r.dono);
-        for (Balanco.Tropa t : Balanco.Tropa.values()) for (int k = 0; k < r.tropas[t.ordinal()] - (fora == null ? 0 : fora[t.ordinal()]) && i < MAX_SOLDADOS; k++, i++) {
+        for (Balanco.Tropa t : Balanco.Tropa.values()) for (int k = 0; k < r.tropas[t.ordinal()] - (fora == null ? 0 : fora[t.ordinal()]) && i < Balanco.maxSoldados(r.nivelCastelo()); k++, i++) {
             int lx = (i % 6 - 3) * 2, lz = (i / 6) * 2;
             int x = g[0] + dx + (dz != 0 || !e.temMuralha && e.lado < 2 ? lx : (e.lado == 3 ? lz : -lz)), z = g[1] + dz + (dz != 0 || !e.temMuralha && e.lado < 2 ? (e.lado == 0 ? -lz : lz) : lx);
             Mob m = GuerraReinos.soldado(n, t, r.nivelCastelo(), x, z);
@@ -752,7 +798,8 @@ public final class Invasao {
             GuerraReinos.marcarSujo();
             redesenharMuralha(n, r, fechados(e));
             n.playSound(null, new BlockPos(g[0], Terra.CHAO + 2, g[1]), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 2f, 0.8f);
-            avisar(n, r, "O portão caiu! Os saqueadores estão entrando.", ChatFormatting.RED);
+            avisar(n, r, e.atacante != null ? "O portão caiu! O inimigo está entrando." : "O portão caiu! Os saqueadores estão entrando.", ChatFormatting.RED);
+            registrar(n, e, "portão caiu aos " + (agora - e.comecou) / 1000 + " s de luta");
         }
         // torres: um tiro a cada 2 segundos no inimigo mais próximo
         if (e.relogio % 2 == 0) for (Estrutura t : r.estruturas) {
@@ -774,6 +821,7 @@ public final class Invasao {
             n.playSound(null, new BlockPos(t.x, (int) ty, t.z), SoundEvents.ARROW_SHOOT, SoundSource.NEUTRAL, 1f, 1f);
             alvo.hurt(n.damageSources().generic(), (float) Balanco.danoTorre(t.nivel));
         }
+        if (e.relogio % 15 == 0) retrato(n, r, e);
         String portaoTxt = e.temMuralha ? (e.portaoAberto ? " · portão caído" : " · portão " + (int) Math.ceil(Math.max(0, e.portao)) + "/" + (int) e.portaoMax) : "";
         if (e.atacante != null) e.barra.setName(Component.literal("⚔ " + r.nome + ": " + (int) Math.round(destruido(e) * 100) + "% destruído · " + e.mobs.size() + " atacantes · " + e.soldados.size() + " defensores" + portaoTxt));
         else e.barra.setName(Component.literal("⚔ Onda " + e.onda + "/" + Balanco.ONDAS + " · " + e.mobs.size() + " saqueadores · Coração " + (int) Math.ceil(Math.max(0, e.coracao)) + "/" + (int) e.coracaoMax + portaoTxt));
@@ -807,9 +855,9 @@ public final class Invasao {
         double dano = destruido(e);
         int pct = (int) Math.round(dano * 100);
         StringBuilder saque = new StringBuilder();
-        double total = 0;
+        double total = 0, fator = Balanco.fatorSaque(atk.nivelCastelo(), def.nivelCastelo());
         if (!e.teste) for (int i = 0; i < 4; i++) {
-            double leva = Math.floor(def.rec[i] * Ajustes.saque * dano);
+            double leva = Math.floor(def.rec[i] * Ajustes.saque * dano * fator);
             if (leva < 1) continue;
             def.rec[i] -= leva; atk.rec[i] += leva; total += leva;
             saque.append(saque.length() > 0 ? ", " : "").append(Balanco.numero(leva)).append(' ').append(Balanco.RECURSO[i].toLowerCase(java.util.Locale.ROOT));
@@ -833,7 +881,9 @@ public final class Invasao {
         if (ap != null) { ap.displayClientMessage(paraAtk, false); ap.playNotifySound(venceu ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 0.6f, 1f); }
         if (dp != null) dp.displayClientMessage(paraDef, false);
         for (ServerPlayer x : n.players()) if (x != ap && x != dp && GuerraReinos.noReino(x, def)) x.displayClientMessage(paraDef, false);
-        FrxWorld.LOG.info("Guerra dos Reinos: {} x {}: {}% do Coração, saque {}{}.", atk.nome, def.nome, pct, (long) total, e.teste ? " (teste)" : "");
+        FrxWorld.LOG.info("Guerra dos Reinos: {} x {}: {}% destruído, saque {}{}.", atk.nome, def.nome, pct, (long) total, e.teste ? " (teste)" : "");
+        registrar(n, e, "resultado: " + resumo + " · saque " + (e.teste ? "nenhum (teste)" : (long) total + " recursos (fator " + fator + " pela diferença de Castelo)") + " · " + danificadas + " estruturas danificadas" + (escudo ? " · escudo dado" : "")
+                + " · tropas que restam ao atacante: " + tropasTxt(atk.tropas) + " · ao defensor: " + tropasTxt(def.tropas));
     }
 
     /** resultado: 1 vitória, -1 derrota, 0 anulada; 2 = guerra encerrada pelo que foi feito até ali. */
@@ -844,12 +894,16 @@ public final class Invasao {
         for (UUID id : e.mobs) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
         for (UUID id : e.soldados.keySet()) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
         for (UUID id : e.montarias) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
+        int decoAberta = e.quebrados.size();
         devolverDecoracao(n, e);
         if (r == null) return;
         if (e.temMuralha && e.fase > 0) redesenharMuralha(n, r, new boolean[]{false, false, false, false});
         GuerraReinos.tirarMoradores(n, r.dono);   // os figurantes voltam no próximo passo do relógio
         if (e.fase > 0) for (Estrutura es : r.estruturas) if (es.tipo != Tipo.MURALHA) es.visual = -1;   // o que o dono quebrou na luta é refeito
         GuerraReinos.marcarSujo();
+        registrar(n, e, "terminou: " + (resultado == 0 ? "anulada" : e.atacante != null ? (int) Math.round(destruido(e) * 100) + "% destruído" : resultado > 0 ? "defesa venceu" : "o Coração caiu")
+                + " · " + (e.fase > 0 ? (System.currentTimeMillis() - e.comecou) / 1000 + " s de luta" : "ainda no aviso") + " · sobraram " + e.mobs.size() + " atacantes e " + e.soldados.size() + " defensores"
+                + " · Coração " + (int) Math.max(0, e.coracao) + "/" + (int) e.coracaoMax + " · decoração aberta: " + decoAberta + " blocos");
         if (e.atacante != null) { fimGuerra(n, r, e, resultado); return; }
         if (resultado == 0) { avisar(n, r, e.automatica ? "A invasão foi anulada. Ela volta quando o dono estiver no reino." : "A invasão foi anulada.", ChatFormatting.GRAY); return; }
         if (e.automatica) {

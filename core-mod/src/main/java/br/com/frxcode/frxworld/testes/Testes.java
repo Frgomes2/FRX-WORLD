@@ -157,6 +157,7 @@ public class Testes {
                         .then(Commands.literal("racas").executes(ctx -> um(ctx.getSource(), "Raças", TestesJogo::racas)))
                         .then(Commands.literal("missoes").executes(ctx -> um(ctx.getSource(), "Missões", TestesJogo::missoes)))
                         .then(Commands.literal("fenda").executes(ctx -> um(ctx.getSource(), "Fenda (masmorras dos portais)", TestesJogo::fenda)))
+                        .then(Commands.literal("reino").executes(ctx -> um(ctx.getSource(), "Guerra dos Reinos", Testes::testeReino)))
                         .then(Commands.literal("raiox").executes(ctx -> raiox(ctx.getSource(), null))
                                 .then(Commands.argument("nick", StringArgumentType.word()).executes(ctx -> raiox(ctx.getSource(), StringArgumentType.getString(ctx, "nick")))))
                         .then(Commands.literal("x1").executes(ctx -> um(ctx.getSource(), "X1", r -> testeX1(r, null, null)))
@@ -220,13 +221,18 @@ public class Testes {
         finally { Registro.TESTE = null; }
     }
 
+    /** Guerra dos Reinos: contas e dados (mapa, balanço, ranks, reino, placar). Não mexe no mundo. */
+    static void testeReino(Relatorio r) {
+        for (Object[] x : br.com.frxcode.frxworld.guerra.Conferencia.rodar()) r.conferir((Boolean) x[0], (String) x[1]);
+    }
+
     private static int tudo(CommandSourceStack src, boolean automatico) {
         Relatorio r = new Relatorio(src);
         r.linha("🧪 Testes automáticos" + (automatico ? " (depois de ligar)" : "") + " · versão " + versao(), ChatFormatting.GOLD);
         // as habilidades ficam fora da rodada automática: criam monstros e efeitos no mundo (rodar com /frx teste habilidades)
-        String[] nomes = {"XP", "Economia", "Classes e escudos", "Mesa de Triagem", "Terrenos", "Raças", "Missões", "Brechas nas lojas", "X1", "Fenda"};
+        String[] nomes = {"XP", "Economia", "Classes e escudos", "Mesa de Triagem", "Terrenos", "Raças", "Missões", "Brechas nas lojas", "X1", "Fenda", "Guerra dos Reinos"};
         List<Consumer<Relatorio>> testes = List.of(Testes::testeXp, Testes::testeEconomia, Testes::testeClasses, Testes::testeMesa, Testes::testeTerrenos,
-                TestesJogo::racas, TestesJogo::missoes, TestesJogo::lojas, rr -> testeX1(rr, null, null), TestesJogo::fenda);
+                TestesJogo::racas, TestesJogo::missoes, TestesJogo::lojas, rr -> testeX1(rr, null, null), TestesJogo::fenda, Testes::testeReino);
         for (int i = 0; i < nomes.length; i++) { r.titulo(nomes[i]); protegido(r, nomes[i], testes.get(i)); }
         fim(r);
         gravar(src.getServer(), r, automatico);
