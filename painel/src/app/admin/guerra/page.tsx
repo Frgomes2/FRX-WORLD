@@ -1,6 +1,7 @@
 import { GUERRA_REINOS_PADRAO, lerConfig } from "@/lib/config-jogo";
 import { guerraReinosAtual } from "@/lib/status-servidor";
 import { Ajustes } from "./ajustes";
+import { Batalhas } from "./batalhas";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +47,7 @@ export default async function GuerraPage() {
           </>
         )}
       </section>
+      <Batalhas />
       <Ajustes inicial={config.guerraReinos} padrao={GUERRA_REINOS_PADRAO} />
     </>
   );

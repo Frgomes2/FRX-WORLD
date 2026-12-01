@@ -16,6 +16,18 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.57", data: "01/12/2026", hora: "10:13:42", titulo: "Ajustes internos",
+    itens: [
+      "Mais uma etapa de um sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.56", data: "01/12/2026", hora: "09:59:52", titulo: "Ajustes internos",
+    itens: [
+      "Melhorias no painel de administração de um sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
     versao: "3.0.55", data: "01/12/2026", hora: "09:44:51", titulo: "Ajustes internos",
     itens: [
       "Correção em um sistema que ainda está em testes fechados.",

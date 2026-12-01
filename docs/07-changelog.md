@@ -6,6 +6,16 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.57 (01/12)
+
+- Guerra dos Reinos, modo Comandante: dá para **construir e mudar estruturas de lugar pela visão de cima**. No modo Comandante, "Mudar de lugar" e a compra na loja não dão planta: o pedido fica pendente (`PENDENTE`), o contorno aparece no chão onde o dono olha (`contorno` com alcance de 200 blocos) e a 1ª tecla de habilidade confirma (`colocarEm`); a 2ª cancela. A 4ª tecla abre o menu do reino, porque o observador não abre o inventário.
+
+## 3.0.56 (01/12)
+
+- Painel, Guerra dos Reinos:
+  - **Diário das batalhas** em Admin → Guerra dos Reinos (`lib/batalhas.ts`, `admin/guerra/batalhas.tsx`): lê `<mundo>/frx_reinos/batalhas.log` e mostra as últimas 30 invasões e guerras, com começo, queda do portão, estruturas destruídas, fim, resultado, aviso de soldados parados e a linha do tempo inteira.
+  - **Livro "Guerra dos Reinos"** na Biblioteca (`lib/livros.ts`), em 7 páginas. Só aparece quando o sistema está aberto aos jogadores (o mod informa no retrato do servidor).
+
 ## 3.0.55 (01/12)
 
 - Guerra dos Reinos: o rank do equipamento das tropas passou a ser a **classe de equipamento que o jogo já tem** (`ClassesEquip.classe`, a que aparece na descrição de cada item e vale para todos os mods), em vez de uma régua própria do reino. `rankDoItem` só repassa. O equipamento de fábrica das tropas é o melhor conjunto do jogo que cabe na classe do Castelo (`faixaArmadura`, `faixaArma`), com encantamento quando o Castelo passa da classe do netherite (`encantoDeFabrica`). Saiu a régua das espadas da 3.0.53.

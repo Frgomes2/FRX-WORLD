@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { lerConfig } from "@/lib/config-jogo";
 import { CLASSES } from "@/lib/habilidades";
+import { guerraReinosAtual } from "@/lib/status-servidor";
 
 /**
  * Biblioteca do site público: livros que explicam o servidor, um por assunto e um por classe.
@@ -556,6 +557,42 @@ export async function livros(): Promise<Livro[]> {
       ],
     },
   ];
+
+  // Guerra dos Reinos: o livro só aparece quando o sistema está aberto aos jogadores (o mod informa no retrato do servidor)
+  if (guerraReinosAtual()?.aberto) mundo.push({
+    id: "guerra-dos-reinos", titulo: "Guerra dos Reinos", subtitulo: "O seu reino, o seu exército e a guerra do fim de semana", icone: "⚔️", cor: "#6b1f1f", grupo: "Mundo",
+    paginas: [
+      { titulo: "O seu reino", blocos: [
+        p("Cada conta tem um reino só, na Terra dos Reinos. Para entrar, fale com o Arauto dos Reinos numa capital ou use /reino. Para voltar, /reino sair."),
+        lista("Você entra com o seu personagem inteiro: itens, acessórios e habilidades.", "Lá dentro não dá para voar, e montarias, pets e invocações não entram.", "Todo reino começa igual: Castelo nível 1, um Armazém, uma Casa, 3 aldeões e 1 construtor.", "O menu do reino (também na aba \"Meu reino\" do inventário) tem tudo: estruturas, loja, economia, mapa e exército."),
+        nota("Ninguém perde o reino nem os itens. Reino novo começa protegido por 3 dias."),
+      ] },
+      { titulo: "Construir", blocos: [
+        p("As estruturas vêm da loja do reino. Você compra, recebe a planta e escolhe o lugar. Um construtor ergue."),
+        lista("Toda obra leva tempo e ocupa um construtor. Dá para ter até 4, com a Cabana do Construtor.", "Obras custam madeira e pedra; do nível 2 em diante também comida, e do nível 3 em diante também FRX-Coin.", "Nenhuma estrutura passa do nível do Castelo, e o Castelo só sobe quando as principais estão no nível dele.", "A decoração é livre, com os blocos que você trouxer. Decoração não serve de defesa."),
+        p("O Castelo vai do nível 1 ao 15 e acompanha o seu rank na Guilda. Para ele subir, você precisa ter o rank do nível."),
+        tabela(["Castelo", "Rank da Guilda", "Equipamento das tropas"], [["1 a 3", "E", "Classe E"], ["4 a 6", "D", "Classe D"], ["7 a 9", "C", "Classe C"], ["10 a 12", "B", "Classe B"], ["13 e 14", "A", "Classe A"], ["15", "S", "Classe S"]]),
+      ] },
+      { titulo: "Aldeões e recursos", blocos: [
+        lista("As Casas dão os aldeões. Você escolhe onde cada um trabalha: Serraria, Pedreira, Fazenda ou Mina.", "A produção se acumula com você offline, por até 8 horas em cada estrutura. Colete para não perder.", "A Mina dá minérios, que viram FRX-Coin no Posto de Venda.", "Ouro do mundo normal também vira FRX-Coin (até 5 por dia). A troca é só de ida.", "Aldeões e soldados comem. Sem comida a produção cai pela metade e a tropa enfraquece."),
+      ] },
+      { titulo: "Exército", blocos: [
+        tabela(["Tropa", "Quartel", "Papel"], [["Guerreiro", "1", "Linha de frente"], ["Arqueiro", "2", "Ataca de longe"], ["Cavaleiro", "4", "Montado, rápido e forte"], ["Druida", "6", "Cura os aliados"], ["Mago", "8", "Dano em área, de longe"], ["Assassino", "10", "Rápido e mortal, mas frágil"], ["Engenheiro", "12", "Derruba portões e corações"]]),
+        lista("O Acampamento define quantas tropas você mantém. Cada vaga custa soldo por dia; sem pagar, a tropa luta mais fraca, mas ninguém vai embora.", "As tropas nascem com o equipamento da classe do seu Castelo.", "Para equipar um soldado com uma peça sua, segure a armadura ou arma e clique nele. Uma peça por soldado, da classe do seu Castelo ou menor.", "Em batalha, o dono tem três comandos: /reino grito (Castelo 3), /reino cura (Castelo 7) e /reino guarda (Castelo 9).", "No modo Comandante (botão no menu ou /reino comandante) você vê o reino de cima e dá ordens às tropas pelas teclas de habilidade."),
+      ] },
+      { titulo: "Defesa e invasões", blocos: [
+        lista("A Muralha cerca o reino e tem um portão de cada lado. As Torres de Arqueiros atiram sozinhas.", "De segunda a sexta, a partir do Castelo 3, saqueadores atacam uma vez por dia, alguns minutos depois de você entrar no reino.", "Vencer dá prestígio. Perder custa 10% dos recursos.", "Portão derrubado continua caído até você pagar o conserto.", "Quem cai numa batalha não perde nada: fica assistindo até ela acabar."),
+      ] },
+      { titulo: "Guerra", blocos: [
+        p("Sábado e domingo. No Mapa, escolha um reino e ataque. Você e as tropas aparecem no cerco, do lado de fora de um portão."),
+        tabela(["O que conta no placar", "Peso"], [["Coração do Castelo", "40"], ["Corações das outras estruturas", "35"], ["Tropas do defensor mortas", "15"], ["Líder derrubado", "10"]]),
+        lista("Com 50% ou mais, ou com o Coração do Castelo destruído, o atacante vence.", "O saque é de até 15% dos recursos, proporcional ao placar.", "Atacar reino mais fraco rende menos; mais forte rende mais.", "Estrutura destruída fica danificada até o conserto.", "Quem perde feio ganha escudo de 12 horas. Atacar derruba o seu próprio escudo.", "Tropa que saiu para atacar não defende a casa. Soldado morto é perdido, dos dois lados."),
+      ] },
+      { titulo: "Mapa e pontos de recurso", blocos: [
+        lista("O mapa tem 20 lugares de reino e 17 pontos de recurso. O do centro rende FRX-Coin; os outros, madeira, pedra ou comida.", "A disputa de um ponto é no fim de semana, pelo Mapa, e é resolvida na hora: a força das suas tropas contra a guarda.", "Quem conquista deixa metade da tropa de guarnição e recebe a renda a semana toda. Cada reino segura até 3 pontos.", "Reino cujo dono fica 60 dias sem entrar adormece: sai do mapa, fica guardado inteiro e volta quando o dono voltar."),
+      ] },
+    ],
+  });
 
   const classes: Livro[] = (Object.keys(CLASSES) as (keyof typeof CLASSES)[]).map((c) => {
     const def = CLASSES[c];

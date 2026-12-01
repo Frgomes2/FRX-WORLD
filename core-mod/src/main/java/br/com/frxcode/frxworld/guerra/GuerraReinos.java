@@ -494,6 +494,13 @@ public class GuerraReinos {
                 if (e.tipo == Tipo.CASTELO || e.tipo == Tipo.MURALHA) { abrir(p, aba, e.id, "Esta estrutura não muda de lugar.", false); return; }
                 if (e.emObra()) { abrir(p, aba, e.id, "Espere a obra terminar para mudar de lugar.", false); return; }
                 if (!aqui || !Terra.dentro(p)) { abrir(p, aba, e.id, "Entre no seu reino para mudar a estrutura de lugar.", false); return; }
+                if (p.getPersistentData().contains(COMANDANTE_TAG)) {   // pela visão de cima não há planta: o lugar é onde ele olha
+                    if (Invasao.ativa(r.dono)) { abrir(p, aba, e.id, "Agora não: há uma batalha no reino.", false); return; }
+                    PENDENTE.put(p.getUUID(), new int[]{e.tipo.ordinal(), e.id});
+                    fechar(p);
+                    aviso(p, "Mudança de " + e.tipo.nome + ": olhe para o lugar novo (o contorno fica verde onde pode) e aperte a 1ª tecla de habilidade. A 2ª cancela.", true);
+                    return;
+                }
                 tirarPlantas(p);
                 ItemStack planta = new ItemStack(Items.PAPER);
                 planta.getOrCreateTag().putString(PLANTA, e.tipo.name());
@@ -601,6 +608,13 @@ public class GuerraReinos {
                     abrir(p, aba, 0, "Muralha em construção em volta do reino: pronta em " + Balanco.tempo(m.obraFim - agora) + ".", true);
                     return;
                 }
+                if (p.getPersistentData().contains(COMANDANTE_TAG)) {
+                    if (Invasao.ativa(r.dono)) { abrir(p, aba, 0, "Agora não: há uma batalha no reino.", false); return; }
+                    PENDENTE.put(p.getUUID(), new int[]{t.ordinal(), 0});
+                    fechar(p);
+                    aviso(p, t.nome + " (" + t.lado + "×" + t.lado + "): olhe para o lugar (o contorno fica verde onde pode) e aperte a 1ª tecla de habilidade. A 2ª cancela.", true);
+                    return;
+                }
                 tirarPlantas(p);
                 ItemStack planta = new ItemStack(Items.PAPER);
                 planta.getOrCreateTag().putString(PLANTA, t.name());
@@ -686,32 +700,39 @@ public class GuerraReinos {
         ReinoJogador r = de(p);
         if (r == null || !Terra.dentro(p)) return;
         if (p.isShiftKeyDown()) { item.shrink(1); aviso(p, "Planta descartada.", true); return; }
+        if (colocarEm(p, r, t, item.hasTag() ? item.getTag().getInt(MUDANCA) : 0, onde) != 0) item.shrink(1);
+    }
+
+    /**
+     * Põe a estrutura no lugar: uma nova (paga e entra em obra) ou a mudança de uma que já existe (de graça).
+     * Serve para a planta na mão e para o modo Comandante. Devolve 1 se colocou, 0 se o lugar não serve (o aviso já foi dado)
+     * e -1 se o pedido não vale mais.
+     */
+    private static int colocarEm(ServerPlayer p, ReinoJogador r, Tipo t, int mudanca, BlockPos onde) {
         long agora = System.currentTimeMillis();
         r.atualizar(agora);
-        int mudanca = item.hasTag() ? item.getTag().getInt(MUDANCA) : 0;
         if (mudanca > 0) {   // mudar uma estrutura de lugar: de graça, sem obra
             Estrutura e = r.porId(mudanca);
-            if (e == null || e.tipo != t || e.emObra()) { item.shrink(1); return; }
+            if (e == null || e.tipo != t || e.emObra()) return -1;
             String trava = r.travaLugar(t, onde.getX(), onde.getZ(), e.id);
-            if (trava != null) { p.displayClientMessage(Component.literal(trava).withStyle(ChatFormatting.RED), true); return; }
+            if (trava != null) { p.displayClientMessage(Component.literal(trava).withStyle(ChatFormatting.RED), true); return 0; }
             ServerLevel n = Terra.mundo(p.server);
             if (n != null) { apagarArea(n, e); tirarLetreiro(n, r, e.id); }
             e.x = onde.getX(); e.z = onde.getZ(); e.visual = -1;
-            item.shrink(1);
             sujo = true;
             aviso(p, e.tipo.nome + " mudou de lugar.", true);
-            return;
+            return 1;
         }
         String trava = r.travaCompra(t);
         if (trava == null) trava = r.travaLugar(t, onde.getX(), onde.getZ());
-        if (trava != null) { p.displayClientMessage(Component.literal(trava).withStyle(ChatFormatting.RED), true); return; }
+        if (trava != null) { p.displayClientMessage(Component.literal(trava).withStyle(ChatFormatting.RED), true); return 0; }
         r.pagar(Balanco.custo(t, 1, r.quantas(t)));
         Estrutura e = r.nova(t, onde.getX(), onde.getZ(), agora);
-        item.shrink(1);
         sujo = true;
         ServerLevel n = Terra.mundo(p.server);
         if (n != null) { Modelos.desenhar(n, e.x, e.z, e.tipo, 0, r.cor); e.visual = 0; n.playSound(null, onde, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1f, 0.8f); }
         aviso(p, t.nome + " em construção: fica pronta em " + Balanco.tempo(e.obraFim - agora) + ".", true);
+        return 1;
     }
 
     // ------------------------------------------------------------------ proteção da dimensão
@@ -908,6 +929,9 @@ public class GuerraReinos {
 
     // ------------------------------------------------------------------ modo Comandante
 
+    /** O que o Comandante está para colocar pela visão de cima: {tipo da estrutura, id da estrutura que muda de lugar (0 = nova)}. */
+    private static final Map<UUID, int[]> PENDENTE = new HashMap<>();
+
     /** Marca de quem está no modo Comandante (guarda o modo de jogo de antes). */
     static final String COMANDANTE_TAG = "frx_reino_comandante";
 
@@ -921,11 +945,12 @@ public class GuerraReinos {
         p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
         p.stopRiding();
         p.teleportTo((ServerLevel) p.level(), r.cx() + 0.5, Terra.CHAO + 36, r.cz() + 40.5, 180, 42);
-        p.displayClientMessage(Component.literal("Modo Comandante: voe com as teclas de andar, Espaço sobe e Shift desce. A roda do mouse muda a velocidade. Numa batalha, as teclas da barra de habilidades dão ordens: 1ª reunir as tropas onde você olha, 2ª defender o Castelo, 3ª atacar à vontade. Para voltar ao chão: /reino comandante.").withStyle(ChatFormatting.GOLD), false);
+        p.displayClientMessage(Component.literal("Modo Comandante: voe com as teclas de andar, Espaço sobe e Shift desce. A roda do mouse muda a velocidade. A 4ª tecla de habilidade abre o menu do reino: daqui você constrói e muda estruturas de lugar. Numa batalha, as teclas da barra de habilidades dão ordens: 1ª reunir as tropas onde você olha, 2ª defender o Castelo, 3ª atacar à vontade. Para voltar ao chão: /reino comandante.").withStyle(ChatFormatting.GOLD), false);
         return null;
     }
 
     private static void sairComandante(ServerPlayer p, boolean levarAoCastelo) {
+        PENDENTE.remove(p.getUUID());
         if (!p.getPersistentData().contains(COMANDANTE_TAG)) return;
         net.minecraft.world.level.GameType modo = net.minecraft.world.level.GameType.byId(p.getPersistentData().getInt(COMANDANTE_TAG));
         p.getPersistentData().remove(COMANDANTE_TAG);
@@ -944,6 +969,8 @@ public class GuerraReinos {
             double x = Math.max(r.cx() - meio, Math.min(r.cx() + meio, p.getX())), z = Math.max(r.cz() - meio, Math.min(r.cz() + meio, p.getZ()));
             double y = Math.max(Terra.CHAO + 2, Math.min(Terra.CHAO + 110, p.getY()));
             if (x != p.getX() || y != p.getY() || z != p.getZ()) p.teleportTo((ServerLevel) p.level(), x, y, z, p.getYRot(), p.getXRot());
+            int[] pend = PENDENTE.get(p.getUUID());
+            if (pend != null) contorno((ServerLevel) p.level(), p, Tipo.values()[pend[0]], pend[1], 200, "1ª tecla de habilidade para ");
         }
     }
 
@@ -1148,7 +1175,18 @@ public class GuerraReinos {
     public static boolean ordemDoComandante(ServerPlayer p, int tecla) {
         if (!p.getPersistentData().contains(COMANDANTE_TAG)) return false;
         ReinoJogador r = de(p);
-        if (r == null || !Invasao.lutando(r.dono)) { p.displayClientMessage(Component.literal("As ordens às tropas valem durante uma batalha no seu reino.").withStyle(ChatFormatting.GRAY), true); return true; }
+        int[] pend = PENDENTE.get(p.getUUID());
+        if (pend != null && r != null) {   // construir ou mudar de lugar pela visão de cima: 1ª tecla confirma, 2ª cancela
+            if (tecla == 0) {
+                BlockPos onde = mira(p, 200);
+                if (onde == null) { p.displayClientMessage(Component.literal("Olhe para o chão do reino.").withStyle(ChatFormatting.GRAY), true); return true; }
+                if (colocarEm(p, r, Tipo.values()[pend[0]], pend[1], onde) != 0) PENDENTE.remove(p.getUUID());
+            } else if (tecla == 1) { PENDENTE.remove(p.getUUID()); p.displayClientMessage(Component.literal("Cancelado.").withStyle(ChatFormatting.GRAY), true); }
+            else p.displayClientMessage(Component.literal("1ª tecla de habilidade confirma o lugar · 2ª cancela.").withStyle(ChatFormatting.GRAY), true);
+            return true;
+        }
+        if (tecla == 3 && r != null) { abrir(p, 0, 0, "", true); return true; }   // 4ª tecla: o menu do reino (o observador não abre o inventário)
+        if (r == null || !Invasao.lutando(r.dono)) { p.displayClientMessage(Component.literal("Comandante: a 4ª tecla de habilidade abre o menu do reino. As ordens às tropas valem durante uma batalha.").withStyle(ChatFormatting.GRAY), true); return true; }
         if (tecla == 0) {
             net.minecraft.world.phys.HitResult alvo = p.pick(160, 1f, false);
             if (alvo.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) { p.displayClientMessage(Component.literal("Olhe para um ponto do chão do reino.").withStyle(ChatFormatting.GRAY), true); return true; }
@@ -1159,7 +1197,7 @@ public class GuerraReinos {
             p.displayClientMessage(Component.literal("⚑ Tropas: reunir no ponto marcado.").withStyle(ChatFormatting.GOLD), true);
         } else if (tecla == 1) { Invasao.ordenar(r.dono, 2, 0, 0); p.displayClientMessage(Component.literal("⚑ Tropas: defender o Castelo.").withStyle(ChatFormatting.GOLD), true); }
         else if (tecla == 2) { Invasao.ordenar(r.dono, 0, 0, 0); p.displayClientMessage(Component.literal("⚑ Tropas: atacar à vontade.").withStyle(ChatFormatting.GOLD), true); }
-        else p.displayClientMessage(Component.literal("Ordens: 1ª tecla reunir onde você olha · 2ª defender o Castelo · 3ª atacar à vontade.").withStyle(ChatFormatting.GRAY), true);
+        else p.displayClientMessage(Component.literal("Ordens: 1ª tecla reunir onde você olha · 2ª defender o Castelo · 3ª atacar à vontade · 4ª menu do reino.").withStyle(ChatFormatting.GRAY), true);
         return true;
     }
 
@@ -1793,15 +1831,24 @@ public class GuerraReinos {
 
     /** Contorno da área que a planta vai ocupar, no bloco para onde o jogador olha: verde se serve, vermelho se não. */
     private static void contorno(ServerLevel n, ServerPlayer p, Tipo t) {
-        net.minecraft.world.phys.HitResult hit = p.pick(40, 1f, false);
-        if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bh) || hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK) return;
-        ReinoJogador r = de(p);
-        if (r == null) return;
-        BlockPos c = bh.getBlockPos();
         ItemStack mao = p.getMainHandItem();
         int ignorar = mao.hasTag() ? mao.getTag().getInt(MUDANCA) : 0;
-        boolean serve = r.travaLugar(t, c.getX(), c.getZ(), ignorar) == null;
-        DustParticleOptions cor = new DustParticleOptions(serve ? new Vector3f(0.2f, 1f, 0.3f) : new Vector3f(1f, 0.2f, 0.2f), 1.5f);
+        contorno(n, p, t, ignorar, 40, "Clique direito para ");
+    }
+
+    /** Onde o jogador está olhando (até {@code alcance} blocos), ou null se não é um bloco. */
+    private static BlockPos mira(ServerPlayer p, double alcance) {
+        net.minecraft.world.phys.HitResult hit = p.pick(alcance, 1f, false);
+        return hit instanceof net.minecraft.world.phys.BlockHitResult bh && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK ? bh.getBlockPos() : null;
+    }
+
+    /** Desenha no chão o contorno da estrutura no ponto para onde o jogador olha: verde se o lugar serve, vermelho se não. */
+    private static void contorno(ServerLevel n, ServerPlayer p, Tipo t, int ignorar, double alcance, String comoConfirmar) {
+        BlockPos c = mira(p, alcance);
+        ReinoJogador r = de(p);
+        if (c == null || r == null) return;
+        String trava = r.travaLugar(t, c.getX(), c.getZ(), ignorar);
+        DustParticleOptions cor = new DustParticleOptions(trava == null ? new Vector3f(0.2f, 1f, 0.3f) : new Vector3f(1f, 0.2f, 0.2f), alcance > 40 ? 3f : 1.5f);
         int raio = t.lado / 2;
         double y = Terra.CHAO + 1.2;
         for (int a = -raio; a <= raio + 1; a++) {
@@ -1810,8 +1857,7 @@ public class GuerraReinos {
             n.sendParticles(p, cor, true, c.getX() - raio, y, c.getZ() + a, 1, 0, 0, 0, 0);
             n.sendParticles(p, cor, true, c.getX() + raio + 1, y, c.getZ() + a, 1, 0, 0, 0, 0);
         }
-        String trava = r.travaLugar(t, c.getX(), c.getZ(), ignorar);
-        p.displayClientMessage(Component.literal(trava == null ? "Clique direito para " + (ignorar > 0 ? "mudar " : "construir ") + t.nome + (ignorar > 0 ? " para cá" : " aqui") : trava).withStyle(trava == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
+        p.displayClientMessage(Component.literal(trava == null ? comoConfirmar + (ignorar > 0 ? "mudar " : "construir ") + t.nome + (ignorar > 0 ? " para cá" : " aqui") : trava).withStyle(trava == null ? ChatFormatting.GREEN : ChatFormatting.RED), true);
     }
 
     // ------------------------------------------------------------------ comandos

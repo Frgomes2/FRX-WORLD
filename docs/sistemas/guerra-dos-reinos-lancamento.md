@@ -1,6 +1,6 @@
 # Guerra dos Reinos — o que falta para abrir e o material da 4.0.0
 
-Situação em 01/12/2026, versão 3.0.55. O sistema está no ar, fechado: só admin entra (`/frx reinos abrir` libera para todos).
+Situação em 01/12/2026, versão 3.0.57. O sistema está no ar, fechado: só admin entra (`/frx reinos abrir` libera para todos).
 No dia da abertura a atualização sai como **4.0.0**.
 
 ## 1. O que falta para abrir
@@ -13,7 +13,7 @@ No dia da abertura a atualização sai como **4.0.0**.
 - Invasão de monstros de treino e a automática, muralha e portões, conserto pago do portão, decoração que não bloqueia.
 - Cair na batalha e virar espectador até o fim; quebrar blocos durante a luta.
 
-### No ar, mas nunca visto rodando (3.0.51 a 3.0.55)
+### No ar, mas nunca visto rodando (3.0.51 a 3.0.57)
 
 Os testes automáticos conferem as contas destes itens; o que acontece no mundo ainda não foi visto por ninguém.
 
@@ -27,7 +27,8 @@ Os testes automáticos conferem as contas destes itens; o que acontece no mundo 
 8. Estruturas danificadas e o conserto delas.
 9. Rank da Guilda travando a subida do Castelo.
 10. Reino adormecido (`/frx reinos adormecer`) e a volta.
-11. Tela Admin → Guerra dos Reinos e o ranking no site.
+11. Tela Admin → Guerra dos Reinos (com o diário das batalhas) e o ranking no site.
+12. Construir e mudar estruturas de lugar pela visão de cima, no modo Comandante (4ª tecla abre o menu, 1ª confirma o lugar, 2ª cancela).
 
 Roteiro de teste: `/frx reinos boneco`, `/frx reinos guerra abrir`, atacar o Reino de Treino pelo Mapa. Depois, ler `frx_reinos/batalhas.log`.
 
@@ -37,7 +38,6 @@ Roteiro de teste: `/frx reinos boneco`, `/frx reinos guerra abrir`, atacar o Rei
 - Sombras do Invocador dentro do reino (hoje não entram).
 - Moral das tropas (recuar ao perder muita gente) e limite de tropas de elite.
 - Missões de tutorial para os primeiros passos.
-- Histórico de batalhas no painel.
 - Ajuda do clã na defesa (decidido deixar para depois).
 
 ### Decisões que precisam de confirmação antes de abrir
@@ -74,6 +74,8 @@ Título: **Guerra dos Reinos**
 - O primeiro fim de semana de guerra é de teste: tudo acontece, mas ninguém perde recursos.
 
 ### Livro da Biblioteca (`painel/src/lib/livros.ts`, grupo Mundo)
+
+Já está programado desde a 3.0.56 e aparece sozinho quando o sistema for aberto (`/frx reinos abrir`). O texto:
 
 Título: **Guerra dos Reinos** · subtítulo: "O seu reino, o seu exército e a guerra do fim de semana" · ícone: ⚔
 

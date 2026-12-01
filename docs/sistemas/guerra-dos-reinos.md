@@ -128,7 +128,9 @@ Invasões automáticas na semana, conserto com custo, modo Comandante, guerra, p
 - O dono vira observador e voa sobre o terreno para ver o reino de cima; não passa da borda do terreno. O menu do reino continua funcionando.
 - Volta ao chão pelo mesmo botão ou comando, e sozinho se começar uma batalha.
 - Durante uma batalha no próprio reino, o Comandante dá ordens às tropas da casa pelas teclas da barra de habilidades: 1ª reunir onde ele olha, 2ª defender o Castelo, 3ª atacar à vontade (`GuerraReinos.teclaNoReino`, `Invasao.ordenar`). Com ordem dada, a tropa só larga o posto para inimigo a até 7 blocos. Quem ataca outro reino não tem modo Comandante.
-- Ainda não existe: câmera travada em diagonal (código do cliente).
+- A 4ª tecla de habilidade abre o menu do reino (o observador não abre o inventário).
+- Construir e mudar de lugar pela visão de cima: escolha "Mudar de lugar" ou compre na loja com o modo Comandante ligado; o contorno da estrutura aparece no chão onde você olha (verde onde pode, vermelho onde não) e a 1ª tecla de habilidade confirma; a 2ª cancela. Fora de batalha.
+- Ainda não existe: câmera travada em diagonal e selecionar tropas com o mouse (código do cliente).
 
 ## Reino adormecido
 
