@@ -16,6 +16,30 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.67", data: "03/12/2026", hora: "00:00:00", titulo: "Ajustes internos",
+    itens: [
+      "Melhorias num sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.66", data: "02/12/2026", hora: "23:52:07", titulo: "Ajustes internos",
+    itens: [
+      "Correção num sistema que ainda está em testes fechados.",
+    ],
+  },
+  {
+    versao: "3.0.65", data: "02/12/2026", hora: "23:31:02", titulo: "Armaduras duram mais",
+    itens: [
+      "As armaduras gastam bem menos a cada golpe que você leva. Antes, uma dungeon ou um portal já deixava tudo precisando de conserto.",
+    ],
+  },
+  {
+    versao: "3.0.64", data: "02/12/2026", hora: "22:54:59", titulo: "Ajustes internos",
+    itens: [
+      "Ajustes visuais de uma tela que ainda está em testes fechados.",
+    ],
+  },
+  {
     versao: "3.0.63", data: "01/12/2026", hora: "23:30:38", titulo: "Ajustes internos",
     itens: [
       "Livro Guerra dos Reinos atualizado na Biblioteca: como atravessar o portão em batalha, a ordem de seguir e a invasão do dia proporcional ao exército.",

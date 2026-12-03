@@ -47,6 +47,9 @@ public final class Teclas {
             tecla("reino_seguir", InputConstants.UNKNOWN.getValue())
     };
 
+    /** Troca o que o radar da batalha mostra: tudo, só inimigos, só tropas, desligado. Começa na tecla I (a R é da 1ª habilidade). */
+    public static final KeyMapping RADAR = tecla("reino_radar", GLFW.GLFW_KEY_I);
+
     private Teclas() {}
 
     private static KeyMapping tecla(String nome, int codigo) {
@@ -66,6 +69,9 @@ public final class Teclas {
             while (REINO[i].consumeClick()) {
                 if (mc.screen == null) Rede.CANAL.sendToServer(new br.com.frxcode.frxworld.rede.AcaoMenu("reino", 0, br.com.frxcode.frxworld.guerra.GuerraReinos.ORDEM, i));
             }
+        }
+        while (RADAR.consumeClick()) {
+            if (mc.screen == null) RadarBatalha.trocar();
         }
         while (DESPERTAR.consumeClick()) {
             if (mc.screen == null && !ClienteHabilidades.classe.isEmpty()) Rede.CANAL.sendToServer(new AcaoHabilidade(AcaoHabilidade.DESPERTAR, 0, ""));

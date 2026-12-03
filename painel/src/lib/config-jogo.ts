@@ -73,6 +73,7 @@ export const COMBATE_PADRAO = {
   expMonstrosDia: 10, expMonstrosNoite: 16, expPausaSeg: 9,
   invDanoNivelPct: 3, invDanoHabPct: 8, invGolemPct: 65, invMax: 5,
   fendaFogoSeg: 9, fendaRitualSeg: 40, fendaEspectroGolpes: 3, fendaChefeVida: 1,
+  armaduraDesgastePct: 35,
 };
 
 /** Missões urgentes da Guilda: de quanto em quanto tempo, prazo e quanto a recompensa cresce. */
@@ -266,6 +267,7 @@ export const configSchema = z.object({
       expMonstrosDia: z.number().int().min(0).max(60), expMonstrosNoite: z.number().int().min(0).max(60), expPausaSeg: z.number().min(1).max(120),
       invDanoNivelPct: z.number().min(0).max(15), invDanoHabPct: z.number().min(0).max(30), invGolemPct: z.number().min(10).max(200), invMax: z.number().int().min(1).max(20),
       fendaFogoSeg: z.number().min(3).max(60), fendaRitualSeg: z.number().int().min(10).max(300), fendaEspectroGolpes: z.number().int().min(1).max(10), fendaChefeVida: z.number().min(0.2).max(10),
+      armaduraDesgastePct: z.number().min(5).max(100).default(35),
     })
     .default(COMBATE_PADRAO),
   taverna: z

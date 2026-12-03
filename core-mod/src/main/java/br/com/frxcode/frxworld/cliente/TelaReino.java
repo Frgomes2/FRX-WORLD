@@ -22,7 +22,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  */
 public class TelaReino extends Screen {
     public static final int MADEIRA = 0xFF3B2A1A, MADEIRA_ESC = 0xFF24180E, MADEIRA_CLARA = 0xFF54391F, OURO = 0xFFE2B04A, OURO_ESC = 0xFF8A6A22,
-            CLARO = 0xFFF1E3C0, CINZA = 0xFFB3A27F, VERDE = 0xFF8FD46B, VERMELHO = 0xFFFF7A6B;
+            CLARO = 0xFFE6E8F0, CINZA = 0xFFA4A9BC, VERDE = 0xFF8FD46B, VERMELHO = 0xFFFF7A6B;
     private static final int LARG = 430, ALT = 260, POR_PAGINA = 7, RAIO_HEX = 11;
     private static final String[] ABAS = {"Reino", "Estruturas", "Loja", "Economia", "Decoração", "Mapa", "Exército"};
     private static final String[] RECURSO = {"Madeira", "Pedra", "Comida", "FRX-Coin"};
@@ -32,6 +32,23 @@ public class TelaReino extends Screen {
             ItemStack.EMPTY, new ItemStack(Items.FILLED_MAP), new ItemStack(Items.IRON_SWORD)};
     private static final int[] COR_RECURSO = {0xFFC98A3A, 0xFFA9A9A9, 0xFF8FD46B, 0xFFE2B04A};
     private static final int TOPO = 28;   // a faixa do nome fica acima de y0; o miolo das abas continua nas mesmas contas
+    /** Ícone de cada estrutura, na ordem de Balanco.Tipo. */
+    private static final ItemStack[] ICONE_ESTRUTURA = {new ItemStack(Items.GOLDEN_HELMET), new ItemStack(Items.CHEST), new ItemStack(Items.RED_BED), new ItemStack(Items.OAK_LOG),
+            new ItemStack(Items.COBBLESTONE), new ItemStack(Items.WHEAT), new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.EMERALD), new ItemStack(Items.IRON_AXE),
+            new ItemStack(Items.IRON_SWORD), new ItemStack(Items.CAMPFIRE), new ItemStack(Items.BOW), new ItemStack(Items.STONE_BRICKS)};
+    private static final String[] TIPO_ESTRUTURA = {"CASTELO", "ARMAZEM", "CASA", "SERRARIA", "PEDREIRA", "FAZENDA", "MINA", "POSTO", "CABANA", "QUARTEL", "ACAMPAMENTO", "TORRE", "MURALHA"};
+    /** Ícone de cada tropa, na ordem de Balanco.Tropa. */
+    private static final ItemStack[] ICONE_TROPA = {new ItemStack(Items.IRON_SWORD), new ItemStack(Items.BOW), new ItemStack(Items.SADDLE), new ItemStack(Items.OAK_SAPLING),
+            new ItemStack(Items.BLAZE_ROD), new ItemStack(Items.ENDER_PEARL), new ItemStack(Items.TNT)};
+    private static final int[] COR_TROPA = {0xFFB8BCCB, 0xFF57B040, 0xFFE2B04A, 0xFF8FD46B, 0xFF9B6BE0, 0xFF5A5F78, 0xFFD9584A};
+
+    private static ItemStack iconeEstrutura(String tipo) {
+        for (int i = 0; i < TIPO_ESTRUTURA.length; i++) if (TIPO_ESTRUTURA[i].equals(tipo)) return ICONE_ESTRUTURA[i];
+        return ItemStack.EMPTY;
+    }
+
+    private static ItemStack iconeEstrutura(int ordem) { return ordem >= 0 && ordem < ICONE_ESTRUTURA.length ? ICONE_ESTRUTURA[ordem] : ItemStack.EMPTY; }
+
     private static final ItemStack[] ICONE_MIN = {new ItemStack(Items.COAL), new ItemStack(Items.RAW_IRON), new ItemStack(Items.RAW_GOLD), new ItemStack(Items.DIAMOND)};
 
     private CompoundTag d;
@@ -142,7 +159,8 @@ public class TelaReino extends Screen {
                 final int id = e.getInt("id");
                 String rot = e.getString("nome") + (e.getBoolean("principal") && e.getInt("nivel") > 0 ? " " + e.getInt("nivel") : "") + (e.getLong("resta") > 0 ? " ⚒" : "");
                 addRenderableWidget(BotaoReino.builder(Component.literal(rot), b -> { selecionada = id; confirmar = ""; rebuildWidgets(); })
-                        .bounds(x0 + 12, y + (i - pagina * POR_PAGINA) * 17, 128, 16).build()).active = estrutura() == null || estrutura().getInt("id") != id;
+                        .bounds(x0 + 12, y + (i - pagina * POR_PAGINA) * 17, 128, 16).icone(iconeEstrutura(e.getString("tipo")))
+                        .marcado(estrutura() != null && estrutura().getInt("id") == id).build());
             }
             CompoundTag e = estrutura();
             if (e != null) {
@@ -152,7 +170,7 @@ public class TelaReino extends Screen {
                     addRenderableWidget(BotaoReino.builder(Component.literal("-"), b -> enviar(GuerraReinos.ALDEAO, id, 0)).bounds(xd + 100, y + 30, 18, 16).build()).active = e.getInt("aldeoes") > 0;
                     addRenderableWidget(BotaoReino.builder(Component.literal("+"), b -> enviar(GuerraReinos.ALDEAO, id, 1)).bounds(xd + 122, y + 30, 18, 16).build())
                             .active = e.getInt("aldeoes") < e.getInt("vagas") && d.getInt("alocados") < d.getInt("pop");
-                    addRenderableWidget(BotaoReino.builder(Component.literal("Coletar"), b -> enviar(GuerraReinos.COLETAR, id, 0)).bounds(xd + 148, y + 30, 70, 16).build())
+                    addRenderableWidget(BotaoReino.builder(Component.literal("Coletar"), b -> enviar(GuerraReinos.COLETAR, id, 0)).bounds(xd + 148, y + 30, 70, 16).verde().build())
                             .active = e.getDouble("acumulado") >= 1;
                 }
                 if (!e.getString("tipo").equals("CASTELO")) {
@@ -161,14 +179,14 @@ public class TelaReino extends Screen {
                     boolean armado = confirmar.equals("demolir" + id);
                     addRenderableWidget(BotaoReino.builder(Component.literal(armado ? "Confirmar?" : "Demolir"), b -> {
                         if (armado) { confirmar = ""; enviar(GuerraReinos.DEMOLIR, id, 0); } else { confirmar = "demolir" + id; rebuildWidgets(); }
-                    }).bounds(xd + 112, y + 84, 106, 16).build());
+                    }).bounds(xd + 112, y + 84, 106, 16).vermelho().build());
                 }
                 if (e.contains("conserto"))
                     addRenderableWidget(BotaoReino.builder(Component.literal(e.getString("conserto")), b -> enviar(GuerraReinos.CONSERTAR, id, 0))
-                            .bounds(xd, y + 62, 218, 16).build()).active = e.getBoolean("consertoOk");
+                            .bounds(xd, y + 62, 218, 16).destaque().build()).active = e.getBoolean("consertoOk");
                 if (e.contains("custo") && e.getLong("resta") <= 0)
                     addRenderableWidget(BotaoReino.builder(Component.literal("Melhorar para o nível " + (e.getInt("nivel") + 1)), b -> enviar(GuerraReinos.MELHORAR, id, 0))
-                            .bounds(xd, y0 + ALT - 48, 218, 20).build()).active = e.getString("trava").isEmpty();
+                            .bounds(xd, y0 + ALT - 48, 218, 20).destaque().build()).active = e.getString("trava").isEmpty();
             }
         } else if (aba == 2) {
             ListTag l = lista("loja");
@@ -178,7 +196,7 @@ public class TelaReino extends Screen {
                 CompoundTag c = l.getCompound(i);
                 final int idx = i;
                 addRenderableWidget(BotaoReino.builder(Component.literal(c.getString("nome") + " " + c.getInt("tem") + "/" + c.getInt("limite")), b -> { lojaSel = idx; rebuildWidgets(); })
-                        .bounds(x0 + 12, y + (i - paginaLoja * porPagina) * 17, 148, 16).build()).active = lojaSel != i;
+                        .bounds(x0 + 12, y + (i - paginaLoja * porPagina) * 17, 148, 16).icone(iconeEstrutura(c.getInt("tipo"))).marcado(lojaSel == i).build());
             }
             if (totalLoja > 1) {
                 addRenderableWidget(BotaoReino.builder(Component.literal("<"), b -> { paginaLoja--; rebuildWidgets(); }).bounds(x0 + 12, y0 + ALT - 44, 18, 16).build()).active = paginaLoja > 0;
@@ -187,11 +205,11 @@ public class TelaReino extends Screen {
             if (lojaSel >= 0 && lojaSel < l.size()) {
                 CompoundTag c = l.getCompound(lojaSel);
                 final int tipo = c.getInt("tipo");
-                addRenderableWidget(BotaoReino.builder(Component.literal(c.getInt("lado") <= 1 ? "Construir em volta do reino" : "Comprar a planta"), b -> enviar(GuerraReinos.COMPRAR, tipo, 0)).bounds(x0 + 170, y0 + ALT - 44, 198, 20).build())
+                addRenderableWidget(BotaoReino.builder(Component.literal(c.getInt("lado") <= 1 ? "Construir em volta do reino" : "Comprar a planta"), b -> enviar(GuerraReinos.COMPRAR, tipo, 0)).bounds(x0 + 170, y0 + ALT - 44, 198, 20).icone(iconeEstrutura(tipo)).verde().build())
                         .active = c.getString("trava").isEmpty() && dentro;
             }
         } else if (aba == 3) {
-            addRenderableWidget(BotaoReino.builder(Component.literal("Vender todos os minérios"), b -> enviar(GuerraReinos.VENDER, 0, 0)).bounds(x0 + 12, y + 74, 170, 20).build())
+            addRenderableWidget(BotaoReino.builder(Component.literal("Vender todos os minérios"), b -> enviar(GuerraReinos.VENDER, 0, 0)).bounds(x0 + 12, y + 74, 170, 20).icone(new ItemStack(Items.EMERALD)).destaque().build())
                     .active = d.getInt("posto") > 0 && d.getLong("valorMinerios") > 0;
             boolean podeTrocar = !dentro && d.getInt("conv") > 0 && d.getLong("bolsa") >= 100;
             addRenderableWidget(BotaoReino.builder(Component.literal("Trocar 1 ouro"), b -> enviar(GuerraReinos.CONVERTER, 0, 1)).bounds(x0 + 196, y + 74, 84, 20).build()).active = podeTrocar;
@@ -208,14 +226,14 @@ public class TelaReino extends Screen {
                 CompoundTag c = l.getCompound(i);
                 final int idx = i;
                 int by = y + 16 + (i - pagina * 3) * 38;
-                addRenderableWidget(BotaoReino.builder(Component.literal("Treinar 1"), b -> enviar(GuerraReinos.TREINAR, idx, 1)).bounds(x0 + 262, by, 62, 16).build()).active = c.getString("trava").isEmpty();
+                addRenderableWidget(BotaoReino.builder(Component.literal("Treinar 1"), b -> enviar(GuerraReinos.TREINAR, idx, 1)).bounds(x0 + 262, by, 62, 16).verde().build()).active = c.getString("trava").isEmpty();
                 addRenderableWidget(BotaoReino.builder(Component.literal("Treinar 5"), b -> enviar(GuerraReinos.TREINAR, idx, 5)).bounds(x0 + 328, by, 62, 16).build()).active = c.getBoolean("pode5");
                 boolean armado = confirmar.equals("dispensar" + i);
                 addRenderableWidget(BotaoReino.builder(Component.literal(armado ? "ok?" : "-1"), b -> {
                     if (armado) { confirmar = ""; enviar(GuerraReinos.DISPENSAR, idx, 0); } else { confirmar = "dispensar" + idx; rebuildWidgets(); }
-                }).bounds(x0 + 394, by, 26, 16).build()).active = c.getInt("qtd") > 0;
+                }).bounds(x0 + 394, by, 26, 16).vermelho().build()).active = c.getInt("qtd") > 0;
             }
-            addRenderableWidget(BotaoReino.builder(Component.literal("Cancelar a fila"), b -> enviar(GuerraReinos.CANCELAR_FILA, 0, 0)).bounds(x0 + 300, y0 + ALT - 48, 120, 20).build())
+            addRenderableWidget(BotaoReino.builder(Component.literal("Cancelar a fila"), b -> enviar(GuerraReinos.CANCELAR_FILA, 0, 0)).bounds(x0 + 300, y0 + ALT - 48, 120, 20).vermelho().build())
                     .active = d.getInt("filaTam") > 0;
         } else if (aba == 5) {
             ListTag l = lista("mapa");
@@ -226,12 +244,12 @@ public class TelaReino extends Screen {
                         .bounds(x0 + 236, y0 + ALT - 48, 132, 20).build());
                 if (!h.getBoolean("meu"))
                     addRenderableWidget(BotaoReino.builder(Component.literal("⚔ Atacar este reino"), b -> enviar(GuerraReinos.ATACAR, casa, 0))
-                            .bounds(x0 + 236, y0 + ALT - 72, 132, 20).build()).active = h.getBoolean("podeAtacar");
+                            .bounds(x0 + 236, y0 + ALT - 72, 132, 20).vermelho().build()).active = h.getBoolean("podeAtacar");
             }
             if (mapaSel >= 0 && mapaSel < l.size() && l.getCompound(mapaSel).contains("ponto") && !l.getCompound(mapaSel).getBoolean("pontoMeu")) {
                 final int ponto = l.getCompound(mapaSel).getInt("ponto");
                 addRenderableWidget(BotaoReino.builder(Component.literal("⚑ Conquistar o ponto"), b -> enviar(GuerraReinos.PONTO, ponto, 0))
-                        .bounds(x0 + 236, y0 + ALT - 48, 132, 20).build()).active = l.getCompound(mapaSel).getString("travaPonto").isEmpty();
+                        .bounds(x0 + 236, y0 + ALT - 48, 132, 20).destaque().build()).active = l.getCompound(mapaSel).getString("travaPonto").isEmpty();
             }
         } else if (aba == 4) {
             ListTag l = lista("deco");
@@ -268,8 +286,11 @@ public class TelaReino extends Screen {
         int corReino = TelaFundarReino.COR_RGB[Math.floorMod(d.getInt("cor"), 16)] | 0xFF000000;
         int[] alturas = {10, 20, 14, 14, 26, 16, 16, 34, 16, 16, 24, 14, 14, 19, 9};
         int chao = y0 + 14;
+        int fimTexto = x0 + 46 + Math.max(Math.round(font.width(d.getString("nome")) * 1.8f), font.width("Castelo nível " + d.getInt("castelo") + " · Território " + d.getInt("lote")));
+        int inicioCastelo = Math.max(x0 + 178, fimTexto + 10);
         for (int i = 0; i < alturas.length; i++) {
-            int sx = x0 + 178 + i * 13, sh = alturas[i];
+            int sx = inicioCastelo + i * 13, sh = alturas[i];
+            if (sx + 13 > x0 + LARG) break;
             g.fill(sx, chao - sh, sx + 13, chao, 0xFF17100A);
             if (sh >= 19) {   // torre: ameias, janelas acesas e bandeira
                 g.fill(sx, chao - sh - 3, sx + 3, chao - sh, 0xFF17100A);
@@ -394,7 +415,9 @@ public class TelaReino extends Screen {
             CompoundTag e = estrutura();
             int xd = x0 + 150;
             if (e != null) {
-                g.drawString(font, e.getString("nome") + (e.getBoolean("principal") ? " · nível " + e.getInt("nivel") : ""), xd, y, OURO, false);
+                icone(g, iconeEstrutura(e.getString("tipo")), xd, y - 2, 0.75f);
+                g.drawString(font, e.getString("nome"), xd + 15, y, OURO, false);
+                if (e.getBoolean("principal")) { String nv = "nível " + e.getInt("nivel"); g.drawString(font, nv, x0 + LARG - 16 - font.width(nv), y, 0xFFFFD877, false); }
                 g.drawString(font, e.getString("info"), xd, y + 12, CLARO, false);
                 long resta = resta(e);
                 if (e.getLong("resta") > 0) g.drawString(font, "⚒ Em obra: " + (resta <= 0 ? "terminando..." : tempo(resta)), xd, y + 22, OURO, false);
@@ -403,7 +426,7 @@ public class TelaReino extends Screen {
                     double ac = e.getDouble("acumulado"), teto = Math.max(1, e.getDouble("teto"));
                     g.drawString(font, "Produzindo " + num(e.getDouble("taxa")) + " por hora", xd, y + 50, CLARO, false);
                     g.fill(xd, y + 61, xd + 218, y + 67, 0xFF111218);
-                    g.fill(xd, y + 61, xd + (int) (218 * Math.min(1.0, ac / teto)), y + 67, ac >= teto - 0.5 ? VERMELHO : VERDE);
+                    g.fill(xd, y + 61, xd + (int) (218 * Math.min(1.0, ac / teto)), y + 67, ac >= teto - 0.5 ? VERMELHO : 0xFF57B040);
                     g.drawString(font, ac >= teto - 0.5 ? "Cheio! Colete para voltar a produzir." : "Guardado: " + num(ac) + " de " + num(teto), xd, y + 70, ac >= teto - 0.5 ? VERMELHO : CINZA, false);
                 }
                 if (e.contains("custo")) {
@@ -422,7 +445,8 @@ public class TelaReino extends Screen {
             int xd = x0 + 170;
             if (lojaSel >= 0 && lojaSel < l.size()) {
                 CompoundTag c = l.getCompound(lojaSel);
-                g.drawString(font, c.getString("nome"), xd, y, OURO, false);
+                icone(g, iconeEstrutura(c.getInt("tipo")), xd, y - 2, 0.75f);
+                g.drawString(font, c.getString("nome"), xd + 15, y, OURO, false);
                 int ly = y + 13;
                 for (net.minecraft.util.FormattedCharSequence parte : font.split(Component.literal(c.getString("desc")), 198)) { g.drawString(font, parte, xd, ly, CLARO, false); ly += 10; }
                 g.drawString(font, "Você tem " + c.getInt("tem") + " de " + c.getInt("limite"), xd, ly + 6, CINZA, false);
@@ -434,13 +458,13 @@ public class TelaReino extends Screen {
                 if (!trava.isEmpty()) g.drawString(font, trava, xd, y0 + ALT - 56, VERMELHO, false);
             } else g.drawString(font, "Escolha uma estrutura na lista.", xd, y, CINZA, false);
         } else if (aba == 3) {
-            cartao(g, x0 + 10, y0 + 72, LARG - 20, 100);
-            cartao(g, x0 + 10, y0 + 175, LARG - 20, 40);
+            cartao(g, x0 + 10, y0 + 72, LARG - 20, 100, OURO);
+            cartao(g, x0 + 10, y0 + 175, LARG - 20, 40, 0xFFFFD877);
             g.drawString(font, "Minérios guardados", x0 + 16, y, OURO, false);
             for (int i = 0; i < 4; i++) {
                 int rx = x0 + 16 + i * 88;
                 g.renderItem(ICONE_MIN[i], rx, y + 12);
-                g.drawString(font, num(d.getDouble("min" + i)), rx + 20, y + 16, CLARO, false);
+                grande(g, num(d.getDouble("min" + i)), rx + 20, y + 14, 0xFFFFFFFF, 1.4f);
                 g.drawString(font, MINERIO[i], rx, y + 32, CINZA, false);
             }
             String venda = d.getInt("posto") <= 0 ? "Construa um Posto de Venda para vender." : "Valem " + d.getLong("valorMinerios") + " FRX-Coin no seu Posto.";
@@ -458,15 +482,20 @@ public class TelaReino extends Screen {
             for (int i = pagina * 3; i < Math.min(l.size(), pagina * 3 + 3); i++) {
                 CompoundTag c = l.getCompound(i);
                 int ly = y + 16 + (i - pagina * 3) * 38;
-                cartao(g, x0 + 11, ly - 4, LARG - 22, 37);
-                g.drawString(font, c.getString("nome") + " × " + c.getInt("qtd") + (c.getInt("fila") > 0 ? "  (+" + c.getInt("fila") + " na fila)" : ""), x0 + 16, ly, CLARO, false);
+                cartao(g, x0 + 11, ly - 4, LARG - 22, 37, i < COR_TROPA.length ? COR_TROPA[i] : OURO);
+                if (i < ICONE_TROPA.length) icone(g, ICONE_TROPA[i], x0 + 17, ly + 6, 1f);
+                int tx = x0 + 38;
+                g.drawString(font, c.getString("nome"), tx, ly, 0xFFFFFFFF, false);
+                String qtd = "× " + c.getInt("qtd") + (c.getInt("fila") > 0 ? "  (+" + c.getInt("fila") + " na fila)" : "");
+                g.drawString(font, qtd, tx + font.width(c.getString("nome")) + 6, ly, 0xFFFFD877, false);
                 String desc = c.getString("desc");
-                if (font.width(desc) > 238) desc = font.plainSubstrByWidth(desc, 232) + "…";
-                g.drawString(font, desc, x0 + 16, ly + 11, CINZA, false);
+                if (font.width(desc) > 216) desc = font.plainSubstrByWidth(desc, 210) + "…";
+                g.drawString(font, desc, tx, ly + 11, CINZA, false);
                 String trava = c.getString("trava");
                 boolean bloqueada = d.getInt("quartel") < c.getInt("quartel");
                 String linha = bloqueada ? trava : custo(c.getLongArray("custo")) + " · " + tempo(c.getLong("tempo")) + " · " + c.getInt("espaco") + (c.getInt("espaco") == 1 ? " vaga" : " vagas");
-                g.drawString(font, linha, x0 + 16, ly + 22, bloqueada ? VERMELHO : OURO, false);
+                if (font.width(linha) > 216) linha = font.plainSubstrByWidth(linha, 210) + "…";
+                g.drawString(font, linha, tx, ly + 22, bloqueada ? VERMELHO : OURO, false);
             }
             int yf = y0 + ALT - 44;
             if (d.getInt("filaTam") > 0) {

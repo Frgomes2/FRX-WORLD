@@ -62,6 +62,8 @@ Dados: `server/FRX-WORLD/frx_reinos/reinos.dat` (com `reinos.bak`) e `server/FRX
 
 ## Defesas e invasões (Fatia 2, parte 2)
 
+- **Radar da batalha**: quadro no lado esquerdo da tela, só em batalha, com o reino inteiro visto de cima: muralha, portões (o atacado em dourado, o caído em vermelho), Castelo, você, todos os inimigos (vermelho) e todas as suas tropas (azul). A tecla I (Controles → FRX-WORLD) troca o que aparece: tudo, só inimigos, só tropas, desligado.
+- **Onde está o inimigo**: em batalha, a linha acima dos itens mostra quantos inimigos restam, a distância, o rumo e uma seta para o mais perto; o grupo aparece no JourneyMap como "⚔ Inimigos" (vermelho) e some no fim. O aviso de portão caído diz qual portão.
 - **Portões em batalha**: fecham quando a luta começa. O dono do reino atravessa clicando num portão fechado, para os dois lados; para os outros ele continua fechado até cair.
 - **Torre de Arqueiros** (Castelo 3): atira a cada 2 s no inimigo mais próximo. Alcance 14 + nível blocos, dano 3 + 1,5 × nível. No topo ficam os vigias (1 até o nível 5, 2 até o 10, 3 acima), e uma escada por dentro leva até eles. Clicando num vigia, o dono entrega armadura e arco (uma peça por vigia, até a classe do Castelo) e flechas com efeito ou espectrais (estoque único das torres, uma por tiro). Arco: +15% de dano por nível de Força; Chama põe fogo. Armadura: +2% de vida no coração da torre na guerra por ponto de armadura, até o dobro. Agachado e de mão vazia, o dono recolhe tudo.
 - **Muralha** (Castelo 3, uma por reino): cerca o reino inteiro, com um portão em cada lado. Não tem planta: é construída em volta de tudo e cresce junto com o terreno. Os portões ficam abertos e só fecham numa invasão. Vida do portão: 600 + 300 × nível.

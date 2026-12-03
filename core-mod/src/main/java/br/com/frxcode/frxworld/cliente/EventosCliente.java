@@ -23,6 +23,7 @@ public final class EventosCliente {
             evento.registerAbove(VanillaGuiOverlay.HOTBAR.id(), "habilidades", new HudHabilidades());
             evento.registerAboveAll("chefe", new HudChefe());
             evento.registerAboveAll("reino", new HudReino());
+            evento.registerAboveAll("radar_batalha", new RadarBatalha());
             evento.registerAboveAll("sistema", new HudSistema());
         }
 
@@ -56,6 +57,7 @@ public final class EventosCliente {
             for (var t : Teclas.SOMBRAS) evento.register(t);
             evento.register(Teclas.ALVO_SOMBRAS);
             for (var t : Teclas.REINO) evento.register(t);
+            evento.register(Teclas.RADAR);
         }
     }
 

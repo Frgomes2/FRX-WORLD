@@ -7,10 +7,14 @@ type Config = {
   expMonstrosDia: number; expMonstrosNoite: number; expPausaSeg: number;
   invDanoNivelPct: number; invDanoHabPct: number; invGolemPct: number; invMax: number;
   fendaFogoSeg: number; fendaRitualSeg: number; fendaEspectroGolpes: number; fendaChefeVida: number;
+  armaduraDesgastePct: number;
 };
 type Campo = { k: keyof Config; rotulo: string; dica: string; passo?: number; sufixo?: string };
 
 const GRUPOS: { titulo: string; sub: string; campos: Campo[] }[] = [
+  { titulo: "Equipamento", sub: "Vale em todo lugar: mundo, dungeons, portais, Torre e reinos.", campos: [
+    { k: "armaduraDesgastePct", rotulo: "Desgaste da armadura", dica: "Quanto do desgaste normal cada golpe tira da armadura. O dano dos monstros do FRX é alto e o jogador aguenta muitos golpes; 100 é o desgaste do jogo sem corte.", passo: 5, sufixo: "%" },
+  ] },
   { titulo: "Terras Inexploradas", sub: "Quantos monstros o servidor mantém em volta de cada jogador (48 blocos) e em que ritmo repõe.", campos: [
     { k: "expMonstrosDia", rotulo: "Monstros de dia", dica: "Na superfície, com sol. Era 30 até a 3.0.60.", passo: 1, sufixo: "monstros" },
     { k: "expMonstrosNoite", rotulo: "Monstros de noite ou em caverna", dica: "No escuro o lugar continua mais perigoso.", passo: 1, sufixo: "monstros" },

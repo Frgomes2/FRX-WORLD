@@ -63,6 +63,7 @@ public class BotaoReino extends AbstractButton {
             if (marcado) { cima = 0xFFE9B84A; baixo = 0xFFB07F22; letra = 0xFF2A1A08; sombraLetra = false; }
             else { cima = baixo = sobre ? 0x30FFFFFF : 0x00000000; letra = sobre ? 0xFFFFFFFF : 0xFFB8BCCB; moldura = false; }
         }
+        else if (marcado && active) { cima = sobre ? 0xFFF0C25A : 0xFFE9B84A; baixo = 0xFFB07F22; letra = 0xFF1E1508; sombraLetra = false; }   // item escolhido de uma lista
         else if (!active) { cima = 0xFF25262F; baixo = 0xFF1F2028; letra = 0xFF6B6F80; sombraLetra = false; }
         else if (estilo == 1) { cima = sobre ? 0xFFF0B344 : 0xFFD9982E; baixo = sobre ? 0xFFB6741E : 0xFF9A5C16; letra = 0xFFFFFFFF; }
         else if (estilo == 2) { cima = sobre ? 0xFF6FCB52 : 0xFF57B040; baixo = sobre ? 0xFF3C8A2B : 0xFF2F7322; letra = 0xFFFFFFFF; }

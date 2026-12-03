@@ -6,6 +6,28 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.67 (03/12)
+
+- **Guerra dos Reinos: onde está o inimigo** (`Invasao.guiar`, `marcarNoMapa`). Em batalha, quem está no reino vê, a cada segundo, na linha acima dos itens: quantos inimigos restam, a distância e o rumo do mais perto (norte, sudeste...) e uma seta relativa a para onde ele olha; quem está no modo Comandante ou no cerco não recebe (essa linha já é usada lá). A cada 5 s o centro do grupo inimigo vai para o JourneyMap como o ponto vermelho "⚔ Inimigos (n)", tirado quando a batalha acaba. O aviso de portão caído diz qual portão caiu.
+- `MarcadorMapa`: aceita `dim` (dimensão do ponto) e `cor`; antes todo ponto ia para o mundo normal.
+- **Radar da batalha** (`cliente/RadarBatalha.java`, pacote `radar` enviado por `Invasao.guiar` a cada segundo a quem está no reino): quadro no lado esquerdo da tela com o reino visto de cima (terreno, muralha, portões, Castelo), o jogador (seta branca que gira com a câmera), todos os inimigos (vermelho) e todas as tropas da casa (azul), com as contagens embaixo. Para o atacante de uma guerra, os papéis se invertem. Mostra o reino inteiro, ao contrário do JourneyMap, que só enxerga as criaturas perto do jogador. A tecla "Reino: radar da batalha" (padrão I) troca o que aparece: tudo, só inimigos, só tropas, desligado; a escolha fica em `config/frxworld-radar.txt` no cliente. Some sozinho 5 s depois da batalha.
+
+## 3.0.66 (02/12)
+
+- **Guerra dos Reinos: batalha travada longe do jogador** (`Invasao.segurarArea`). Monstros e soldados a mais de 128 blocos do jogador (a distância de simulação do servidor) ficavam parados, sem andar nem lutar, e o cliente nem os mostrava. Em 02/12, na invasão do dia das 22:02, 4 saqueadores e 5 defensores ficaram 10 minutos assim do lado de fora do portão leste, até o teto de tempo. Agora, enquanto há batalha, um ticket de região (`frx_batalha`) mantém ativos todos os chunks do terreno e da faixa de fora (metade do terreno + 60 blocos); ele é solto quando a batalha termina.
+
+## 3.0.65 (02/12)
+
+- **Desgaste da armadura** (`progressao/DesgasteArmadura.java`): o jogo tira de cada peça um quarto do dano do golpe, e no FRX esse dano já vem multiplicado pelo nível do monstro (`Zonas.aplicarNivel`), pelo perigo da zona (`Zonas.perigo`, até ×2,2) e pelas fendas, enquanto o jogador tem muito mais vida e aguenta muito mais golpes. Agora o desgaste de cada golpe fica em 35% do normal (nunca menos de 1 ponto): o mod guarda o desgaste das peças antes de a armadura absorver o golpe (`LivingHurtEvent`, prioridade mais baixa) e devolve a parte cortada logo depois (`LivingDamageEvent`). Peça que quebrou no golpe não volta.
+- Painel, Ajustes de combate: grupo "Equipamento" com o "Desgaste da armadura" (5 a 100%; 100 é o desgaste do jogo sem corte).
+- Biblioteca, livro Guerra dos Reinos: invocações das habilidades entram no reino (o texto ainda dizia que não).
+- `docs/sistemas/guerra-dos-reinos-lancamento.md` revisado: o que bloqueia a abertura, o que já foi testado e o material da 4.0.0.
+
+## 3.0.64 (02/12)
+
+- Menu do reino, outras abas no estilo da aba Reino (`cliente/TelaReino.java`, `cliente/BotaoReino.java`): textos claros e cinzas em tons frios (`CLARO`, `CINZA`); listas de Estruturas e Loja com o ícone de cada estrutura, e o item escolhido fica dourado em vez de apagado (`BotaoReino.marcado` vale para qualquer botão); ícone ao lado do nome no detalhe; Exército com ícone e faixa de cor por tropa e a quantidade em dourado; minérios em número grande na Economia. Botões com cor pelo que fazem: Melhorar, Consertar, Vender e Conquistar em dourado; Coletar, Construir e Treinar em verde; Demolir, Dispensar, Cancelar a fila e Atacar em vermelho.
+- Cabeçalho: a silhueta do castelo começa depois do nome e do "Castelo nível · Território", e não passa da borda da janela.
+
 ## 3.0.63 (01/12)
 
 - **Ajustes de combate pelo painel** (Admin → Ajustes de combate; seção `combate` de `config-jogo.ts`; `ConfigJogo.combate` no mod, lido na hora de usar, sem reiniciar):

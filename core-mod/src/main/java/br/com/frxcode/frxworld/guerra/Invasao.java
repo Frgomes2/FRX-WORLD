@@ -83,6 +83,8 @@ public final class Invasao {
         boolean posicionou;
         /** Vigias no topo das torres durante a batalha (os figurantes do dia a dia saem de cena quando ela começa). */
         final List<UUID> vigias = new ArrayList<>();
+        /** Distância do "ticket" que mantém a área do reino carregada durante a batalha (0 = nenhum). */
+        int ticket;
 
         Estado(UUID reino, int forca, boolean comPremio) { this.reino = reino; this.forca = forca; this.comPremio = comPremio; }
     }
@@ -122,6 +124,7 @@ public final class Invasao {
         escolherLado(def, e, n.random.nextInt(4));   // vale se o tempo acabar sem nenhum grupo solto; o primeiro grupo solto decide o portão
         e.reserva = vai.clone();
         ATIVAS.put(def.dono, e);
+        segurarArea(n, def, e, true);
         FORA.put(atk.dono, vai);
         // o atacante chega voando, afastado, e vê o reino de cima para escolher de onde as tropas partem
         int longe = def.lote() / 2 + 34;
@@ -201,6 +204,29 @@ public final class Invasao {
             registrar(n, e, "atacante soltou " + i + " soldados em " + (int) ddx + "," + (int) ddz + " (a partir do Castelo) · portão " + lados[e.lado] + " · reserva: " + reservaTxt(e));
         }
         return i;
+    }
+
+    /** Mantém a área do reino carregada durante a batalha. */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> TICKET =
+            net.minecraft.server.level.TicketType.create("frx_batalha", java.util.Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong));
+
+    /**
+     * Segura (ou solta) a área do reino durante a batalha: todos os chunks do terreno e da faixa de fora, onde os saqueadores
+     * nascem e o atacante solta as tropas, ficam ativos mesmo longe do jogador. Sem isso, monstro e soldado a mais de 128 blocos
+     * do jogador (a distância de simulação do servidor) paravam no lugar, sem andar nem lutar: em 02/12 uma invasão ficou 10
+     * minutos travada do lado de fora do portão leste, e quem estava no Castelo não via ninguém.
+     */
+    private static void segurarArea(ServerLevel n, ReinoJogador r, Estado e, boolean segurar) {
+        try {
+            net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(new BlockPos(r.cx(), 0, r.cz()));
+            if (segurar && e.ticket == 0) {
+                e.ticket = Math.min(30, (r.lote() / 2 + 60) / 16 + 3);   // os chunks até (distância − 2) do centro ficam com monstros ativos
+                n.getChunkSource().addRegionTicket(TICKET, c, e.ticket, c);
+            } else if (!segurar && e.ticket > 0) {
+                n.getChunkSource().removeRegionTicket(TICKET, c, e.ticket, c);
+                e.ticket = 0;
+            }
+        } catch (Exception ex) { FrxWorld.LOG.warn("Guerra dos Reinos: não consegui {} a área do reino {}: {}", segurar ? "segurar" : "soltar", r.nome, ex.toString()); }
     }
 
     /** O jogador está cercando este reino agora (é o atacante da batalha em andamento)? */
@@ -564,6 +590,7 @@ public final class Invasao {
         boolean jaCaido = e.temMuralha && (r.portoesQuebrados & (1 << e.lado)) != 0;
         if (jaCaido) { e.portao = 0; e.portaoAberto = true; }
         ATIVAS.put(r.dono, e);
+        segurarArea(n, r, e, true);
         String[] lados = {"sul", "norte", "leste", "oeste"};
         avisar(n, r, "⚔ Saqueadores se aproximam pelo " + lados[e.lado] + "! Eles chegam em " + AVISO_S + " segundos." + (jaCaido ? " O portão desse lado está caído e não vai segurar ninguém!" : e.temMuralha ? " Os portões vão fechar." : ""), ChatFormatting.RED);
         registrar(n, e, "começou: força " + e.forca + ", lado " + lados[e.lado] + ", Castelo " + r.nivelCastelo() + ", tropas da casa: " + tropasTxt(r.tropas) + ", portão " + (e.temMuralha ? (jaCaido ? "já caído" : (int) e.portao + " de vida") : "sem muralha") + ", Coração " + (int) e.coracao);
@@ -813,9 +840,77 @@ public final class Invasao {
         e.coracao -= tira;
     }
 
+    /** Uma seta para o lado onde fica o ponto (x, z), vista por quem olha para {@code yaw}. */
+    private static String seta(float yaw, double dx, double dz) {
+        double rumo = Math.toDegrees(Math.atan2(-dx, dz));                 // o mesmo jeito do jogo medir o giro (0 = sul)
+        double rel = ((rumo - yaw) % 360 + 540) % 360 - 180;               // -180..180: 0 é em frente
+        String[] s = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+        return s[(int) Math.floorMod(Math.round(rel / 45.0), 8)];
+    }
+
+    private static String rumo(double dx, double dz) {
+        if (Math.abs(dz) >= 2 * Math.abs(dx)) return dz < 0 ? "norte" : "sul";
+        if (Math.abs(dx) >= 2 * Math.abs(dz)) return dx < 0 ? "oeste" : "leste";
+        return (dz < 0 ? "nord" : "sud") + (dx < 0 ? "oeste" : "este");
+    }
+
+    /**
+     * Onde está o inimigo: a cada segundo, quem está no reino vê na barra de cima dos itens quantos inimigos restam, a que
+     * distância está o mais perto e uma seta para ele; a cada 5 segundos o grupo é marcado no JourneyMap (ponto vermelho
+     * "Inimigos"), que some quando a batalha acaba. Antes não dava para saber por onde eles vinham nem onde estavam.
+     */
+    private static void guiar(ServerLevel n, ReinoJogador r, Estado e) {
+        if (e.fase == 0) return;
+        List<Mob> vivos = new ArrayList<>();
+        double sx = 0, sz = 0;
+        for (UUID id : e.mobs) if (n.getEntity(id) instanceof Mob m && m.isAlive()) { vivos.add(m); sx += m.getX(); sz += m.getZ(); }
+        double cx = vivos.isEmpty() ? 0 : sx / vivos.size(), cz = vivos.isEmpty() ? 0 : sz / vivos.size();
+        boolean marcar = e.relogio % 5 == 0;
+        String dim = n.dimension().location().toString();
+        // radar da batalha: posições a partir do centro do reino; para o atacante, "inimigos" são os soldados da casa
+        int[] atk = new int[vivos.size() * 2];
+        for (int i = 0; i < vivos.size(); i++) { atk[2 * i] = (int) Math.round(vivos.get(i).getX() - r.cx()); atk[2 * i + 1] = (int) Math.round(vivos.get(i).getZ() - r.cz()); }
+        List<int[]> casa = new ArrayList<>();
+        for (UUID id : e.soldados.keySet()) if (n.getEntity(id) instanceof Mob s && s.isAlive()) casa.add(new int[]{(int) Math.round(s.getX() - r.cx()), (int) Math.round(s.getZ() - r.cz())});
+        int[] def = new int[casa.size() * 2];
+        for (int i = 0; i < casa.size(); i++) { def[2 * i] = casa.get(i)[0]; def[2 * i + 1] = casa.get(i)[1]; }
+        int caidos = e.temMuralha && e.portaoAberto ? 1 << e.lado : 0;   // em batalha só o portão atacado abre
+        for (ServerPlayer p : n.players()) {
+            if (!GuerraReinos.noReino(p, r)) continue;
+            boolean ehAtacante = p.getUUID().equals(e.atacante);
+            net.minecraft.nbt.CompoundTag rd = new net.minecraft.nbt.CompoundTag();
+            rd.putBoolean("ativo", true);
+            rd.putInt("cx", r.cx()); rd.putInt("cz", r.cz()); rd.putInt("lote", r.lote()); rd.putInt("raio", r.raioMuralha());
+            rd.putBoolean("muralha", e.temMuralha); rd.putInt("lado", e.lado); rd.putInt("caidos", caidos);
+            rd.putIntArray("inimigos", ehAtacante ? def : atk);
+            rd.putIntArray("tropas", ehAtacante ? atk : def);
+            br.com.frxcode.frxworld.rede.Rede.CANAL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new br.com.frxcode.frxworld.rede.AbrirMenu("radar", rd));
+        }
+        if (vivos.isEmpty()) return;   // entre uma onda e outra: só o radar
+        for (ServerPlayer p : n.players()) {
+            if (!GuerraReinos.noReino(p, r) || p.getPersistentData().contains(GuerraReinos.COMANDANTE_TAG) || p.getPersistentData().contains(GuerraReinos.CERCO)) continue;
+            Mob perto = null;
+            double d2 = Double.MAX_VALUE;
+            for (Mob m : vivos) { double q = m.distanceToSqr(p); if (q < d2) { d2 = q; perto = m; } }
+            double dx = perto.getX() - p.getX(), dz = perto.getZ() - p.getZ(), dist = Math.sqrt(d2);
+            String txt = "⚔ " + vivos.size() + (vivos.size() == 1 ? " inimigo" : " inimigos") + " · o mais perto a " + Math.round(dist) + " blocos, " + rumo(dx, dz) + " " + seta(p.getYRot(), dx, dz);
+            p.displayClientMessage(Component.literal(txt).withStyle(dist < 16 ? ChatFormatting.RED : ChatFormatting.GOLD), true);
+            if (marcar) marcarNoMapa(p, cx, Terra.CHAO + 1, cz, vivos.size(), dim);
+        }
+    }
+
+    private static void marcarNoMapa(ServerPlayer p, double x, double y, double z, int quantos, String dim) {
+        net.minecraft.nbt.CompoundTag d = new net.minecraft.nbt.CompoundTag();
+        d.putString("grupo", "batalha");
+        if (quantos <= 0) d.putBoolean("remover", true);
+        else { d.putString("nome", "⚔ Inimigos (" + quantos + ")"); d.putInt("x", (int) Math.floor(x)); d.putInt("y", (int) y); d.putInt("z", (int) Math.floor(z)); d.putString("dim", dim); d.putInt("cor", 0xFF3030); }
+        br.com.frxcode.frxworld.rede.Rede.CANAL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new br.com.frxcode.frxworld.rede.AbrirMenu("marcador", d));
+    }
+
     private static void passo(ServerLevel n, ReinoJogador r, Estado e, long agora) {
         e.relogio++;
         e.coracaoNoPasso = 0;
+        try { guiar(n, r, e); } catch (Exception ex) { FrxWorld.LOG.warn("Guerra dos Reinos: guia da batalha falhou: {}", ex.toString()); }
         for (ServerPlayer p : n.players()) { if (GuerraReinos.noReino(p, r)) e.barra.addPlayer(p); else e.barra.removePlayer(p); }
         if (e.fase == 0) {
             long falta = Math.max(0, (e.proxima - agora + 999) / 1000);
@@ -949,7 +1044,9 @@ public final class Invasao {
             GuerraReinos.marcarSujo();
             redesenharMuralha(n, r, fechados(e));
             n.playSound(null, new BlockPos(g[0], Terra.CHAO + 2, g[1]), SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.HOSTILE, 2f, 0.8f);
-            avisar(n, r, e.atacante != null ? "O portão caiu! O inimigo está entrando." : "O portão caiu! Os saqueadores estão entrando.", ChatFormatting.RED);
+            String[] ladosP = {"sul", "norte", "leste", "oeste"};
+            avisar(n, r, (e.atacante != null ? "O portão " + ladosP[e.lado] + " caiu! O inimigo está entrando." : "O portão " + ladosP[e.lado] + " caiu! Os saqueadores estão entrando.")
+                    + " Eles estão marcados no seu mapa.", ChatFormatting.RED);
             registrar(n, e, "portão caiu aos " + (agora - e.comecou) / 1000 + " s de luta");
         }
         // torres: um tiro a cada 2 segundos no inimigo mais próximo; quem atira é um dos vigias do topo (eles se revezam)
@@ -1058,6 +1155,8 @@ public final class Invasao {
     /** resultado: 1 vitória, -1 derrota, 0 anulada; 2 = guerra encerrada pelo que foi feito até ali. */
     static void encerrar(ServerLevel n, ReinoJogador r, Estado e, int resultado) {
         ATIVAS.remove(e.reino);
+        if (r != null) segurarArea(n, r, e, false);
+        for (ServerPlayer p : n.getServer().getPlayerList().getPlayers()) marcarNoMapa(p, 0, 0, 0, 0, "");   // tira o ponto "Inimigos" do mapa
         if (e.atacante != null) FORA.remove(e.atacante);
         e.barra.removeAllPlayers();
         for (UUID id : e.mobs) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }

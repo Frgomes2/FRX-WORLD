@@ -35,6 +35,7 @@ public final class ClienteMenus {
             return;
         }
         if (msg.tipo().equals("reinohud")) { HudReino.receber(msg.dados()); return; }   // faixa de recursos no topo, dentro da Terra dos Reinos
+        if (msg.tipo().equals("radar")) { RadarBatalha.receber(msg.dados()); return; }   // radar da batalha, a cada segundo durante uma batalha no reino   // faixa de recursos no topo, dentro da Terra dos Reinos
         if (msg.tipo().equals("reino")) {   // Guerra dos Reinos: menu do reino ou fundação
             if (msg.dados().getBoolean("fechar")) { if (mc.screen instanceof TelaReino || mc.screen instanceof TelaFundarReino) mc.setScreen(null); return; }
             if (msg.dados().getBoolean("fundar")) { if (mc.screen instanceof TelaFundarReino t) t.atualizar(msg.dados()); else mc.setScreen(new TelaFundarReino(msg.dados())); return; }
