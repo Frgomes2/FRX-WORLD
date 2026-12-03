@@ -624,7 +624,9 @@ public class Expedicao {
         PERMITIDO.add(p.getUUID());
         try {
             RECARGA.put(p.getUUID(), System.currentTimeMillis() + 4000);
+            List<net.minecraft.world.entity.Entity> criaturas = Fenda.criaturasDe(p);   // domadas e de cajado: entram e saem com o dono
             p.teleportTo(n, d.getX() + 0.5, d.getY(), d.getZ() + 0.5, p.getYRot(), p.getXRot());
+            Fenda.levar(criaturas, n, d.getX() + 0.5, d.getY(), d.getZ() + 0.5);
             p.fallDistance = 0;
             n.sendParticles(ParticleTypes.REVERSE_PORTAL, d.getX() + 0.5, d.getY() + 1, d.getZ() + 0.5, 60, 0.4, 0.8, 0.4, 0.05);
             n.playSound(null, d, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 0.8f);
@@ -1047,8 +1049,14 @@ public class Expedicao {
 
     // ------------------------------------------------------------------ mais monstros, de todos os mods
 
-    /** Quantos monstros manter em volta de cada jogador (48 blocos). O mundo normal fica bem abaixo disso. */
-    private static final int MONSTROS_ALVO = 30, MONSTROS_RAIO = 48;
+    /**
+     * Quantos monstros manter em volta de cada jogador (48 blocos): 10 de dia na superfície, 16 de noite ou em caverna.
+     * Era 30 a qualquer hora, com 3 novos a cada 3 s, e não dava para explorar. Agora nasce 1 por vez, no máximo a cada 9 s
+     * por jogador, e mais longe (30 a 46 blocos), para a área limpa ficar limpa por um tempo.
+     */
+    private static final int MONSTROS_DIA = 10, MONSTROS_NOITE = 16, MONSTROS_RAIO = 48;
+    private static final long MONSTROS_PAUSA_MS = 9_000L;
+    private static final java.util.Map<java.util.UUID, Long> MONSTROS_PROXIMO = new java.util.HashMap<>();
     private static final java.util.Set<String> MONSTROS_FORA = java.util.Set.of("minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian",
             "minecraft:giant", "minecraft:ghast", "minecraft:shulker", "minecraft:vex", "minecraft:guardian", "minecraft:endermite", "minecraft:silverfish", "minecraft:illusioner");
     private static List<EntityType<?>> poolMonstros;
@@ -1080,16 +1088,21 @@ public class Expedicao {
         return Integer.MIN_VALUE;
     }
 
-    /** A cada 3 s: em volta de cada jogador, completa até MONSTROS_ALVO com monstros sorteados entre todos os mods (até 3 de cada vez). */
+    /** A cada 3 s: em volta de cada jogador, completa aos poucos até o alvo com monstros sorteados entre todos os mods (1 de cada vez). */
     private static void povoarMonstros(ServerLevel n) {
         List<EntityType<?>> pool = poolMonstros();
         if (pool.isEmpty()) return;
         net.minecraft.util.RandomSource r = n.random;
         for (ServerPlayer p : n.players()) {
             if (p.isSpectator() || p.isCreative()) continue;
+            long agora = System.currentTimeMillis();
+            if (agora < MONSTROS_PROXIMO.getOrDefault(p.getUUID(), 0L)) continue;
             int perto = n.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(MONSTROS_RAIO), m -> m instanceof net.minecraft.world.entity.monster.Enemy).size();
-            for (int k = 0; k < Math.min(3, MONSTROS_ALVO - perto); k++) {
-                double ang = r.nextDouble() * Math.PI * 2, d = 20 + r.nextDouble() * 20;
+            boolean escuro = !n.isDay() || p.getBlockY() < n.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 12;
+            int alvo = (int) (escuro ? br.com.frxcode.frxworld.progressao.ConfigJogo.combate("expMonstrosNoite", MONSTROS_NOITE, 0, 60) : br.com.frxcode.frxworld.progressao.ConfigJogo.combate("expMonstrosDia", MONSTROS_DIA, 0, 60));
+            for (int k = 0; k < Math.min(1, alvo - perto); k++) {
+                MONSTROS_PROXIMO.put(p.getUUID(), agora + (long) (br.com.frxcode.frxworld.progressao.ConfigJogo.combate("expPausaSeg", MONSTROS_PAUSA_MS / 1000.0, 1, 120) * 1000));
+                double ang = r.nextDouble() * Math.PI * 2, d = 30 + r.nextDouble() * 16;
                 int x = (int) Math.floor(p.getX() + Math.cos(ang) * d), z = (int) Math.floor(p.getZ() + Math.sin(ang) * d);
                 if (!dentro(x, z) || !n.hasChunkAt(new BlockPos(x, 64, z))) continue;
                 if (volta != null && volta.distSqr(new BlockPos(x, volta.getY(), z)) < 32 * 32) continue;   // a chegada fica tranquila

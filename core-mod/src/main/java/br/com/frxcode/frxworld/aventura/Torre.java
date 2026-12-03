@@ -678,9 +678,11 @@ public class Torre {
 
     private static void sair(ServerPlayer p) {
         ServerLevel n = p.server.overworld();
+        List<Entity> criaturas = Fenda.criaturasDe(p);   // domadas e de cajado saem da Torre com o dono
         if (base != null) p.teleportTo(n, base.getX() + 0.5 + porta.getStepX() * (MEIO + 3), base.getY(), base.getZ() + 0.5 + porta.getStepZ() * (MEIO + 3), porta.getOpposite().toYRot(), 0);
         else { BlockPos s = n.getSharedSpawnPos(); p.teleportTo(n, s.getX() + 0.5, s.getY(), s.getZ() + 0.5, 0, 0); }
         p.fallDistance = 0;
+        Fenda.levar(criaturas, n, p.getX(), p.getY(), p.getZ());
     }
 
     // ------------------------------------------------------------------ salas
@@ -795,7 +797,8 @@ public class Torre {
     }
 
     private static void limparSala(ServerLevel n, Corrida c) {
-        for (Entity e : n.getEntities((Entity) null, c.caixa(), e -> !(e instanceof Player))) e.discard();
+        // criatura com dono (bicho domado, Ghouling de cajado) fica: apagá-la deixava o cajado preso a uma criatura que não existe mais
+        for (Entity e : n.getEntities((Entity) null, c.caixa(), e -> !(e instanceof Player))) if (Fenda.donoDe(e) == null) e.discard();
     }
 
     private static List<ServerPlayer> membros(MinecraftServer s, Corrida c) {
@@ -982,7 +985,12 @@ public class Torre {
             montarSala(n, c);
             // o tema muda e a sala nova pode ser menor: quem estava perto da borda ficaria sem chão; todos vão para perto do centro
             BlockPos o = c.centro();
-            for (ServerPlayer p : membros(s, c)) { p.teleportTo(n, o.getX() + 0.5, AY + 1, o.getZ() + 3.5, p.getYRot(), 0); p.fallDistance = 0; }
+            for (ServerPlayer p : membros(s, c)) {
+                List<Entity> criaturas = Fenda.criaturasDe(p);   // as criaturas do jogador vão junto para o centro da sala nova
+                p.teleportTo(n, o.getX() + 0.5, AY + 1, o.getZ() + 3.5, p.getYRot(), 0);
+                p.fallDistance = 0;
+                Fenda.levar(criaturas, n, o.getX() + 0.5, AY + 1, o.getZ() + 3.5);
+            }
             for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) n.setBlock(c.centro().offset(x, 0, z), Blocks.CRYING_OBSIDIAN.defaultBlockState(), 2);
             if ((c.andar - 1) % 50 == 0)
                 for (ServerPlayer p : membros(s, c)) s.getPlayerList().broadcastSystemMessage(Component.literal("🗼 " + p.getGameProfile().getName() + " chegou ao andar " + (c.andar - 1) + " da Torre Infinita!").withStyle(ChatFormatting.LIGHT_PURPLE), false);

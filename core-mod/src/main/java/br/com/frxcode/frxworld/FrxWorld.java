@@ -75,6 +75,7 @@ public class FrxWorld {
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Temporadas());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Tesouros());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Procurados());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.habilidades.MedidorDano());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Historia());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Torre());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Ceu());

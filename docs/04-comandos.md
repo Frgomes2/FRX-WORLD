@@ -200,7 +200,10 @@ Enquanto o sistema está fechado, os comandos `/reino` só funcionam para admin.
 | `/reino visitar <reino ou dono>` | Visita outro reino |
 | `/reino atacar <reino ou dono>` | Marcha com as tropas contra outro reino (só com a guerra aberta) |
 | `/reino comandante` | Liga e desliga o modo Comandante (visão de cima do próprio reino) |
+| `/frx mapa pontos` · `/frx mapa apagarponto <nome>` | Lista os pontos globais do JourneyMap e apaga um deles pelo nome, no servidor |
+| `/dano` · `/dano zerar` | Medidor de dano da última luta: total, por segundo, o seu e o das suas invocações |
 | `/reino grito` · `/reino cura` · `/reino guarda` | Habilidades de comando do dono, em batalha (Castelo 3, 7 e 9) |
+| `/reino reunir` · `/reino defender` · `/reino avancar` · `/reino seguir` | Ordens às tropas da casa, com o próprio reino em batalha: reunir onde o dono olha, defender o Castelo, atacar à vontade, seguir o dono (as tropas perto atravessam o portão com ele). As seis ordens também têm tecla própria em Controles → FRX-WORLD |
 | `/frx reinos abrir` · `fechar` | Abre a Guerra dos Reinos para todos os jogadores · volta a só admin |
 | `/frx reinos lista` | Lista os reinos, com hexágono, Castelo e obras |
 | `/frx reinos tempo <h>` · `recursos <n>` · `nivel <n>` | Testes no próprio reino: adianta o relógio, dá recursos, define o nível de tudo |

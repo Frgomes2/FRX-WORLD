@@ -91,6 +91,8 @@ public class Populacao {
     /** Chamado a cada 2s enquanto um jogador está dentro de uma capital. */
     static void aoRedor(ServerPlayer p, Reino r) {
         ServerLevel nivel = p.serverLevel();
+        // as capitais ficam no mundo normal: no Nether (e em outras dimensões) as mesmas coordenadas não são cidade
+        if (nivel.dimension() != net.minecraft.world.level.Level.OVERWORLD) return;
         carregar(nivel);
         ChunkPos c = p.chunkPosition();
         int feitosAgora = 0;
@@ -347,6 +349,13 @@ public class Populacao {
      *   são removidos; filhotes nascidos na cidade ganham a marca "frx_nascido" e ficam;
      * - illagers (vindicators, pillagers, ravagers, evokers...) de patrulhas, saques e postos não entram; os da invasão do FRX entram.
      */
+    /** Morador ou guarda de capital fora do mundo normal (nasceu lá por engano antes da 3.0.60) some ao carregar. */
+    @SubscribeEvent
+    public void moradorForaDoMundo(net.minecraftforge.event.entity.EntityJoinLevelEvent evento) {
+        if (evento.getLevel().isClientSide() || !evento.getEntity().getTags().contains(TAG)) return;
+        if (evento.getLevel() instanceof ServerLevel n && n.dimension() != net.minecraft.world.level.Level.OVERWORLD) evento.setCanceled(true);
+    }
+
     @SubscribeEvent
     public void soMoradoresDoReino(net.minecraftforge.event.entity.EntityJoinLevelEvent evento) {
         if (evento.getLevel().isClientSide()) return;

@@ -270,6 +270,8 @@ public class Guilda {
         ex.setCustomName(Component.literal("Examinador da Guilda · Prova Rank " + ConfigJogo.nomeRank(alvo)).withStyle(ChatFormatting.GOLD));
         ex.setCustomNameVisible(true);
         ex.setPersistenceRequired();
+        // esqueleto foge de lobo por natureza: o examinador não foge das invocações de ninguém
+        ex.goalSelector.removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal);
         ex.setTarget(p);
         nivel.addFreshEntity(ex);
 
@@ -331,7 +333,11 @@ public class Guilda {
     public void soODono(LivingAttackEvent ev) {
         if (!ev.getEntity().getTags().contains(TAG)) return;
         Entity quem = ev.getSource().getEntity();
-        if (!(quem instanceof ServerPlayer p) || !p.getUUID().toString().equals(ev.getEntity().getPersistentData().getString("frx_dono"))) ev.setCanceled(true);
+        String dono = ev.getEntity().getPersistentData().getString("frx_dono");
+        // as invocações do dono da prova (sombras, golens, lobos) também contam: são o poder da classe dele
+        if (quem != null && !(quem instanceof Player) && quem.getTags().contains(br.com.frxcode.frxworld.habilidades.Habilidades.TAG_INVOCADO)
+                && quem.getPersistentData().hasUUID("frx_dono") && quem.getPersistentData().getUUID("frx_dono").toString().equals(dono)) return;
+        if (!(quem instanceof ServerPlayer p) || !p.getUUID().toString().equals(dono)) ev.setCanceled(true);
     }
 
     /** O examinador só luta com o dono da prova (não ataca moradores nem outros jogadores). */

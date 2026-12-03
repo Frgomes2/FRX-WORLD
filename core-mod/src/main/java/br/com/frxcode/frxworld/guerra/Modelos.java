@@ -431,12 +431,14 @@ public final class Modelos {
             m.p(a, h, c, f == 0 ? Blocks.SPRUCE_PLANKS : PISO[f]);
             if (Math.max(Math.abs(a), Math.abs(c)) == 2 && Math.floorMod(a + c, 2) == 0) m.p(a, h + 1, c, MURO_TOPO[f]);
         }
+        // escada por dentro, da porta ao topo (onde ficam os vigias): presa na parede norte, que ali é toda de muro
+        m.p(0, h - 2, -1, muro);
+        for (int y = 0; y <= h; y++) m.p(0, y, 0, Blocks.LADDER.defaultBlockState().setValue(net.minecraft.world.level.block.LadderBlock.FACING, Direction.SOUTH));
         if (f >= 1) {
             for (int sx = -1; sx <= 1; sx += 2) for (int sz = -1; sz <= 1; sz += 2) m.coluna(sx * 2, h + 1, h + 2, sz * 2, CERCA[Math.min(f, 1)]);
             int topo = quatroAguas(m, 0, 0, 2, h + 3, f);
             m.p(0, topo + 1, 0, estandarte(cor));
-        } else m.p(0, h + 1, 0, estandarte(cor));
-        if (f >= 3) m.p(0, h - 1, 0, pendurada(Blocks.SOUL_LANTERN));
+        } else m.p(2, h + 2, 2, estandarte(cor));
         if (f >= 4) { m.p(-2, h + 1, 0, Blocks.GOLD_BLOCK); m.p(2, h + 1, 0, Blocks.GOLD_BLOCK); }
     }
 
@@ -755,4 +757,7 @@ public final class Modelos {
 
     /** Altura (acima do chão) do ponto mais alto do modelo, para pendurar o letreiro. */
     public static int altura(Tipo t, int nivel) { return montar(t, nivel, 0).topo; }
+
+    /** Altura (a partir do chão da estrutura) do piso do topo da Torre de Arqueiros, onde ficam os vigias. */
+    public static int pisoTorre(int nivel) { return 5 + faixa(nivel) + ((nivel - 1) % 3) / 2; }
 }

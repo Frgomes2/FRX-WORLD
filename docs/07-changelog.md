@@ -6,6 +6,63 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 3.0.63 (01/12)
+
+- **Ajustes de combate pelo painel** (Admin → Ajustes de combate; seção `combate` de `config-jogo.ts`; `ConfigJogo.combate` no mod, lido na hora de usar, sem reiniciar):
+  - Terras Inexploradas: monstros de dia (10), de noite ou em caverna (16) e intervalo da reposição (9 s).
+  - Invocações: dano por nível do jogador (3%), por nível da habilidade (8%), dano do Golem (65%) e máximo de criaturas (5).
+  - Fendas: braseiro aceso (9 s), tempo do ritual (40 s), golpes no espectro (3) e multiplicador da vida mínima do chefão (1).
+  - Os valores entre parênteses são os padrões, iguais aos que estavam fixos no código.
+- Menu do reino, cores (`cliente/TelaReino.java`, `cliente/BotaoReino.java`): o fundo deixou de ser marrom e virou cinza-azulado escuro, para o dourado, o verde e o vermelho se destacarem; quadros em cinza mais claro com faixa de cor à esquerda (verde em População, vermelho em Situação militar); botões comuns em cinza-azulado com letra branca; textos secundários em cinza frio. O marrom ficou só no céu do cabeçalho.
+- Biblioteca, livro Guerra dos Reinos: portão em batalha, ordem de seguir, invasão do dia proporcional ao exército e o teto de dano no Coração.
+
+## 3.0.62 (01/12)
+
+- **Criaturas com dono na Torre e na Expedição** (`Fenda.donoDe`, `criaturasDe`, `levar`): a Torre apagava tudo que não era jogador ao limpar a sala (`Torre.limparSala`), inclusive Ghouling de cajado e bicho domado; agora quem tem dono fica, vai junto para o centro na troca de andar e sai com o dono (`Torre.sair`). Na Expedição, as criaturas a até 48 blocos acompanham o dono em toda entrada e saída (`Expedicao.teleportar`), inclusive na volta por morte.
+- **Ordem "seguir"** (`/reino seguir`, tecla "Reino: tropas, seguir você", ordem 3 em `Invasao`): as tropas da casa acompanham o dono; as que estão a até 14 blocos atravessam o portão fechado junto com ele, nos dois sentidos. Soldado que fica do lado de fora com os portões fechados, sem a ordem de seguir, volta para dentro.
+- **Invasão do dia acompanha o exército** (`Balanco.forcaAuto(castelo, vagas)`, `Invasao.onda`): a força do Castelo virou teto, e cada 6 vagas de tropa ocupadas liberam um ponto; com força abaixo do teto, cada onda traz menos saqueadores (até 35% + 65% × força ÷ teto). Antes, Castelo 12 com 1 Guerreiro em casa recebia a invasão cheia.
+- Tela de Habilidades: tecla que é botão do mouse aparece como ME, MD, MM, M4, M5... (`Teclas.curto`); o nome inteiro cortado ficava "Bot" em todos.
+- Teste automático: a força da invasão do dia.
+
+## 3.0.61 (01/12)
+
+- Menu do reino, terceira passada (`cliente/TelaReino.java`): faixa de cima mais alta (28 px acima do miolo), com céu de entardecer, estrelas, silhueta de castelo maior com janelas e bandeiras na cor do reino, escudo grande com ponta e nome em tamanho 1,8; ícone de População trocado (cabeça de jogador); "trabalhando" e "⚒ n/n livres" não se sobrepõem mais; faixa escura atrás do aviso do rank; ícones em Castelo e Comandante.
+- Guerra dos Reinos: com os portões fechados em batalha, **o dono do reino atravessa clicando num portão** (`Invasao.atravessarPortao`): sai para lutar do lado de fora e volta do mesmo jeito. O portão continua fechado para os outros. O dono recebe o aviso quando os portões fecham.
+- **Terras Inexploradas com menos monstros** (`Expedicao.povoarMonstros`): o alvo em volta de cada jogador caiu de 30 (a qualquer hora) para 10 de dia na superfície e 16 de noite ou em caverna; nasce 1 por vez, no máximo a cada 9 s por jogador (eram até 3 a cada 3 s), e a 30–46 blocos (eram 20–40).
+- Mapa: `/frx mapa apagarponto <nome>` apaga do servidor um ponto global do JourneyMap pelo nome. Ponto global apagado só no mapa do jogador volta sempre, porque fica guardado no servidor.
+
+## 3.0.60 (01/12)
+
+- **Menu do reino, segunda passada** (`cliente/TelaReino.java`, `cliente/BotaoReino.java`), a partir da crítica do Flavio (menos caixas, mais espaço, números grandes, hierarquia): moldura da janela com um fio só; recursos numa faixa única (ícone e número, com um fio mostrando o armazém); abas sem caixa, só a aberta tem corpo dourado e uma seta embaixo; quadros sem moldura (fundo escuro leve) e sem o painel escuro por trás; População e Situação militar com ícone e número em dobro, e o resto em cinza; Construções e Treino de defesa viraram linhas separadas por um fio; botões com um contorno só, "Ir para a Loja" dourado, "Iniciar treino" verde e "Sair" vermelho (`BotaoReino`: estilos destaque, verde, vermelho e aba).
+- **Tela de Habilidades**: as habilidades de invocar mostram, depois da descrição, quantas criaturas vêm, por quanto tempo, e a vida e o dano por golpe de cada uma, já com o talento de Invocação, o nível da habilidade e o nível do jogador (`Habilidades.fichaDaInvocacao`, enviada dentro da descrição). O aviso "Mais espaços: suba de rank na Guilda" não fica mais por cima de "Sua barra".
+- **Invocações do Invocador, ajuste de força** (`Habilidades.invocar`, `Talentos`). Motivo: a comparação de 01/12 deu mais de 200 de dano por segundo no papel para um Invocador nível 35, contra 50 a 60 de um Assassino nível 36.
+  - O **dano** da criatura passou para a régua das habilidades de dano: +8% por nível da habilidade (+3% depois do 10) e +3% por nível do jogador. A **vida** continua na régua antiga (+10%/+4% e +4% por nível).
+  - Golem de ferro entra com 65% do dano (o de fábrica é 15, muito acima das outras criaturas).
+  - Talentos do ramo Convocação pela metade: Elo 3%, Vínculo 3%, Legião 4% por ponto e Senhor das Hordas 20%.
+  - Limite de 5 criaturas invocadas por jogador (as sombras do Exército não contam): a mais antiga sai para a nova entrar.
+- **Medidor de dano** (`habilidades/MedidorDano.java`): `/dano` mostra a luta em andamento ou a última (dano total, por segundo, separado entre o jogador e as invocações dele, e o maior golpe); `/dano zerar` limpa. A luta fecha depois de 8 s sem dano. Conta o dano que entrou no monstro, depois da armadura, sem passar da vida que ele tinha.
+- **Fenda: criaturas com dono saem junto** (`Fenda.donoDe`, `resgatar`): bicho domado e lacaio de mod com dono (o Ghouling dos cajados de osso do Graveyard) a até 64 blocos saem com o jogador quando ele deixa a fenda, e os que sobrarem saem pelo portal quando ela fecha, em vez de serem apagados. Apagar o Ghouling deixava o cajado preso a uma criatura que não existia mais. As invocações de habilidade (`frx_invocado`) continuam sumindo.
+- **Moradores fora do mundo normal** (`reinos/Populacao.java`): morador ou guarda de capital (`frx_cidadao`) em qualquer dimensão que não seja o mundo normal é retirado ao carregar (`moradorForaDoMundo`), e `aoRedor` não povoa fora do mundo normal. Havia vários no Nether, junto a um portal; a causa da travessia não foi achada (o `NpcsReino.semPortal` já cancela a viagem pelo portal comum).
+
+## 3.0.59 (01/12)
+
+Primeira rodada de ajustes depois do teste em jogo da Guerra dos Reinos.
+
+- **Menu do reino redesenhado** (`cliente/TelaReino.java`, `cliente/BotaoReino.java`): faixa de cima com escudo na cor do reino, nome grande, silhueta de castelo e a situação (no reino, sob ataque, escudo); recursos em quadros com barra do armazém; abas com ícone (a aberta fica dourada); aba Reino em quadros (População, Situação militar, Construções, Treino de defesa); as outras abas ganharam quadros de fundo. Todos os botões do menu usam `BotaoReino` (madeira e dourado) no lugar do botão cinza. A linha da janela de guerra foi para o rodapé (antes saía da janela).
+- **Cerco com posicionamento** (`Invasao.atacar`, `soltar`, `teclaDoCerco`, `GuerraReinos.vigiarCerco`): ao atacar, o dono chega voando (modo observador, marca `frx_reino_cerco`), afastado do reino, e tem 45 s para posicionar. Olhando para o chão do lado de fora (faixa de 3 a 50 blocos da borda do terreno, dentro do hexágono; círculo verde ou vermelho), a 1ª tecla de habilidade solta o próximo grupo da reserva, a 2ª solta todas e a 3ª desce o dono ali. O primeiro grupo solto decide o portão atacado e dá início à batalha. Tropa que fica na reserva não entra em campo e volta inteira. Se o tempo acabar sem nenhum grupo, a reserva inteira entra pelo lado sorteado.
+- **Vigias da Torre de Arqueiros** (`GuerraReinos.porVigias`, `arsenalVigia`, `Modelos.torre`): 1 vigia até o nível 5, 2 até o 10, 3 acima, parados no topo; a torre ganhou escada por dentro (modelos na versão 3: tudo é redesenhado). O tiro sai do vigia da vez. Clicando num vigia, o dono entrega armadura e arco (uma peça por vigia, até a classe do Castelo) e flechas com efeito ou espectrais (estoque único das torres, 256 por vigia, uma por tiro). Arco: +15% de dano por nível de Força, e Chama põe fogo no alvo. Armadura: +2% de vida no coração da torre na guerra por ponto de armadura, até o dobro. Ninguém toma o vigia como alvo.
+- **Coração do Castelo com teto de dano** (`Invasao.ferirCoracao`): no máximo 1/60 da vida por segundo, ou seja, pelo menos 60 s para cair do cheio ao zero. No teste, 12 saqueadores tiraram 577 de 1200 em 15 s.
+- **Invocações no reino** (`Terra.intruso`, `GuerraReinos.alvoDaInvocacao`, `Invasao.lado`): sombras e invocações das habilidades passaram a entrar na Terra dos Reinos (o filtro de intrusos apagava). Só atacam o lado contrário ao do dono e entram na lista de alvos do inimigo.
+- **Teclas de ordem** (`cliente/Teclas.REINO`, ação `ORDEM`): seis teclas em Controles → FRX-WORLD, sem tecla definida de início: Grito de Guerra, Cura do Campo, Guarda Real, reunir, defender o Castelo e atacar à vontade. As três ordens também viraram comando: `/reino reunir`, `/reino defender`, `/reino avancar`, e valem do chão.
+- `/frx reinos tempo` passou a adiantar também a fila de treino.
+- **Procurados** (`aventura/Procurados.java`, `cliente/MarcadorMapa.java`): o ponto do Procurado é posto no JourneyMap pelo mod, num grupo próprio (`frxworld_procurado`), e tirado quando ele morre, o contrato expira ou o servidor para; quem entra recebe o ponto da vez ou tem o antigo retirado. O chat não traz mais as coordenadas clicáveis (o clique criava um ponto pessoal que ninguém apagava).
+- **Fenda** (`aventura/Fenda.java`): o aviso "O chefão caiu" traz o botão **[Sair agora]** no chat (roda `/portal sair`), para quem não quer esperar os 60 s. **Piso de vida do chefão de mod**: ele nunca fica abaixo do que um chefão próprio do FRX teria no mesmo rank, nível e grupo (120 de base, com os multiplicadores de `Chefes.montar`). Motivo: em 01/12 um Forgotten Guardian de fenda Rank D caiu em 10 s para 2 jogadores; chefe de mod só levava ×1,5 de vida, e os próprios levam ×6. O log passou a registrar a vida do chefão ao nascer e em quantos segundos ele caiu.
+- **Fenda: quatro desafios novos de chave** (`FendaGerador.montarDesafio`, `Fenda.prepararDesafio`, `clicarPeca`, `tickDesafio`, `golpeNoEspectro`): Relógio, Braseiros, Ritual e Espectro, além de Guardião, Altar e Escondida. Detalhes em `docs/sistemas/aventura.md`. Tudo no servidor, com blocos e criaturas do jogo.
+- Fenda: nada nasce sozinho na dimensão das fendas (`Fenda.semNaturais`). O escuro das câmaras gerava monstros comuns com o nível da posição (esqueletos Nv 3 e Nv 7 numa fenda Rank D).
+- **Prova de rank da Guilda** (`progressao/Guilda.java`): as invocações do dono da prova (sombras, golens, lobos) passaram a ferir o Examinador; antes só o golpe do próprio jogador valia. O Examinador, que é um esqueleto, não foge mais de lobo (a fuga de fábrica foi tirada dele).
+- Diário das batalhas: o retrato da guerra não mostra mais "onda"; registra cada grupo solto pelo atacante.
+- Testes automáticos: vigias por nível, escada da torre em todos os níveis, reforço e flechas, faixa do cerco.
+
 ## 3.0.58 (01/12)
 
 - Biblioteca: o livro "Guerra dos Reinos" passou a aparecer sempre, como prévia. Enquanto o sistema está fechado, a primeira página leva o aviso "Em breve"; o aviso some sozinho quando o sistema abre (`reinosAberto` em `lib/livros.ts`).

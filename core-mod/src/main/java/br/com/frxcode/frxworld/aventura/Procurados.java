@@ -112,6 +112,7 @@ public class Procurados {
             Sistema.avisar(p, "PROCURADO: " + nome, "Visto em " + b.getX() + ", " + b.getY() + ", " + b.getZ() + " (nível " + nivel + "). Recompensa: "
                     + xp() + " XP, com chance de runa e mapa do tesouro. A Guilda dá " + DURACAO_MS / 60_000 + " minutos. (/procurados)", Sistema.VERMELHO);
             anunciar(p);
+            marcar(p, false);
         }
         return true;
     }
@@ -124,11 +125,27 @@ public class Procurados {
         p.sendSystemMessage(Component.literal("☠ PROCURADO: " + nome + " (nível " + nivel + ") — recompensa " + xp() + " XP, runa e mapa. Restam " + resta + " min.")
                 .withStyle(ChatFormatting.RED));
         p.sendSystemMessage(Component.literal("   📍 ").withStyle(ChatFormatting.RED)
-                .append(Component.literal("[name:\"Procurado: " + nome + "\", x:" + pos.getX() + ", y:" + pos.getY() + ", z:" + pos.getZ() + "]").withStyle(ChatFormatting.AQUA))
-                .append(Component.literal("  visto por último ali. Clique para marcar no mapa.").withStyle(ChatFormatting.GRAY)));
+                .append(Component.literal(pos.getX() + ", " + pos.getY() + ", " + pos.getZ()).withStyle(ChatFormatting.AQUA))
+                .append(Component.literal("  visto por último ali. Já está marcado no seu mapa.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    /** Põe (ou tira) o Procurado no mapa do jogador. O ponto é do mod: some sozinho quando o contrato acaba. */
+    private static void marcar(ServerPlayer p, boolean tirar) {
+        net.minecraft.nbt.CompoundTag d = new net.minecraft.nbt.CompoundTag();
+        d.putString("grupo", "procurado");
+        if (tirar || alvo == null || pos == null) d.putBoolean("remover", true);
+        else { d.putString("nome", "Procurado: " + nome); d.putInt("x", pos.getX()); d.putInt("y", pos.getY()); d.putInt("z", pos.getZ()); }
+        br.com.frxcode.frxworld.rede.Rede.CANAL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p), new br.com.frxcode.frxworld.rede.AbrirMenu("marcador", d));
+    }
+
+    /** Quem entra no jogo recebe o Procurado da vez no mapa, ou tem o ponto antigo retirado. */
+    @SubscribeEvent
+    public void aoEntrar(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent ev) {
+        if (ev.getEntity() instanceof ServerPlayer p) marcar(p, alvo == null);
     }
 
     private static void encerrar(MinecraftServer s, boolean remover) {
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) marcar(p, true);
         if (remover && alvo != null) { Entity e = s.overworld().getEntity(alvo); if (e != null) e.discard(); }
         alvo = null;
         proxima = System.currentTimeMillis() + INTERVALO_MS;

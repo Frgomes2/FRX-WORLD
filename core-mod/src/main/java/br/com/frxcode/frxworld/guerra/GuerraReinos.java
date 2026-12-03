@@ -80,7 +80,7 @@ import java.util.UUID;
  * Admin: /frx reinos abrir|fechar|lista|tempo|recursos|nivel|apagar|redesenhar|vitrine|ir.
  */
 public class GuerraReinos {
-    public static final int ABRIR = 0, COLETAR = 1, MELHORAR = 2, ALDEAO = 3, COMPRAR = 4, VENDER = 5, DECO = 6, SAIR = 7, DISTRIBUIR = 8, ENTRAR = 9, CONVERTER = 10, CASA = 11, MOVER = 12, DEMOLIR = 13, VISITAR = 14, TREINAR = 15, CANCELAR_FILA = 16, DISPENSAR = 17, INVASAO = 18, CONSERTAR = 19, ATACAR = 20, PONTO = 21, COMANDANTE = 22;
+    public static final int ABRIR = 0, COLETAR = 1, MELHORAR = 2, ALDEAO = 3, COMPRAR = 4, VENDER = 5, DECO = 6, SAIR = 7, DISTRIBUIR = 8, ENTRAR = 9, CONVERTER = 10, CASA = 11, MOVER = 12, DEMOLIR = 13, VISITAR = 14, TREINAR = 15, CANCELAR_FILA = 16, DISPENSAR = 17, INVASAO = 18, CONSERTAR = 19, ATACAR = 20, PONTO = 21, COMANDANTE = 22, ORDEM = 23;
     private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
     private static final String PLANTA = "frx_planta", MUDANCA = "frx_mover", TAG_TXT = "frx_gr_txt";
 
@@ -108,7 +108,7 @@ public class GuerraReinos {
     }
 
     /** Versão dos modelos das estruturas: ao subir, os reinos já desenhados são redesenhados. */
-    private static final int MODELOS = 2;
+    private static final int MODELOS = 3;
     private static final Map<UUID, ReinoJogador> REINOS = new HashMap<>();
     private static boolean carregado, sujo, aberto;
     /** Reinos com alguém dentro agora, e os letreiros de cada estrutura deles. */
@@ -334,7 +334,7 @@ public class GuerraReinos {
                 case CASTELO -> "Terreno de " + r.lote() + " blocos";
                 case POSTO -> "Preço dos minérios +" + Math.round((Balanco.bonusPosto(e.nivel) - 1) * 100) + "%";
                 case CABANA -> "+1 construtor";
-                case TORRE -> "Alcance " + (int) Balanco.alcanceTorre(Math.max(1, e.nivel)) + " blocos · dano " + Balanco.numero(Balanco.danoTorre(Math.max(1, e.nivel))) + " a cada 2 s";
+                case TORRE -> "Alcance " + (int) Balanco.alcanceTorre(Math.max(1, e.nivel)) + " blocos · dano " + Balanco.numero(Balanco.danoTorre(Math.max(1, e.nivel))) + " a cada 2 s · " + Math.max(1, vigiasDaTorre(e)) + " vigia(s) no topo";
                 case MURALHA -> r.portoesCaidos() > 0 ? "§c" + r.portoesCaidos() + (r.portoesCaidos() == 1 ? " portão caído" : " portões caídos") + ": não seguram ninguém até o conserto"
                         : "Portões com " + (int) Balanco.vidaPortao(Math.max(1, e.nivel)) + " de vida";
                 case QUARTEL -> "Treina soldados · força das tropas: nível " + Math.max(1, e.nivel);
@@ -442,6 +442,7 @@ public class GuerraReinos {
         ReinoJogador r = de(p);
         int aba = (int) (a.valor() >> 32), arg = (int) (a.valor() & 0xFFFFFFFFL);
         if (a.acao() == ABRIR) { abrir(p, arg, 0, "", true); return; }
+        if (a.acao() == ORDEM) { if (r != null && Terra.aqui(p.level())) ordemTecla(p, r, arg); return; }   // teclas de ordem (Controles → FRX-WORLD)
         if (r == null) { fundacao(p, ""); return; }
         long agora = System.currentTimeMillis();
         r.atualizar(agora);
@@ -1150,6 +1151,55 @@ public class GuerraReinos {
     }
 
     static final String CAIDO = "frx_reino_caido";
+    /** Atacante voando sobre o reino inimigo para posicionar as tropas; o valor é o modo de jogo a devolver. */
+    static final String CERCO = "frx_reino_cerco";
+
+    static void entrarCerco(ServerPlayer p) {
+        if (!p.getPersistentData().contains(CERCO)) p.getPersistentData().putInt(CERCO, p.gameMode.getGameModeForPlayer().getId());
+        p.stopRiding();
+        p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+    }
+
+    static void sairCerco(ServerPlayer p) {
+        if (!p.getPersistentData().contains(CERCO)) return;
+        net.minecraft.world.level.GameType modo = net.minecraft.world.level.GameType.byId(p.getPersistentData().getInt(CERCO));
+        p.getPersistentData().remove(CERCO);
+        p.setGameMode(modo == net.minecraft.world.level.GameType.SPECTATOR ? net.minecraft.world.level.GameType.SURVIVAL : modo);
+    }
+
+    /**
+     * Uma vez por segundo: quem voa sobre um cerco fica na área do reino atacado, vê a ajuda e um círculo no chão onde olha
+     * (verde: dá para soltar tropas ali). Se a batalha acabou ou ele saiu dali, volta ao modo normal e ao próprio reino.
+     */
+    private static void vigiarCerco(MinecraftServer s) {
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            if (!p.getPersistentData().contains(CERCO)) continue;
+            ReinoJogador def = Terra.aqui(p.level()) ? noHex(Hex.em(p.getX(), p.getZ())) : null;
+            if (def == null || !Invasao.cercando(p.getUUID(), def)) {
+                sairCerco(p);
+                ReinoJogador meu = de(p);
+                if (Terra.aqui(p.level()) && meu != null) Terra.levar(p, meu);
+                continue;
+            }
+            ServerLevel n = (ServerLevel) p.level();
+            double meio = def.lote() / 2.0 + 60;
+            double x = Math.max(def.cx() - meio, Math.min(def.cx() + meio, p.getX())), z = Math.max(def.cz() - meio, Math.min(def.cz() + meio, p.getZ()));
+            double y = Math.max(Terra.CHAO + 4, Math.min(Terra.CHAO + 90, p.getY()));
+            double longe = Math.hypot(x - def.cx(), z - def.cz());
+            if (longe > 190) { x = def.cx() + (x - def.cx()) * 190 / longe; z = def.cz() + (z - def.cz()) * 190 / longe; }   // não sai do hexágono do reino atacado
+            if (x != p.getX() || y != p.getY() || z != p.getZ()) p.teleportTo(n, x, y, z, p.getYRot(), p.getXRot());
+            p.displayClientMessage(Component.literal(Invasao.dicaDoCerco(def)).withStyle(ChatFormatting.YELLOW), true);
+            BlockPos c = mira(p, 220);
+            if (c == null) continue;
+            boolean serve = Invasao.pontoDeCerco(def, c.getX() + 0.5, c.getZ() + 0.5);
+            DustParticleOptions cor = new DustParticleOptions(serve ? new Vector3f(0.2f, 1f, 0.3f) : new Vector3f(1f, 0.2f, 0.2f), 3f);
+            for (int a = 0; a < 16; a++) {
+                double ang = a * Math.PI / 8;
+                n.sendParticles(p, cor, true, c.getX() + 0.5 + Math.cos(ang) * 4, c.getY() + 1.3, c.getZ() + 0.5 + Math.sin(ang) * 4, 1, 0, 0, 0, 0);
+            }
+            n.sendParticles(p, cor, true, c.getX() + 0.5, c.getY() + 1.3, c.getZ() + 0.5, 3, 0.2, 0, 0.2, 0);
+        }
+    }
 
     /** Quem caiu numa invasão volta ao normal quando ela acaba (ou se ele sair, cair a conexão, o servidor reiniciar). */
     private static void levantarCaidos(MinecraftServer s) {
@@ -1173,6 +1223,12 @@ public class GuerraReinos {
      * não está no modo Comandante (aí a tecla é a habilidade de sempre do personagem).
      */
     public static boolean ordemDoComandante(ServerPlayer p, int tecla) {
+        if (p.getPersistentData().contains(CERCO)) {   // atacante voando sobre o reino inimigo: as teclas posicionam as tropas
+            ReinoJogador def = Terra.aqui(p.level()) ? noHex(Hex.em(p.getX(), p.getZ())) : null;
+            String msg = def == null ? null : Invasao.teclaDoCerco((ServerLevel) p.level(), p, def, tecla, mira(p, 220));
+            if (msg != null) p.displayClientMessage(Component.literal(msg).withStyle(ChatFormatting.GOLD), true);
+            return true;
+        }
         if (!p.getPersistentData().contains(COMANDANTE_TAG)) return false;
         ReinoJogador r = de(p);
         int[] pend = PENDENTE.get(p.getUUID());
@@ -1268,6 +1324,137 @@ public class GuerraReinos {
             net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
     private static final String TAG_TROPA = "frx_tropa_";
 
+    // ------------------------------------------------------------------ vigias da Torre de Arqueiros
+
+    static final String TAG_VIGIA = "frx_gr_vigia";
+    private static final int[][] CANTO_VIGIA = {{-1, -1}, {1, 1}, {1, -1}};
+
+    /** Vigias no topo de uma Torre de Arqueiros de pé: 1 até o nível 5, 2 até o 10, 3 acima disso. */
+    static int vigiasDaTorre(Estrutura e) { return e.tipo != Tipo.TORRE || e.nivel <= 0 || e.emObra() || e.danificada ? 0 : e.nivel <= 5 ? 1 : e.nivel <= 10 ? 2 : 3; }
+    static int vigias(ReinoJogador r) { int t = 0; for (Estrutura e : r.estruturas) t += vigiasDaTorre(e); return t; }
+    /** Número (no reino) do primeiro vigia da torre: é a posição dele na fila de quem recebe as peças do dono. */
+    static int primeiroVigia(ReinoJogador r, Estrutura torre) { int t = 0; for (Estrutura e : r.estruturas) { if (e == torre) return t; t += vigiasDaTorre(e); } return t; }
+    /** Peças que o dono deu aos vigias: 0 capacete, 1 peitoral, 2 calça, 3 bota, 4 arco, 5 flechas (estoque de todas as torres). */
+    private static ListTag pecasVigia(ReinoJogador r, int peca) { return r.arsenal.getList("v_" + peca, Tag.TAG_COMPOUND); }
+    /** Onde o vigia número {@code k} da torre fica: {x, y dos pés, z}. */
+    static double[] postoDoVigia(Estrutura torre, int k) {
+        int[] c = CANTO_VIGIA[Math.floorMod(k, CANTO_VIGIA.length)];
+        return new double[]{torre.x + c[0] + 0.5, Terra.CHAO + 2 + Modelos.pisoTorre(torre.nivel), torre.z + c[1] + 0.5};
+    }
+
+    private static ItemStack pecaDoVigia(ReinoJogador r, int vigia, int peca) {
+        ListTag l = pecasVigia(r, peca);
+        if (vigia < 0 || vigia >= l.size()) return ItemStack.EMPTY;
+        ItemStack st = ItemStack.of(l.getCompound(vigia));
+        return st.isEmpty() || rankDoItem(st) > rankDoCastelo(r.nivelCastelo()) ? ItemStack.EMPTY : st;
+    }
+
+    /** Quanto o arco que o dono deu ao vigia aumenta o tiro: 15% por nível de Força. Sem arco do dono, 1. */
+    static double bonusArco(ReinoJogador r, int vigia) {
+        ItemStack arco = pecaDoVigia(r, vigia, 4);
+        return arco.isEmpty() ? 1 : 1 + 0.15 * net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.POWER_ARROWS, arco);
+    }
+    static boolean arcoComChama(ReinoJogador r, int vigia) {
+        ItemStack arco = pecaDoVigia(r, vigia, 4);
+        return !arco.isEmpty() && net.minecraft.world.item.enchantment.EnchantmentHelper.getItemEnchantmentLevel(net.minecraft.world.item.enchantment.Enchantments.FLAMING_ARROWS, arco) > 0;
+    }
+    /** A armadura que o dono deu aos vigias reforça o coração da torre na guerra: 2% por ponto de armadura, até o dobro. */
+    static double reforcoTorre(ReinoJogador r, Estrutura torre) {
+        int pontos = 0, g0 = primeiroVigia(r, torre);
+        for (int k = 0; k < vigiasDaTorre(torre); k++) for (int i = 0; i < 4; i++)
+            if (pecaDoVigia(r, g0 + k, i).getItem() instanceof net.minecraft.world.item.ArmorItem a) pontos += a.getDefense();
+        return 1 + Math.min(1.0, 0.02 * pontos);
+    }
+    /** Tira uma flecha do estoque das torres (ou devolve vazio se não há): o tiro leva o efeito dela. */
+    static ItemStack gastarFlecha(ReinoJogador r) {
+        ListTag l = pecasVigia(r, 5);
+        if (l.isEmpty()) return ItemStack.EMPTY;
+        ItemStack pilha = ItemStack.of(l.getCompound(0));
+        if (pilha.isEmpty()) { l.remove(0); r.arsenal.put("v_5", l); sujo = true; return ItemStack.EMPTY; }
+        ItemStack uma = pilha.split(1);
+        if (pilha.isEmpty()) l.remove(0); else l.set(0, pilha.save(new CompoundTag()));
+        r.arsenal.put("v_5", l);
+        sujo = true;
+        return uma;
+    }
+    private static int flechas(ReinoJogador r) { int t = 0; for (Tag x : pecasVigia(r, 5)) t += ItemStack.of((CompoundTag) x).getCount(); return t; }
+
+    /** Põe os vigias no topo das torres do reino (figurantes parados, com o equipamento que o dono deu). Devolve quem foi criado. */
+    static List<UUID> porVigias(ServerLevel n, ReinoJogador r) {
+        List<UUID> l = new ArrayList<>();
+        int g = 0;
+        for (Estrutura e : r.estruturas) for (int k = 0, q = vigiasDaTorre(e); k < q; k++, g++) {
+            double[] onde = postoDoVigia(e, k);
+            net.minecraft.world.entity.Mob v = soldado(n, Balanco.Tropa.ARQUEIRO, r.nivelCastelo(), (int) Math.floor(onde[0]), (int) Math.floor(onde[2]));
+            if (v == null) continue;
+            for (int i = 0; i < 5; i++) { ItemStack st = pecaDoVigia(r, g, i); if (!st.isEmpty()) v.setItemSlot(i < 4 ? PECAS[i] : net.minecraft.world.entity.EquipmentSlot.MAINHAND, st); }
+            v.setNoAi(true);
+            v.setInvulnerable(true);
+            v.setPersistenceRequired();
+            v.setCustomName(Component.literal("Vigia"));
+            v.addTag(Terra.TAG); v.addTag(TAG_VIGIA);
+            v.getPersistentData().putInt("frx_torre", e.id);
+            v.getPersistentData().putInt("frx_vigia", k);
+            v.moveTo(onde[0], onde[1], onde[2], k * 120f, 0);
+            MOBS_VIVOS.add(v.getUUID());
+            n.addFreshEntity(v);
+            l.add(v.getUUID());
+        }
+        return l;
+    }
+
+    /**
+     * Clique num vigia da torre: armadura e arco vestem um vigia cada (até a classe do Castelo); flechas com efeito e
+     * espectrais vão para o estoque que todas as torres gastam, uma por tiro. Agachado e de mão vazia, o dono recolhe tudo.
+     */
+    private static void arsenalVigia(ServerPlayer p, ReinoJogador r) {
+        if (Invasao.ativa(r.dono) || Invasao.atacando(r.dono)) { aviso(p, "Não dá para trocar o equipamento dos vigias no meio de uma batalha.", false); return; }
+        ItemStack mao = p.getMainHandItem();
+        ServerLevel n = (ServerLevel) p.level();
+        String[] nomes = {"capacete", "peitoral", "calça", "bota", "arco"};
+        String[] letra = {"F", "E", "D", "C", "B", "A", "S"};
+        int total = vigias(r), rankItem = rankDoItem(mao), rankReino = rankDoCastelo(r.nivelCastelo());
+        boolean armadura = mao.getItem() instanceof net.minecraft.world.item.ArmorItem pa && pa.getEquipmentSlot().getType() == net.minecraft.world.entity.EquipmentSlot.Type.ARMOR;
+        boolean arco = mao.getItem() instanceof net.minecraft.world.item.BowItem;
+        boolean flecha = mao.is(Items.TIPPED_ARROW) || mao.is(Items.SPECTRAL_ARROW);
+        if ((armadura || arco) && rankItem > rankReino) {
+            aviso(p, mao.getHoverName().getString() + " é rank " + letra[rankItem] + ". Com o Castelo nível " + r.nivelCastelo() + " os vigias usam até o rank " + letra[rankReino] + ".", false);
+            return;
+        }
+        if (armadura || arco) {
+            int i = armadura ? 3 - ((net.minecraft.world.item.ArmorItem) mao.getItem()).getEquipmentSlot().getIndex() : 4;
+            ListTag l = pecasVigia(r, i);
+            if (l.size() >= total) { aviso(p, "Você tem " + total + " vigia(s) e já deu " + l.size() + " " + nomes[i] + "(s). Cada peça veste um vigia só.", false); return; }
+            ItemStack nova = mao.split(1);
+            l.add(nova.save(new CompoundTag()));
+            r.arsenal.put("v_" + i, l);
+            sujo = true;
+            tirarMoradores(n, r.dono);
+            p.playNotifySound(SoundEvents.ARMOR_EQUIP_IRON, SoundSource.PLAYERS, 1f, 1f);
+            aviso(p, nova.getHoverName().getString() + " entregue: " + l.size() + " de " + total + " vigia(s) com " + nomes[i] + " seu. " + (arco ? "Cada nível de Força dá +15% de dano ao tiro; Chama põe fogo no alvo." : "A armadura dos vigias reforça o coração da torre na guerra (2% por ponto de armadura)."), true);
+        } else if (flecha) {
+            int tem = flechas(r), cabe = total * 256 - tem;
+            if (cabe <= 0) { aviso(p, "O estoque de flechas das torres está cheio (" + tem + ").", false); return; }
+            ItemStack vai = mao.split(Math.min(mao.getCount(), cabe));
+            ListTag l = pecasVigia(r, 5);
+            l.add(vai.save(new CompoundTag()));
+            r.arsenal.put("v_5", l);
+            sujo = true;
+            p.playNotifySound(SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 1f, 1f);
+            aviso(p, vai.getCount() + "× " + vai.getHoverName().getString() + " no estoque das torres (" + (tem + vai.getCount()) + " ao todo). Cada tiro gasta uma e leva o efeito dela.", true);
+        } else if (mao.is(Items.ARROW)) {
+            aviso(p, "Flecha comum não muda nada: as torres já atiram sem gastar. Entregue flechas com efeito (de poção) ou espectrais.", false);
+        } else if (mao.isEmpty() && p.isShiftKeyDown()) {
+            int voltou = 0;
+            for (int i = 0; i < 6; i++) {
+                for (Tag x : pecasVigia(r, i)) { ItemStack st = ItemStack.of((CompoundTag) x); if (!st.isEmpty()) { voltou += st.getCount(); if (!p.getInventory().add(st)) p.drop(st, false); } }
+                r.arsenal.remove("v_" + i);
+            }
+            if (voltou > 0) { sujo = true; tirarMoradores(n, r.dono); }
+            aviso(p, voltou > 0 ? "Você recolheu " + voltou + " item(ns) dos vigias." : "Os vigias não têm nada seu.", voltou > 0);
+        } else aviso(p, "Vigia: entregue armadura ou arco de rank até " + letra[rankReino] + " (uma peça por vigia; você tem " + total + "), ou flechas com efeito e espectrais (estoque: " + flechas(r) + "). Agachado e de mão vazia, você recolhe tudo.", true);
+    }
+
     private static ListTag pecas(ReinoJogador r, Balanco.Tropa t, int peca) { return r.arsenal.getList("t" + t.ordinal() + "_" + peca, Tag.TAG_COMPOUND); }
 
     /**
@@ -1294,6 +1481,7 @@ public class GuerraReinos {
     private static void arsenal(ServerPlayer p, net.minecraft.world.entity.Entity alvo) {
         ReinoJogador r = de(p);
         if (r == null || noHex(Hex.em(alvo.getX(), alvo.getZ())) != r) return;
+        if (alvo.getTags().contains(TAG_VIGIA)) { arsenalVigia(p, r); return; }
         Balanco.Tropa t = null;
         for (String tag : alvo.getTags()) if (tag.startsWith(TAG_TROPA)) { try { t = Balanco.Tropa.values()[Integer.parseInt(tag.substring(TAG_TROPA.length()))]; } catch (Exception ignorado) { } }
         if (t == null) return;
@@ -1368,6 +1556,20 @@ public class GuerraReinos {
         if (ev.getLevel() instanceof ServerLevel n && Terra.aqui(n) && ev.getSpawnType() != MobSpawnType.COMMAND) ev.setSpawnCancelled(true);
     }
 
+    /**
+     * Invocação de jogador na Terra dos Reinos só ataca o lado contrário ao do dono: quem defende ataca os invasores,
+     * quem ataca vai nos soldados do reino. Aldeões, tropas do próprio lado e figurantes ficam fora.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void alvoDaInvocacao(net.minecraftforge.event.entity.living.LivingChangeTargetEvent ev) {
+        net.minecraft.world.entity.LivingEntity alvo = ev.getNewTarget();
+        if (alvo == null || ev.getEntity().level().isClientSide || !Terra.aqui(ev.getEntity().level())) return;
+        if (alvo.getTags().contains(TAG_VIGIA)) { ev.setCanceled(true); return; }   // ninguém persegue o vigia no topo da torre
+        if (!ev.getEntity().getTags().contains(br.com.frxcode.frxworld.habilidades.Habilidades.TAG_INVOCADO) || !alvo.getTags().contains(Terra.TAG)) return;
+        boolean atacando = ev.getEntity().getPersistentData().hasUUID("frx_dono") && Invasao.atacando(ev.getEntity().getPersistentData().getUUID("frx_dono"));
+        if (!alvo.getTags().contains(atacando ? Invasao.TAG_SOLDADO : Invasao.TAG_INIMIGO)) ev.setCanceled(true);
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void semIntrusos(EntityJoinLevelEvent ev) {
         if (!ev.getLevel().isClientSide() && Terra.aqui(ev.getLevel()) && Terra.intruso(ev.getEntity())) ev.setCanceled(true);
@@ -1380,6 +1582,11 @@ public class GuerraReinos {
     public void aoClicarBloco(PlayerInteractEvent.RightClickBlock ev) {
         if (!(ev.getEntity() instanceof ServerPlayer p) || !Terra.aqui(p.level())) return;
         BlockPos pos = ev.getPos();
+        ReinoJogador aqui = noHex(Hex.em(pos.getX(), pos.getZ()));
+        if (aqui != null && Invasao.lutando(aqui.dono)) {   // portão fechado em batalha: o dono atravessa
+            boolean portao = ev.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND ? Invasao.atravessarPortao((ServerLevel) p.level(), p, aqui, pos) : false;
+            if (portao) { ev.setCanceled(true); ev.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS); return; }
+        }
         ItemStack item = ev.getItemStack();
         Tipo t = planta(item);
         if (t != null) {
@@ -1460,7 +1667,7 @@ public class GuerraReinos {
                 r.ultimoAcesso = agora;
                 if (seg >= Ajustes.autoMinutos * 60 && diaDeSemana() && !r.autoDia.equals(diaDeHoje()) && r.nivelCastelo() >= Ajustes.autoCastelo && !Invasao.ativa(r.dono)) {
                     EM_CASA.put(r.dono, 0);
-                    Invasao.iniciar(n, r, Balanco.forcaAuto(r.nivelCastelo()), false, true);
+                    Invasao.iniciar(n, r, Balanco.forcaAuto(r.nivelCastelo(), r.espacoTropas()), false, true);
                 }
             } else EM_CASA.remove(p.getUUID());
             Tipo pl = planta(p.getMainHandItem());
@@ -1468,6 +1675,7 @@ public class GuerraReinos {
         }
         levantarCaidos(s);
         vigiarComandantes(s);
+        vigiarCerco(s);
         for (ServerPlayer p : s.getPlayerList().getPlayers()) if (!Terra.aqui(p.level()) || !Terra.dentro(p)) Heroi.limpar(p);
         if (t % 200 == 0) lerAjustes();
         if (t % 1200 == 0) renderPontos();
@@ -1705,7 +1913,8 @@ public class GuerraReinos {
         StringBuilder sig = new StringBuilder().append('q').append(r.nivelQuartel()).append(';');
         for (Object[] q : quer) { Estrutura e = (Estrutura) q[2]; sig.append(q[0]).append('@').append(e.id).append(':').append(e.x).append(',').append(e.z).append(';'); }
         List<UUID> atuais = MORADORES.get(r.dono);
-        boolean inteiros = atuais != null && atuais.size() == quer.size();
+        for (Estrutura e : r.estruturas) if (vigiasDaTorre(e) > 0) sig.append("vigia@").append(e.id).append(':').append(e.x).append(',').append(e.z).append('n').append(e.nivel).append(';');
+        boolean inteiros = atuais != null && atuais.size() == quer.size() + vigias(r);
         if (inteiros) for (UUID id : atuais) if (n.getEntity(id) == null) { inteiros = false; break; }
         if (inteiros && sig.toString().equals(MORADORES_SIG.get(r.dono))) {
             for (UUID id : atuais) {   // quem se afastou demais volta para perto do trabalho
@@ -1743,6 +1952,7 @@ public class GuerraReinos {
             n.addFreshEntity(v);
             novos.add(v.getUUID());
         }
+        novos.addAll(porVigias(n, r));
         MORADORES.put(r.dono, novos);
         MORADORES_SIG.put(r.dono, sig.toString());
     }
@@ -1904,6 +2114,10 @@ public class GuerraReinos {
                 .then(Commands.literal("grito").executes(c -> comando(c.getSource(), 0)))
                 .then(Commands.literal("cura").executes(c -> comando(c.getSource(), 1)))
                 .then(Commands.literal("guarda").executes(c -> comando(c.getSource(), 2)))
+                .then(Commands.literal("reunir").executes(c -> comando(c.getSource(), 3)))
+                .then(Commands.literal("defender").executes(c -> comando(c.getSource(), 4)))
+                .then(Commands.literal("avancar").executes(c -> comando(c.getSource(), 5)))
+                .then(Commands.literal("seguir").executes(c -> comando(c.getSource(), 6)))
                 .then(Commands.literal("atacar").then(Commands.argument("reino", StringArgumentType.greedyString()).executes(c -> {
                     ServerPlayer p = c.getSource().getPlayerOrException();
                     if (!liberado(p)) { aviso(p, "A Guerra dos Reinos ainda está em construção. Em breve!", false); return 0; }
@@ -1934,6 +2148,7 @@ public class GuerraReinos {
                     long ms = IntegerArgumentType.getInteger(c, "horas") * 3_600_000L;
                     r.calculado -= ms;
                     for (Estrutura e : r.estruturas) if (e.emObra()) { e.obraFim -= ms; e.obraInicio -= ms; }
+                    if (r.treinoFim > 0) r.treinoFim -= ms;   // a fila de treino anda junto
                     sujo = true;
                     c.getSource().sendSuccess(() -> Component.literal("O reino de " + r.nome + " avançou " + IntegerArgumentType.getInteger(c, "horas") + " hora(s)."), false);
                     return 1;
@@ -1975,9 +2190,9 @@ public class GuerraReinos {
                     ServerLevel n = Terra.mundo(c.getSource().getServer());
                     if (r == null || n == null) return 0;
                     r.autoDia = "";
-                    String trava = Invasao.iniciar(n, r, Balanco.forcaAuto(r.nivelCastelo()), false, true);
+                    String trava = Invasao.iniciar(n, r, Balanco.forcaAuto(r.nivelCastelo(), r.espacoTropas()), false, true);
                     if (trava != null) { c.getSource().sendFailure(Component.literal(trava)); return 0; }
-                    c.getSource().sendSuccess(() -> Component.literal("Invasão automática do dia chamada agora no reino de " + r.nome + " (força " + Balanco.forcaAuto(r.nivelCastelo()) + ", vale prestígio)."), false);
+                    c.getSource().sendSuccess(() -> Component.literal("Invasão automática do dia chamada agora no reino de " + r.nome + " (força " + Balanco.forcaAuto(r.nivelCastelo(), r.espacoTropas()) + ", vale prestígio)."), false);
                     return 1;
                 }))
                 .then(Commands.literal("vitrine").executes(c -> {
@@ -2037,9 +2252,33 @@ public class GuerraReinos {
         ServerPlayer p = src.getPlayerOrException();
         ReinoJogador r = de(p);
         if (r == null) { aviso(p, "Você ainda não tem um reino.", false); return 0; }
-        String res = Invasao.habilidade(p, qual, r.nivelCastelo());
-        if (res != null) p.displayClientMessage(Component.literal(res).withStyle(res.startsWith("✦") ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
+        ordemTecla(p, r, qual);
         return 1;
+    }
+
+    /**
+     * Ordem dada por tecla própria ou por comando digitado, do chão ou de cima. 0 Grito de Guerra, 1 Cura do Campo,
+     * 2 Guarda Real (habilidades de comando); 3 reunir as tropas onde o dono olha, 4 defender o Castelo, 5 atacar à vontade
+     * e 6 seguir o dono (ordens às tropas da casa, só quando o próprio reino está em batalha).
+     */
+    private static void ordemTecla(ServerPlayer p, ReinoJogador r, int qual) {
+        if (qual >= 0 && qual <= 2) {
+            String res = Invasao.habilidade(p, qual, r.nivelCastelo());
+            if (res != null) p.displayClientMessage(Component.literal(res).withStyle(res.startsWith("✦") ? ChatFormatting.GOLD : ChatFormatting.GRAY), true);
+            return;
+        }
+        if (qual < 3 || qual > 6) return;
+        if (!Invasao.lutando(r.dono) || !noReino(p, r)) { p.displayClientMessage(Component.literal("As ordens às tropas valem quando o seu reino está em batalha e você está nele.").withStyle(ChatFormatting.GRAY), true); return; }
+        if (qual == 3) {
+            net.minecraft.world.phys.HitResult alvo = p.pick(160, 1f, false);
+            double x = alvo.getLocation().x, z = alvo.getLocation().z;
+            if (alvo.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK || !r.noLote((int) Math.floor(x), (int) Math.floor(z))) { p.displayClientMessage(Component.literal("Olhe para um ponto do chão do seu reino.").withStyle(ChatFormatting.GRAY), true); return; }
+            Invasao.ordenar(r.dono, 1, x, z);
+            ((ServerLevel) p.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, x, Terra.CHAO + 1.5, z, 30, 1.2, 0.6, 1.2, 0);
+            p.displayClientMessage(Component.literal("⚑ Tropas: reunir no ponto marcado.").withStyle(ChatFormatting.GOLD), true);
+        } else if (qual == 4) { Invasao.ordenar(r.dono, 2, 0, 0); p.displayClientMessage(Component.literal("⚑ Tropas: defender o Castelo.").withStyle(ChatFormatting.GOLD), true); }
+        else if (qual == 6) { Invasao.ordenar(r.dono, 3, 0, 0); p.displayClientMessage(Component.literal("⚑ Tropas: seguir você. Elas atravessam o portão junto quando estão perto.").withStyle(ChatFormatting.GOLD), true); }
+        else { Invasao.ordenar(r.dono, 0, 0, 0); p.displayClientMessage(Component.literal("⚑ Tropas: atacar à vontade.").withStyle(ChatFormatting.GOLD), true); }
     }
 
     /** Reino de treino, sem dono de verdade, para testar a guerra sem precisar de outro jogador. */

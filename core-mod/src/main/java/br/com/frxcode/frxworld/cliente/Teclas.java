@@ -37,6 +37,16 @@ public final class Teclas {
     public static final KeyMapping ALVO_SOMBRAS = new KeyMapping("key.frxworld.alvo_sombras", KeyConflictContext.IN_GAME, InputConstants.Type.MOUSE,
             GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORIA);
 
+    /**
+     * Guerra dos Reinos: uma tecla para cada ordem, sem tecla definida de início (o jogador escolhe em Controles).
+     * Ordem: Grito de Guerra, Cura do Campo, Guarda Real, reunir as tropas, defender o Castelo, atacar à vontade.
+     */
+    public static final KeyMapping[] REINO = {
+            tecla("reino_grito", InputConstants.UNKNOWN.getValue()), tecla("reino_cura", InputConstants.UNKNOWN.getValue()), tecla("reino_guarda", InputConstants.UNKNOWN.getValue()),
+            tecla("reino_reunir", InputConstants.UNKNOWN.getValue()), tecla("reino_defender", InputConstants.UNKNOWN.getValue()), tecla("reino_avancar", InputConstants.UNKNOWN.getValue()),
+            tecla("reino_seguir", InputConstants.UNKNOWN.getValue())
+    };
+
     private Teclas() {}
 
     private static KeyMapping tecla(String nome, int codigo) {
@@ -50,6 +60,11 @@ public final class Teclas {
         for (int i = 0; i < BARRA.length; i++) {
             while (BARRA[i].consumeClick()) {
                 if (mc.screen == null) Rede.CANAL.sendToServer(new AcaoHabilidade(AcaoHabilidade.USAR, i, ""));
+            }
+        }
+        for (int i = 0; i < REINO.length; i++) {
+            while (REINO[i].consumeClick()) {
+                if (mc.screen == null) Rede.CANAL.sendToServer(new br.com.frxcode.frxworld.rede.AcaoMenu("reino", 0, br.com.frxcode.frxworld.guerra.GuerraReinos.ORDEM, i));
             }
         }
         while (DESPERTAR.consumeClick()) {
@@ -82,14 +97,25 @@ public final class Teclas {
         }
     }
 
-    public static String rotuloDespertar() {
-        String s = DESPERTAR.getTranslatedKeyMessage().getString();
-        return s.length() > 3 ? s.substring(0, 3) : s;
+    public static String rotuloDespertar() { return curto(DESPERTAR, 3); }
+
+    /**
+     * Nome curto da tecla para caber num botão pequeno. Botão do mouse vira "ME", "MD", "MM" (esquerdo, direito, meio)
+     * ou "M4", "M5"...: o nome inteiro ("Botão 4") cortado ficava "Bot" em todos. Tecla sem atribuição vira "—".
+     */
+    public static String curto(KeyMapping k, int maximo) {
+        InputConstants.Key tecla = k.getKey();
+        if (tecla == InputConstants.UNKNOWN) return "—";
+        if (tecla.getType() == InputConstants.Type.MOUSE) {
+            int n = tecla.getValue();
+            return n == 0 ? "ME" : n == 1 ? "MD" : n == 2 ? "MM" : "M" + (n + 1);
+        }
+        String s = k.getTranslatedKeyMessage().getString();
+        return s.length() > maximo ? s.substring(0, maximo) : s;
     }
 
     /** Rótulo curto da tecla atual (ex.: "R"). */
     public static String rotulo(int espaco) {
-        String s = BARRA[espaco].getTranslatedKeyMessage().getString();
-        return s.length() > 3 ? s.substring(0, 3) : s;
+        return curto(BARRA[espaco], 3);
     }
 }

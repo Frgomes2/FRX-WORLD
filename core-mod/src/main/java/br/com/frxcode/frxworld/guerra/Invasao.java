@@ -76,6 +76,13 @@ public final class Invasao {
         final Map<UUID, Integer> soldados = new HashMap<>();
         final ServerBossEvent barra = new ServerBossEvent(Component.literal("Invasão"), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
         int relogio;
+        /** Quanto o Coração do Castelo já perdeu neste segundo (há um teto, para dar tempo de reagir). */
+        double coracaoNoPasso;
+        /** Guerra: tropas do atacante que ainda não foram soltas no campo, e se ele já soltou o primeiro grupo. */
+        int[] reserva;
+        boolean posicionou;
+        /** Vigias no topo das torres durante a batalha (os figurantes do dia a dia saem de cena quando ela começa). */
+        final List<UUID> vigias = new ArrayList<>();
 
         Estado(UUID reino, int forca, boolean comPremio) { this.reino = reino; this.forca = forca; this.comPremio = comPremio; }
     }
@@ -83,7 +90,7 @@ public final class Invasao {
     private static final Map<UUID, Estado> ATIVAS = new HashMap<>();
     /** Tropas que saíram para atacar outro reino: não defendem o próprio enquanto estão fora. */
     private static final Map<UUID, int[]> FORA = new HashMap<>();
-    private static final int AVISO_GUERRA_S = 20;
+    private static final int AVISO_GUERRA_S = 45;   // tempo para o atacante olhar o reino de cima e posicionar as tropas
 
     /** O reino está atacando alguém agora? */
     public static boolean atacando(UUID reino) { for (Estado e : ATIVAS.values()) if (reino.equals(e.atacante)) return true; return false; }
@@ -108,28 +115,27 @@ public final class Invasao {
         e.fase = 0;
         e.comecou = System.currentTimeMillis();
         e.proxima = e.comecou + AVISO_GUERRA_S * 1000L;
-        e.lado = n.random.nextInt(4);
         e.coracaoMax = e.coracao = Balanco.vidaCoracao(def.nivelCastelo());
         Estrutura m = def.muralha();
         e.temMuralha = m != null && m.nivel > 0 && !m.emObra();
-        e.portaoMax = e.portao = e.temMuralha ? Balanco.vidaPortao(m.nivel) : 0;
-        e.portaoAberto = !e.temMuralha;
-        if (e.temMuralha && (def.portoesQuebrados & (1 << e.lado)) != 0) { e.portao = 0; e.portaoAberto = true; }
+        e.portaoMax = e.temMuralha ? Balanco.vidaPortao(m.nivel) : 0;
+        escolherLado(def, e, n.random.nextInt(4));   // vale se o tempo acabar sem nenhum grupo solto; o primeiro grupo solto decide o portão
+        e.reserva = vai.clone();
         ATIVAS.put(def.dono, e);
         FORA.put(atk.dono, vai);
-        int[] g = portao(def, e.lado);
-        int fora = 16;
-        p.stopRiding();
-        p.teleportTo(n, g[0] + 0.5 + (e.lado == 2 ? fora : e.lado == 3 ? -fora : 0), Terra.CHAO + 1, g[1] + 0.5 + (e.lado == 0 ? fora : e.lado == 1 ? -fora : 0), e.lado == 0 ? 180 : e.lado == 1 ? 0 : e.lado == 2 ? 90 : -90, 0);
+        // o atacante chega voando, afastado, e vê o reino de cima para escolher de onde as tropas partem
+        int longe = def.lote() / 2 + 34;
+        GuerraReinos.entrarCerco(p);
+        p.teleportTo(n, def.cx() + 0.5 + (e.lado == 2 ? longe : e.lado == 3 ? -longe : 0), Terra.CHAO + 28, def.cz() + 0.5 + (e.lado == 0 ? longe : e.lado == 1 ? -longe : 0), e.lado == 0 ? 180 : e.lado == 1 ? 0 : e.lado == 2 ? 90 : -90, 38);
         String[] lados = {"sul", "norte", "leste", "oeste"};
         String teste = e.teste ? " (Guerra de teste: ninguém perde recursos.)" : "";
-        p.displayClientMessage(Component.literal("⚔ Cerco ao reino de " + def.nome + ": seu exército (" + total + " soldados) chega em " + AVISO_GUERRA_S + " segundos, pelo " + lados[e.lado] + ". Derrube o portão e chegue ao Castelo." + teste).withStyle(ChatFormatting.GOLD), false);
-        avisar(n, def, "⚔ O reino de " + atk.nome + " está atacando pelo " + lados[e.lado] + "! O exército chega em " + AVISO_GUERRA_S + " segundos." + teste, ChatFormatting.RED);
+        p.displayClientMessage(Component.literal("⚔ Cerco ao reino de " + def.nome + ": você tem " + AVISO_GUERRA_S + " segundos para posicionar " + total + " soldados. Voe, olhe para o chão do lado de fora do reino e use a barra de habilidades: 1ª tecla solta o próximo grupo ali · 2ª solta todas · 3ª desce você para lutar. O primeiro grupo decide o portão atacado. Tropa que ficar na reserva volta inteira." + teste).withStyle(ChatFormatting.GOLD), false);
+        avisar(n, def, "⚔ O reino de " + atk.nome + " está cercando o reino! O ataque começa em até " + AVISO_GUERRA_S + " segundos." + teste, ChatFormatting.RED);
         ServerPlayer dono = n.getServer().getPlayerList().getPlayer(def.dono);
         if (dono != null && !GuerraReinos.noReino(dono, def)) dono.displayClientMessage(Component.literal("⚔ Seu reino está sendo atacado por " + atk.nome + "! Use /reino para ir defender." + teste).withStyle(ChatFormatting.RED), false);
         for (ServerPlayer x : n.players()) if (GuerraReinos.noReino(x, def)) x.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 2f, 0.8f);
         FrxWorld.LOG.info("Guerra dos Reinos: {} atacou {} com {} soldados{}.", atk.nome, def.nome, total, e.teste ? " (teste)" : "");
-        registrar(n, e, "começou: " + atk.nome + " (Castelo " + atk.nivelCastelo() + ") ataca pelo " + lados[e.lado] + " com " + tropasTxt(vai) + (e.teste ? " · guerra de teste" : "") + " · defesa: " + tropasTxt(def.tropas) + ", portão " + (e.temMuralha ? (int) e.portao + " de vida" : "sem muralha") + ", Coração " + (int) e.coracao);
+        registrar(n, e, "começou: " + atk.nome + " (Castelo " + atk.nivelCastelo() + ") cerca o reino com " + tropasTxt(vai) + (e.teste ? " · guerra de teste" : "") + " · defesa: " + tropasTxt(def.tropas) + ", portão " + (e.temMuralha ? (int) e.portao + " de vida" : "sem muralha") + ", Coração " + (int) e.coracao);
         return null;
     }
 
@@ -145,31 +151,106 @@ public final class Invasao {
     }
 
     /** O exército atacante aparece no acampamento de cerco, do lado de fora do portão. */
-    private static void exercitoAtacante(ServerLevel n, ReinoJogador def, Estado e) {
+    private static void escolherLado(ReinoJogador def, Estado e, int lado) {
+        e.lado = lado;
+        e.portao = e.portaoMax;
+        e.portaoAberto = !e.temMuralha;
+        if (e.temMuralha && (def.portoesQuebrados & (1 << lado)) != 0) { e.portao = 0; e.portaoAberto = true; }
+    }
+
+    private static String reservaTxt(Estado e) { return e.reserva == null ? "nenhuma" : tropasTxt(e.reserva); }
+    private static int reservaTotal(Estado e) { int t = 0; if (e.reserva != null) for (int v : e.reserva) t += v; return t; }
+
+    /**
+     * Solta no campo as tropas da reserva do atacante, em fileiras a partir do ponto (px, pz), que fica fora do reino.
+     * {@code tipo} -1 solta todas. O primeiro grupo solto decide o portão atacado (o do lado em que ele foi posto).
+     * Devolve quantos soldados entraram em campo.
+     */
+    private static int soltar(ServerLevel n, ReinoJogador def, Estado e, int tipo, double px, double pz) {
         ReinoJogador atk = GuerraReinos.reino(e.atacante);
-        int[] vai = FORA.get(e.atacante);
-        if (atk == null || vai == null) return;
+        if (atk == null || e.reserva == null) return 0;
+        double ddx = px - def.cx() - 0.5, ddz = pz - def.cz() - 0.5;
+        boolean eixoZ = Math.abs(ddz) >= Math.abs(ddx);
+        if (!e.posicionou) { escolherLado(def, e, eixoZ ? (ddz > 0 ? 0 : 1) : (ddx > 0 ? 2 : 3)); e.posicionou = true; }
         e.onda = Balanco.ONDAS;   // na guerra há uma leva só
-        int[] g = portao(def, e.lado);
-        int fora = 12, dx = e.lado == 2 ? fora : e.lado == 3 ? -fora : 0, dz = e.lado == 0 ? fora : e.lado == 1 ? -fora : 0;
-        int quartel = Math.max(1, atk.nivelQuartel()), i = 0;
-        for (Balanco.Tropa t : Balanco.Tropa.values()) for (int k = 0; k < Math.min(vai[t.ordinal()], atk.tropas[t.ordinal()]); k++, i++) {
-            int lx = (i % 6 - 3) * 2, lz = (i / 6) * 2;
-            int x = g[0] + dx + (dz != 0 ? lx : (dx > 0 ? lz : -lz)), z = g[1] + dz + (dx != 0 ? lx : (dz > 0 ? lz : -lz));
-            Mob m = GuerraReinos.soldado(n, t, atk.nivelCastelo(), x, z);
-            if (m == null) continue;
-            GuerraReinos.vestir(m, atk, t, k);
-            armar(m, t, quartel, atk.moral());
-            m.setCustomName(Component.literal(t.nome + " de " + atk.nome).withStyle(ChatFormatting.RED));
-            m.addTag(Terra.TAG); m.addTag(TAG_INIMIGO);
-            GuerraReinos.MOBS_VIVOS.add(m.getUUID());
-            n.addFreshEntity(m);
-            e.mobs.add(m.getUUID());
-            e.tipoMob.put(m.getUUID(), t.ordinal());
-            if (t == Balanco.Tropa.CAVALEIRO) montar(n, e, m, quartel);
+        int quartel = Math.max(1, atk.nivelQuartel()), i = 0, sinal = (eixoZ ? ddz : ddx) > 0 ? 1 : -1;
+        for (Balanco.Tropa t : Balanco.Tropa.values()) {
+            if (tipo >= 0 && t.ordinal() != tipo) continue;
+            int quantos = Math.min(e.reserva[t.ordinal()], atk.tropas[t.ordinal()]);
+            e.reserva[t.ordinal()] = 0;
+            for (int k = 0; k < quantos; k++, i++) {
+                int lx = (i % 6 - 3) * 2 + 1, lz = (i / 6) * 2 * sinal;
+                int x = (int) Math.floor(px) + (eixoZ ? lx : lz), z = (int) Math.floor(pz) + (eixoZ ? lz : lx);
+                Mob m = GuerraReinos.soldado(n, t, atk.nivelCastelo(), x, z);
+                if (m == null) continue;
+                GuerraReinos.vestir(m, atk, t, k);
+                armar(m, t, quartel, atk.moral());
+                m.setCustomName(Component.literal(t.nome + " de " + atk.nome).withStyle(ChatFormatting.RED));
+                m.addTag(Terra.TAG); m.addTag(TAG_INIMIGO);
+                GuerraReinos.MOBS_VIVOS.add(m.getUUID());
+                n.addFreshEntity(m);
+                e.mobs.add(m.getUUID());
+                e.tipoMob.put(m.getUUID(), t.ordinal());
+                if (t == Balanco.Tropa.CAVALEIRO) montar(n, e, m, quartel);
+            }
         }
-        avisar(n, def, "⚔ O exército de " + atk.nome + " chegou: " + i + " soldados!", ChatFormatting.RED);
-        n.playSound(null, new BlockPos(g[0], Terra.CHAO + 2, g[1]), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 3f, 0.8f);
+        if (i > 0) {
+            String[] lados = {"sul", "norte", "leste", "oeste"};
+            avisar(n, def, "⚔ " + i + " soldados de " + atk.nome + " entraram em campo. Portão atacado: " + lados[e.lado] + ".", ChatFormatting.RED);
+            n.playSound(null, BlockPos.containing(px, Terra.CHAO + 2, pz), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 3f, 0.8f);
+            registrar(n, e, "atacante soltou " + i + " soldados em " + (int) ddx + "," + (int) ddz + " (a partir do Castelo) · portão " + lados[e.lado] + " · reserva: " + reservaTxt(e));
+        }
+        return i;
+    }
+
+    /** O jogador está cercando este reino agora (é o atacante da batalha em andamento)? */
+    public static boolean cercando(UUID jogador, ReinoJogador def) {
+        Estado e = def == null ? null : ATIVAS.get(def.dono);
+        return e != null && jogador.equals(e.atacante);
+    }
+
+    /** O ponto serve para soltar tropas: do lado de fora do reino, numa faixa de 3 a 50 blocos da borda do terreno. */
+    public static boolean pontoDeCerco(ReinoJogador def, double x, double z) {
+        double d = Math.max(Math.abs(x - def.cx() - 0.5), Math.abs(z - def.cz() - 0.5)), borda = def.lote() / 2.0;
+        // o hexágono do reino tem 200 blocos do centro à borda: além de 185 o ponto já seria de outro reino
+        return d >= borda + 3 && d <= borda + 50 && Math.hypot(x - def.cx() - 0.5, z - def.cz() - 0.5) <= 185;
+    }
+
+    /** Linha de ajuda para o atacante que ainda está voando sobre o cerco. */
+    public static String dicaDoCerco(ReinoJogador def) {
+        Estado e = ATIVAS.get(def.dono);
+        if (e == null) return "";
+        return reservaTotal(e) > 0 ? "Reserva: " + reservaTxt(e) + " · 1ª tecla solta um grupo onde você olha · 2ª solta todas · 3ª desce você"
+                : "Tropas em campo · 3ª tecla de habilidade: descer onde você olha para lutar";
+    }
+
+    /**
+     * Tecla da barra de habilidades do atacante que está voando sobre o cerco. 1ª: solta o próximo grupo da reserva no ponto
+     * olhado. 2ª: solta toda a reserva. 3ª: o líder desce ali (se nada foi solto, a reserva desce com ele).
+     * Devolve o aviso a mostrar.
+     */
+    public static String teclaDoCerco(ServerLevel n, ServerPlayer p, ReinoJogador def, int tecla, BlockPos onde) {
+        Estado e = ATIVAS.get(def.dono);
+        if (e == null || !p.getUUID().equals(e.atacante)) return null;
+        if (tecla > 2) return "1ª tecla: solta o próximo grupo onde você olha · 2ª: solta todas · 3ª: desce você para lutar.";
+        if (onde == null || !pontoDeCerco(def, onde.getX() + 0.5, onde.getZ() + 0.5)) return "Olhe para o chão do lado de fora do reino, na faixa em volta dele (o círculo fica verde).";
+        double x = onde.getX() + 0.5, z = onde.getZ() + 0.5;
+        long agora = System.currentTimeMillis();
+        if (tecla == 2) {
+            int junto = e.posicionou ? 0 : soltar(n, def, e, -1, x, z);
+            int ficou = reservaTotal(e);
+            GuerraReinos.sairCerco(p);
+            p.teleportTo(n, x, Terra.CHAO + 1, z, p.getYRot(), 0);
+            p.fallDistance = 0;
+            if (e.fase == 0) e.proxima = agora;
+            return "⚔ Você desceu para a luta" + (junto > 0 ? " com " + junto + " soldados" : "") + (ficou > 0 ? ". " + ficou + " soldados ficaram na reserva e voltam inteiros." : ".");
+        }
+        if (reservaTotal(e) == 0) return "Todas as tropas já estão em campo. 3ª tecla: descer para lutar.";
+        int tipo = -1;
+        if (tecla == 0) for (int t = 0; t < e.reserva.length; t++) if (e.reserva[t] > 0) { tipo = t; break; }
+        int soltos = soltar(n, def, e, tipo, x, z);
+        if (e.fase == 0) e.proxima = agora;   // o ataque começa no primeiro grupo solto
+        return "⚑ " + soltos + (tecla == 0 && tipo >= 0 ? " " + Balanco.Tropa.values()[tipo].nome : " soldados") + " em campo" + (reservaTotal(e) > 0 ? " · reserva: " + reservaTxt(e) : " · reserva vazia: 3ª tecla desce você");
     }
 
     private static ServerPlayer dono(ServerLevel n, ReinoJogador noReino, UUID quem) {
@@ -184,7 +265,11 @@ public final class Invasao {
         List<LivingEntity> l = new ArrayList<>();
         for (UUID id : atacantes ? e.mobs : e.soldados.keySet()) if (n.getEntity(id) instanceof LivingEntity c && c.isAlive()) l.add(c);
         ServerPlayer heroi = dono(n, r, atacantes ? e.atacante : r.dono);
-        if (heroi != null) l.add(heroi);
+        if (heroi != null) {
+            l.add(heroi);
+            // as invocações do herói lutam do lado dele: batem e também apanham
+            for (UUID id : br.com.frxcode.frxworld.habilidades.Habilidades.invocadosDe(heroi.getUUID())) if (n.getEntity(id) instanceof LivingEntity c && c.isAlive()) l.add(c);
+        }
         return l;
     }
 
@@ -298,7 +383,7 @@ public final class Invasao {
             qtd++;
             if (qtd <= 8) parados.append(parados.length() > 0 ? "; " : "").append(lado == 0 ? "atacante" : "defensor").append(" em ").append((int) (m.getX() - r.cx())).append(',').append((int) (m.getZ() - r.cz()));
         }
-        registrar(n, e, "retrato: onda " + e.onda + " · " + e.mobs.size() + " atacantes · " + e.soldados.size() + " defensores · portão " + (e.temMuralha ? (e.portaoAberto ? "caído" : (int) Math.max(0, e.portao) + "/" + (int) e.portaoMax) : "sem muralha")
+        registrar(n, e, "retrato: " + (e.atacante != null ? "" : "onda " + e.onda + " · ") + e.mobs.size() + " atacantes · " + e.soldados.size() + " defensores · portão " + (e.temMuralha ? (e.portaoAberto ? "caído" : (int) Math.max(0, e.portao) + "/" + (int) e.portaoMax) : "sem muralha")
                 + " · Coração " + (int) Math.max(0, e.coracao) + "/" + (int) e.coracaoMax + (e.atacante != null ? " · " + (int) Math.round(destruido(e) * 100) + "% destruído" : "")
                 + " · parados há 15 s: " + qtd + (qtd > 0 ? " (" + parados + (qtd > 8 ? "; ..." : "") + "; posições a partir do Castelo)" : ""));
     }
@@ -355,7 +440,7 @@ public final class Invasao {
         if (alvo == null) return null;
         boolean castelo = alvo.tipo == Tipo.CASTELO;
         if (melhor <= (castelo ? -2.5 : 2.5)) {   // o Castelo tem pátio: é preciso entrar; as outras, basta encostar
-            if (castelo) e.coracao -= dano;
+            if (castelo) ferirCoracao(e, dano);
             else {
                 double[] c = e.coracoes.get(alvo.id);
                 c[0] -= dano;
@@ -496,6 +581,42 @@ public final class Invasao {
         return new int[]{r.cx() + d[0], r.cz() + d[1]};
     }
 
+    /**
+     * O dono do reino clicou num portão fechado durante a batalha: ele atravessa para o outro lado (de dentro para fora ou
+     * de fora para dentro). O portão continua fechado para todo mundo. Devolve true se o clique era num portão fechado.
+     */
+    static boolean atravessarPortao(ServerLevel n, ServerPlayer p, ReinoJogador r, BlockPos pos) {
+        Estado e = ATIVAS.get(r.dono);
+        if (e == null || e.fase == 0 || !e.temMuralha || pos.getY() < Terra.CHAO + 1 || pos.getY() > Terra.CHAO + 5) return false;
+        boolean[] f = fechados(e);
+        for (int lado = 0; lado < 4; lado++) {
+            int[] g = portao(r, lado);
+            if (!f[lado] || Math.abs(pos.getX() - g[0]) > 1 || Math.abs(pos.getZ() - g[1]) > 1) continue;
+            if (!p.getUUID().equals(r.dono) || p.isSpectator()) { p.displayClientMessage(Component.literal("O portão está fechado. Só o dono do reino atravessa.").withStyle(ChatFormatting.GRAY), true); return true; }
+            int ox = lado == 2 ? 1 : lado == 3 ? -1 : 0, oz = lado == 0 ? 1 : lado == 1 ? -1 : 0;   // para fora do reino
+            double lado0 = (p.getX() - g[0] - 0.5) * ox + (p.getZ() - g[1] - 0.5) * oz;                // > 0: o dono está do lado de fora
+            double passo = lado0 > 0 ? -2.5 : 2.5;
+            p.stopRiding();
+            int junto = 0;
+            if (e.ordem == 3) for (UUID id : e.soldados.keySet()) {   // com a ordem "seguir", as tropas perto do dono atravessam com ele
+                if (!(n.getEntity(id) instanceof Mob sd) || sd.distanceToSqr(p) > 14 * 14) continue;
+                int lx = (junto % 5 - 2) * 2, lz = 2 + (junto / 5) * 2;
+                double tx = g[0] + 0.5 + ox * (passo + Math.signum(passo) * lz) + (ox == 0 ? lx : 0), tz = g[1] + 0.5 + oz * (passo + Math.signum(passo) * lz) + (oz == 0 ? lx : 0);
+                sd.stopRiding();
+                sd.teleportTo(tx, Terra.CHAO + 1, tz);
+                sd.getNavigation().stop();
+                junto++;
+            }
+            p.teleportTo(n, g[0] + 0.5 + ox * passo, Terra.CHAO + 1, g[1] + 0.5 + oz * passo, p.getYRot(), p.getXRot());
+            p.fallDistance = 0;
+            n.playSound(null, new BlockPos(g[0], Terra.CHAO + 2, g[1]), SoundEvents.IRON_DOOR_OPEN, SoundSource.PLAYERS, 1f, 1.1f);
+            p.displayClientMessage(Component.literal((lado0 > 0 ? "Você entrou pelo portão" : "Você saiu pelo portão") + (junto > 0 ? " com " + junto + " soldados" : "")
+                    + (lado0 > 0 ? "." : ". Clique nele de novo para voltar." + (junto == 0 && e.ordem != 3 ? " Para levar as tropas, dê antes a ordem de seguir (/reino seguir)." : ""))).withStyle(ChatFormatting.GOLD), true);
+            return true;
+        }
+        return false;
+    }
+
     private static boolean[] fechados(Estado e) {
         boolean[] f = {true, true, true, true};
         if (e.portaoAberto) f[e.lado] = false;
@@ -521,6 +642,8 @@ public final class Invasao {
     private static void onda(ServerLevel n, ReinoJogador r, Estado e) {
         e.onda++;
         int castelo = r.nivelCastelo(), quantos = Balanco.inimigosPorOnda(castelo, e.forca);
+        // invasão do dia mais fraca que a do Castelo (exército pequeno): menos saqueadores por onda, até perto da metade
+        if (e.automatica) quantos = Math.max(3, (int) Math.round(quantos * (0.35 + 0.65 * Math.min(1.0, e.forca / (double) Balanco.forcaAuto(castelo)))));
         int[] g = portao(r, e.lado);
         int fora = 12, dx = e.lado == 2 ? fora : e.lado == 3 ? -fora : 0, dz = e.lado == 0 ? fora : e.lado == 1 ? -fora : 0;
         for (int i = 0; i < quantos; i++) {
@@ -679,26 +802,47 @@ public final class Invasao {
         }
     }
 
+    /**
+     * Fere o Coração do Castelo com teto por segundo: por mais gente que esteja no pátio, ele leva pelo menos
+     * 60 segundos para cair do cheio ao zero.
+     */
+    private static void ferirCoracao(Estado e, double dano) {
+        double pode = Math.max(0, e.coracaoMax / 60.0 - e.coracaoNoPasso);
+        double tira = Math.min(dano, pode);
+        e.coracaoNoPasso += tira;
+        e.coracao -= tira;
+    }
+
     private static void passo(ServerLevel n, ReinoJogador r, Estado e, long agora) {
         e.relogio++;
+        e.coracaoNoPasso = 0;
         for (ServerPlayer p : n.players()) { if (GuerraReinos.noReino(p, r)) e.barra.addPlayer(p); else e.barra.removePlayer(p); }
         if (e.fase == 0) {
             long falta = Math.max(0, (e.proxima - agora + 999) / 1000);
-            e.barra.setName(Component.literal(e.atacante != null ? "⚔ O exército inimigo chega em " + falta + " s" : "⚔ Saqueadores chegam em " + falta + " s"));
+            e.barra.setName(Component.literal(e.atacante != null ? "⚔ Cerco: o ataque começa em até " + falta + " s" : "⚔ Saqueadores chegam em " + falta + " s"));
             e.barra.setProgress((float) Math.max(0, Math.min(1, (e.proxima - agora) / ((e.atacante != null ? AVISO_GUERRA_S : AVISO_S) * 1000.0))));
             if (e.atacante != null) { ServerPlayer ap = n.getServer().getPlayerList().getPlayer(e.atacante); if (ap == null || !GuerraReinos.noReino(ap, r)) { encerrar(n, r, e, 0); return; } }
             if (agora < e.proxima) return;
             // começou: portões fecham, aldeões se escondem, tropas e herói se preparam
-            if (e.temMuralha) redesenharMuralha(n, r, fechados(e));
+            if (e.temMuralha) {
+                redesenharMuralha(n, r, fechados(e));
+                ServerPlayer daCasa = dono(n, r, r.dono);
+                if (daCasa != null) daCasa.displayClientMessage(Component.literal("Os portões fecharam. Você, dono do reino, atravessa clicando num portão: dá para sair e lutar lá fora, e voltar do mesmo jeito.").withStyle(ChatFormatting.AQUA), false);
+            }
             GuerraReinos.tirarMoradores(n, r.dono);
             soltarSoldados(n, r, e);
+            e.vigias.addAll(GuerraReinos.porVigias(n, r));
             e.fase = 1;
             e.comecou = agora;
             if (e.atacante != null) {
                 ServerPlayer ap = dono(n, r, e.atacante);
                 ReinoJogador atk = GuerraReinos.reino(e.atacante);
-                exercitoAtacante(n, r, e);
-                for (Estrutura es : r.estruturas) if (es.nivel > 0 && es.tipo != Tipo.CASTELO && es.tipo != Tipo.MURALHA) { double v = Balanco.vidaEstrutura(es.nivel); e.coracoes.put(es.id, new double[]{v, v}); }
+                if (!e.posicionou) {   // o tempo acabou sem nenhum grupo solto: a reserva inteira entra pelo lado sorteado
+                    int longe = r.lote() / 2 + 20;
+                    soltar(n, r, e, -1, r.cx() + 0.5 + (e.lado == 2 ? longe : e.lado == 3 ? -longe : 0), r.cz() + 0.5 + (e.lado == 0 ? longe : e.lado == 1 ? -longe : 0));
+                    if (ap == null) { ServerPlayer voando = n.getServer().getPlayerList().getPlayer(e.atacante); if (voando != null) voando.displayClientMessage(Component.literal("O tempo acabou: suas tropas entraram em campo. 3ª tecla de habilidade: descer onde você olha.").withStyle(ChatFormatting.GOLD), false); }
+                }
+                for (Estrutura es : r.estruturas) if (es.nivel > 0 && es.tipo != Tipo.CASTELO && es.tipo != Tipo.MURALHA) { double v = Balanco.vidaEstrutura(es.nivel) * (es.tipo == Tipo.TORRE ? GuerraReinos.reforcoTorre(r, es) : 1); e.coracoes.put(es.id, new double[]{v, v}); }
                 e.defInicial = e.soldados.size();
             } else onda(n, r, e);
             for (ServerPlayer p : n.players()) {
@@ -759,7 +903,7 @@ public final class Invasao {
             LivingEntity alvo = m.getTarget();
             if (alvo != null && alvo.isAlive()) { if (!atiraDeLonge(m, alvo)) abrirCaminho(n, r, e, m, alvo.getX(), alvo.getZ()); continue; }
             double dc = Math.max(Math.abs(m.getX() - r.cx() - 0.5), Math.abs(m.getZ() - r.cz() - 0.5));
-            if (dc <= 7.5) { e.coracao -= (3 + castelo * 0.4) * (e.tipoMob.getOrDefault(id, 0) == ENG ? 2 : 1); if (e.relogio % 2 == 0) m.swing(net.minecraft.world.InteractionHand.MAIN_HAND); }
+            if (dc <= 7.5) { ferirCoracao(e, (3 + castelo * 0.4) * (e.tipoMob.getOrDefault(id, 0) == ENG ? 2 : 1)); if (e.relogio % 2 == 0) m.swing(net.minecraft.world.InteractionHand.MAIN_HAND); }
             else { m.getNavigation().moveTo(r.cx() + 0.5, Terra.CHAO + 1, r.cz() + 6.5, 1.0); abrirCaminho(n, r, e, m, r.cx() + 0.5, r.cz() + 6.5); }
         }
         if (e.atacante != null) {   // o dono atacante também derruba o portão e fere os corações
@@ -771,21 +915,28 @@ public final class Invasao {
                 else baterNoMaisProximo(n, r, e, ap.getX(), ap.getZ(), 4 + castelo * 0.4);
             }
         }
+        ServerPlayer chefe = dono(n, r, r.dono);
+        int ordem = e.ordem == 3 && chefe == null ? 0 : e.ordem;   // "seguir" sem o dono em campo vira "à vontade"
         for (UUID id : e.soldados.keySet()) {
             if (!(n.getEntity(id) instanceof Mob s)) continue;
             int tipo = e.soldados.get(id);
+            // soldado que ficou do lado de fora com os portões fechados (o dono voltou, ou trocou a ordem) volta para dentro
+            if (ordem != 3 && e.temMuralha && !e.portaoAberto && (Math.abs(s.getX() - r.cx() - 0.5) > raio + 0.2 || Math.abs(s.getZ() - r.cz() - 0.5) > raio + 0.2)) {
+                s.teleportTo(Math.max(r.cx() - raio + 2.5, Math.min(r.cx() + raio - 1.5, s.getX())), Terra.CHAO + 1, Math.max(r.cz() - raio + 2.5, Math.min(r.cz() + raio - 1.5, s.getZ())));
+                s.getNavigation().stop();
+            }
             // ordem do Comandante: com ordem dada, a tropa só larga o posto para quem chega a 7 blocos
-            double ox = e.ordem == 2 ? r.cx() + 0.5 : e.ordemX, oz = e.ordem == 2 ? r.cz() + 9.5 : e.ordemZ;
-            boolean longeDoPosto = e.ordem != 0 && (s.getX() - ox) * (s.getX() - ox) + (s.getZ() - oz) * (s.getZ() - oz) > 16;
+            double ox = ordem == 3 ? chefe.getX() : ordem == 2 ? r.cx() + 0.5 : e.ordemX, oz = ordem == 3 ? chefe.getZ() : ordem == 2 ? r.cz() + 9.5 : e.ordemZ;
+            boolean longeDoPosto = ordem != 0 && (s.getX() - ox) * (s.getX() - ox) + (s.getZ() - oz) * (s.getZ() - oz) > 16;
             if (e.atacante != null) {
-                if (!lutar(n, r, e, s, tipo, false, e.ordem != 0 ? 7 : 22) && longeDoPosto) s.getNavigation().moveTo(ox, Terra.CHAO + 1, oz, 1.15);
+                if (!lutar(n, r, e, s, tipo, false, ordem == 3 ? 10 : ordem != 0 ? 7 : 22) && longeDoPosto) s.getNavigation().moveTo(ox, Terra.CHAO + 1, oz, 1.15);
                 continue;
             }
             // invasão de monstros: o soldado luta pela própria cabeça; o Druida cura e o Mago ataca por aqui
             if (tipo == DRU) curar(n, e, s, lado(n, r, e, false));
             if (tipo == MAG && magia(n, e, s, lado(n, r, e, true))) continue;
             LivingEntity alvo = s.getTarget();
-            if (e.ordem != 0 && (alvo == null || !alvo.isAlive() || s.distanceToSqr(alvo) > 49)) {
+            if (ordem != 0 && (alvo == null || !alvo.isAlive() || s.distanceToSqr(alvo) > 49)) {
                 if (longeDoPosto) { s.setTarget(null); s.getNavigation().moveTo(ox, Terra.CHAO + 1, oz, 1.15); }
                 continue;
             }
@@ -801,10 +952,14 @@ public final class Invasao {
             avisar(n, r, e.atacante != null ? "O portão caiu! O inimigo está entrando." : "O portão caiu! Os saqueadores estão entrando.", ChatFormatting.RED);
             registrar(n, e, "portão caiu aos " + (agora - e.comecou) / 1000 + " s de luta");
         }
-        // torres: um tiro a cada 2 segundos no inimigo mais próximo
+        // torres: um tiro a cada 2 segundos no inimigo mais próximo; quem atira é um dos vigias do topo (eles se revezam)
         if (e.relogio % 2 == 0) for (Estrutura t : r.estruturas) {
-            if (t.tipo != Tipo.TORRE || t.nivel <= 0 || t.emObra() || t.danificada) continue;
-            if (e.coracoes.containsKey(t.id) && e.coracoes.get(t.id)[0] <= 0) continue;   // torre destruída nesta guerra
+            int nv = GuerraReinos.vigiasDaTorre(t);
+            if (nv <= 0) continue;
+            if (e.coracoes.containsKey(t.id) && e.coracoes.get(t.id)[0] <= 0) {   // torre destruída nesta guerra: os vigias saem
+                for (UUID id : e.vigias) { Entity v = n.getEntity(id); if (v != null && v.getPersistentData().getInt("frx_torre") == t.id) v.discard(); }
+                continue;
+            }
             double alcance = Balanco.alcanceTorre(t.nivel), melhor = alcance * alcance;
             Mob alvo = null;
             for (UUID id : e.mobs) if (n.getEntity(id) instanceof Mob m) {
@@ -812,14 +967,27 @@ public final class Invasao {
                 if (d2 < melhor) { melhor = d2; alvo = m; }
             }
             if (alvo == null) continue;
-            double ty = Terra.CHAO + 2 + Modelos.altura(Tipo.TORRE, t.nivel) - 2;
+            int qual = (e.relogio / 2) % nv, numero = GuerraReinos.primeiroVigia(r, t) + qual;
+            double[] de = GuerraReinos.postoDoVigia(t, qual);
+            double ty = de[1] + 1.4;
+            for (UUID id : e.vigias) if (n.getEntity(id) instanceof Mob v && v.getPersistentData().getInt("frx_torre") == t.id && v.getPersistentData().getInt("frx_vigia") == qual) {
+                v.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.position().add(0, 1, 0));
+                v.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            }
+            ItemStack flecha = GuerraReinos.gastarFlecha(r);
             int passos = 8;
             for (int i = 1; i <= passos; i++) {
                 double f = i / (double) passos;
-                n.sendParticles(ParticleTypes.CRIT, t.x + 0.5 + (alvo.getX() - t.x - 0.5) * f, ty + (alvo.getY() + 1 - ty) * f, t.z + 0.5 + (alvo.getZ() - t.z - 0.5) * f, 1, 0, 0, 0, 0);
+                n.sendParticles(flecha.isEmpty() ? ParticleTypes.CRIT : ParticleTypes.ENCHANTED_HIT, de[0] + (alvo.getX() - de[0]) * f, ty + (alvo.getY() + 1 - ty) * f, de[2] + (alvo.getZ() - de[2]) * f, 1, 0, 0, 0, 0);
             }
-            n.playSound(null, new BlockPos(t.x, (int) ty, t.z), SoundEvents.ARROW_SHOOT, SoundSource.NEUTRAL, 1f, 1f);
-            alvo.hurt(n.damageSources().generic(), (float) Balanco.danoTorre(t.nivel));
+            n.playSound(null, BlockPos.containing(de[0], ty, de[2]), SoundEvents.ARROW_SHOOT, SoundSource.NEUTRAL, 1f, 1f);
+            alvo.hurt(n.damageSources().generic(), (float) (Balanco.danoTorre(t.nivel) * GuerraReinos.bonusArco(r, numero)));
+            if (GuerraReinos.arcoComChama(r, numero)) alvo.setSecondsOnFire(4);
+            if (flecha.is(Items.SPECTRAL_ARROW)) alvo.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING, 200, 0));
+            else if (!flecha.isEmpty()) for (net.minecraft.world.effect.MobEffectInstance ef : net.minecraft.world.item.alchemy.PotionUtils.getMobEffects(flecha)) {
+                if (ef.getEffect().isInstantenous()) ef.getEffect().applyInstantenousEffect(null, null, alvo, ef.getAmplifier(), 1.0);
+                else alvo.addEffect(new net.minecraft.world.effect.MobEffectInstance(ef.getEffect(), Math.max(40, ef.getDuration() / 8), ef.getAmplifier()));
+            }
         }
         if (e.relogio % 15 == 0) retrato(n, r, e);
         String portaoTxt = e.temMuralha ? (e.portaoAberto ? " · portão caído" : " · portão " + (int) Math.ceil(Math.max(0, e.portao)) + "/" + (int) e.portaoMax) : "";
@@ -830,7 +998,8 @@ public final class Invasao {
         if (e.atacante != null) {   // guerra: acaba quando o atacante fica sem ninguém, vai embora ou o tempo estoura
             ServerPlayer ap = n.getServer().getPlayerList().getPlayer(e.atacante);
             boolean presente = ap != null && GuerraReinos.noReino(ap, r), vivo = presente && ap.isAlive() && !ap.isSpectator();
-            if (!presente || (e.mobs.isEmpty() && !vivo) || agora - e.comecou > Ajustes.guerraMinutos * 60_000L) encerrar(n, r, e, 2);
+            boolean aindaSolta = presente && ap.getPersistentData().contains(GuerraReinos.CERCO) && reservaTotal(e) > 0;   // voando, com tropa na reserva
+            if (!presente || (e.mobs.isEmpty() && !vivo && !aindaSolta) || agora - e.comecou > Ajustes.guerraMinutos * 60_000L) encerrar(n, r, e, 2);
             return;
         }
         if (e.mobs.isEmpty()) {
@@ -894,6 +1063,7 @@ public final class Invasao {
         for (UUID id : e.mobs) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
         for (UUID id : e.soldados.keySet()) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
         for (UUID id : e.montarias) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
+        for (UUID id : e.vigias) { Entity m = n.getEntity(id); if (m != null) m.discard(); GuerraReinos.MOBS_VIVOS.remove(id); }
         int decoAberta = e.quebrados.size();
         devolverDecoracao(n, e);
         if (r == null) return;

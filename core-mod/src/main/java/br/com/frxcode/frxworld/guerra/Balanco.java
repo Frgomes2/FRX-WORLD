@@ -170,6 +170,12 @@ public final class Balanco {
     public static double danoTorre(int nivel) { return 3 + 1.5 * nivel; }
     /** Invasão automática (segunda a sexta, uma por dia): minutos dentro do reino até ela chegar, Castelo mínimo e força. */
     public static int forcaAuto(int castelo) { return Math.max(1, Math.min(5, 1 + (castelo - 1) / 3)); }
+    /**
+     * Força da invasão do dia levando em conta o exército: a do Castelo é o teto, e cada 6 vagas de tropa ocupadas liberam
+     * um ponto. Reino grande com o Acampamento vazio recebe a invasão mais fraca (e ganha menos prestígio por vencê-la),
+     * em vez de uma que o dono sozinho não tem como segurar.
+     */
+    public static int forcaAuto(int castelo, int vagasOcupadas) { return Math.max(1, Math.min(forcaAuto(castelo), 1 + Math.max(0, vagasOcupadas) / 6)); }
 
     public static double vidaPortao(int nivel) { return (600 + 300.0 * nivel) * Ajustes.vidaPortao; }
     /**

@@ -50,6 +50,14 @@ public final class ConfigJogo {
     /** Seção crua da config do painel (ou null). */
     public static JsonObject secaoCrua(String nome) { return secao(nome); }
 
+    /**
+     * Um número da seção "combate" do painel (Admin → Ajustes de combate), preso entre o mínimo e o máximo. Lido na hora de usar,
+     * então vale assim que o servidor recebe a configuração nova, sem reiniciar. Sem a chave, vale o padrão do código.
+     */
+    public static double combate(String chave, double padrao, double minimo, double maximo) {
+        return Math.max(minimo, Math.min(maximo, num(secao("combate"), chave, padrao)));
+    }
+
     private static double num(JsonObject o, String k, double padrao) {
         if (o == null || !o.has(k)) return padrao;
         try { return o.get(k).getAsDouble(); } catch (Exception e) { return padrao; }

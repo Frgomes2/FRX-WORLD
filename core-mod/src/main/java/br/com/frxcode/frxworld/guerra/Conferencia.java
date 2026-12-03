@@ -135,6 +135,23 @@ public final class Conferencia {
         torre.obraInicio = agora - 10_000; torre.obraFim = agora - 1_000;
         m.atualizar(agora);
         conferir(l, torre.nivel == 4 && !torre.emObra(), "Reino: obra de melhoria terminada sobe um nível");
+        conferir(l, Balanco.forcaAuto(12, 0) == 1 && Balanco.forcaAuto(12, 6) == 2 && Balanco.forcaAuto(12, 60) == Balanco.forcaAuto(12) && Balanco.forcaAuto(1, 60) == 1,
+                "Invasão do dia: a força acompanha o exército e nunca passa da força do Castelo");
+        // vigias no topo da torre e o cerco (3.0.59)
+        conferir(l, GuerraReinos.vigiasDaTorre(torre) == 1, "Torre: nível 4 tem 1 vigia");
+        int nivelTorre = torre.nivel;
+        torre.nivel = 8; boolean dois = GuerraReinos.vigiasDaTorre(torre) == 2;
+        torre.nivel = 12; boolean tres = GuerraReinos.vigiasDaTorre(torre) == 3;
+        torre.danificada = true; boolean nenhum = GuerraReinos.vigiasDaTorre(torre) == 0;
+        torre.danificada = false; torre.nivel = nivelTorre;
+        conferir(l, dois && tres && nenhum, "Torre: 2 vigias até o nível 10, 3 acima, nenhum com a torre danificada");
+        conferir(l, Math.abs(GuerraReinos.reforcoTorre(m, torre) - 1.0) < 1e-9, "Torre: sem armadura do dono o coração não muda");
+        conferir(l, GuerraReinos.gastarFlecha(m).isEmpty(), "Torre: sem estoque de flechas o tiro sai comum");
+        for (int nv = 1; nv <= 15; nv++) conferir(l, Modelos.montar(Balanco.Tipo.TORRE, nv, 0).blocos.get(new net.minecraft.core.BlockPos(0, Modelos.pisoTorre(nv), 0)).getBlock() == net.minecraft.world.level.block.Blocks.LADDER
+                && Modelos.montar(Balanco.Tipo.TORRE, nv, 0).blocos.get(new net.minecraft.core.BlockPos(1, Modelos.pisoTorre(nv), 1)) != null, "Torre nível " + nv + ": escada até o piso dos vigias");
+        double borda = m.lote() / 2.0;
+        conferir(l, Invasao.pontoDeCerco(m, m.cx() + 0.5, m.cz() + 0.5 + borda + 20) && !Invasao.pontoDeCerco(m, m.cx() + 0.5, m.cz() + 0.5 + borda - 5)
+                && !Invasao.pontoDeCerco(m, m.cx() + 0.5 + 140, m.cz() + 0.5 + 140), "Cerco: tropas só são soltas na faixa de fora, dentro do hexágono");
 
         // soldo e comida enfraquecem, nunca apagam
         ReinoJogador s = exemplo();

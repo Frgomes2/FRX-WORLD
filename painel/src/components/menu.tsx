@@ -32,6 +32,7 @@ const grupos: { nome: string; itens: Item[] }[] = [
   { nome: "Mundo", itens: [
     { href: "/admin/reinos", rotulo: "Reinos", icone: "👑" },
     { href: "/admin/guerra", rotulo: "Guerra dos Reinos", icone: "⚔️" },
+    { href: "/admin/combate", rotulo: "Ajustes de combate", icone: "🎚️" },
     { href: "/admin/npcs", rotulo: "NPCs e skins", icone: "🧙" },
     { href: "/admin/masmorras", rotulo: "Masmorras", icone: "🏰" },
     { href: "/admin/dungeons", rotulo: "Dungeons", icone: "🕳️" },

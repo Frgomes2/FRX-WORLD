@@ -55,6 +55,7 @@ public final class EventosCliente {
             evento.register(Teclas.TRANSFORMAR);
             for (var t : Teclas.SOMBRAS) evento.register(t);
             evento.register(Teclas.ALVO_SOMBRAS);
+            for (var t : Teclas.REINO) evento.register(t);
         }
     }
 

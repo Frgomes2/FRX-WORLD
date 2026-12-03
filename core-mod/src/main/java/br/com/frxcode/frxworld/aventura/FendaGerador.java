@@ -36,7 +36,12 @@ import java.util.function.Supplier;
 public final class FendaGerador {
     private FendaGerador() {}
 
-    public enum Desafio { GUARDIAO, ALTAR, ESCONDIDA, CHEFE }
+    /**
+     * Como se ganha a chave do selo de cada câmara. RELOGIO: três ponteiros para pôr na hora escrita numa inscrição escondida.
+     * BRASEIROS: acender todos ao mesmo tempo (cada um apaga depois de alguns segundos). RITUAL: ficar no círculo do altar
+     * enquanto os monstros vêm. ESPECTRO: acertar três golpes numa criatura que foge com a chave.
+     */
+    public enum Desafio { GUARDIAO, ALTAR, ESCONDIDA, RELOGIO, BRASEIROS, RITUAL, ESPECTRO, CHEFE }
 
     public record Tema(String id, String nome, String bioma, BlockState[] parede, BlockState[] chao, BlockState[] teto,
                        BlockState rachado, BlockState selo, BlockState pedestal, String[] monstros, String[] fortes) {}
@@ -95,6 +100,10 @@ public final class FendaGerador {
         public Desafio desafio;
         public final List<BlockPos> chao = new ArrayList<>();
         public BlockPos altar, rachado, bauChave;
+        /** Relógio: os três ponteiros. Braseiros: cada braseiro. */
+        public final List<BlockPos> pontos = new ArrayList<>();
+        /** Relógio: onde fica a inscrição com a hora certa (perto de uma parede, longe do altar). */
+        public BlockPos pista;
         Camara(int indice, BlockPos centro, int raio, int altura) { this.indice = indice; this.centro = centro; this.raio = raio; this.altura = altura; }
         public boolean perto(double x, double y, double z, double folga) {
             double dx = x - centro.getX(), dz = z - centro.getZ(), dy = y - centro.getY();
@@ -196,7 +205,7 @@ public final class FendaGerador {
             Camara cm = pl.camaras.get(i);
             if (i == camaras) { cm.desafio = Desafio.CHEFE; continue; }
             int r = rnd.nextInt(100);
-            cm.desafio = r < 40 ? Desafio.GUARDIAO : r < 70 ? Desafio.ALTAR : Desafio.ESCONDIDA;
+            cm.desafio = r < 24 ? Desafio.GUARDIAO : r < 40 ? Desafio.ALTAR : r < 55 ? Desafio.ESCONDIDA : r < 67 ? Desafio.RELOGIO : r < 79 ? Desafio.BRASEIROS : r < 90 ? Desafio.RITUAL : Desafio.ESPECTRO;
             if (cm.desafio == Desafio.ESCONDIDA && !passagemLateral(pl, cm, rnd, true)) cm.desafio = Desafio.GUARDIAO;
         }
         int tesouros = 1 + rnd.nextInt(2) + (vermelho ? 1 : 0);
@@ -241,6 +250,8 @@ public final class FendaGerador {
                 }
                 cm.chao.removeIf(p -> p.distSqr(a) < 9);
             }
+            if ((cm.desafio == Desafio.RELOGIO || cm.desafio == Desafio.BRASEIROS || cm.desafio == Desafio.RITUAL || cm.desafio == Desafio.ESPECTRO) && !montarDesafio(pl, cm))
+                cm.desafio = Desafio.GUARDIAO;   // a câmara não tem chão para as peças: vira câmara de guardião
             if (cm.indice > 0 && cm.desafio != Desafio.CHEFE && rnd.nextInt(100) < (vermelho ? 70 : 45)) {
                 BlockPos bau = pertoDaParede(pl, cm.chao);
                 if (bau != null) { pl.baus.add(bau); cm.chao.remove(bau); }
@@ -482,6 +493,52 @@ public final class FendaGerador {
         BlockPos m = l.get(0);
         for (BlockPos p : l) if (p.distSqr(alvo) < m.distSqr(alvo)) m = p;
         return m;
+    }
+
+    /** Um bloco de chão livre para pôr uma peça de desafio: ar, sem nada já posto, com chão firme embaixo. */
+    private static boolean lugarDePeca(Plano pl, BlockPos v) {
+        return pl.ar.contains(v.asLong()) && !pl.blocos.containsKey(v.asLong()) && solido(pl, v.below().asLong()) && pl.ar.contains(v.above().asLong());
+    }
+
+    /**
+     * Põe na câmara as peças do desafio novo (altar no meio; ponteiros do relógio ou braseiros em volta) e tira esses
+     * lugares da lista de chão livre. Devolve false, sem pôr nada, se a câmara não tem lugar para todas as peças.
+     */
+    private static boolean montarDesafio(Plano pl, Camara cm) {
+        if (cm.chao.size() < 12) return false;
+        BlockPos a = maisPerto(cm.chao, cm.centro);
+        if (!solido(pl, a.below().asLong())) return false;
+        List<BlockPos> pecas = new ArrayList<>();
+        if (cm.desafio == Desafio.RELOGIO) {
+            for (Direction d : Direction.Plane.HORIZONTAL) { BlockPos v = a.relative(d, 2); if (pecas.size() < 3 && lugarDePeca(pl, v)) pecas.add(v); }
+            if (pecas.size() < 3) return false;
+            BlockPos pista = null;
+            double longe = 36;   // a inscrição fica a pelo menos 6 blocos do altar, encostada numa parede
+            for (BlockPos p : cm.chao) {
+                boolean parede = false;
+                for (Direction d : Direction.Plane.HORIZONTAL) if (solido(pl, p.relative(d).asLong())) parede = true;
+                if (parede && p.distSqr(a) > longe) { longe = p.distSqr(a); pista = p; }
+            }
+            if (pista == null) return false;
+            cm.pista = pista;
+        } else if (cm.desafio == Desafio.BRASEIROS) {
+            for (Direction d : Direction.Plane.HORIZONTAL)
+                for (int k = Math.max(3, Math.min(8, cm.raio - 4)); k >= 3; k--) { BlockPos v = a.relative(d, k); if (lugarDePeca(pl, v)) { pecas.add(v); break; } }
+            if (pecas.size() < 3) return false;
+        }
+        cm.altar = a;
+        if (cm.desafio != Desafio.ESPECTRO) {
+            pl.blocos.put(a.asLong(), pl.tema.pedestal());
+            if (cm.desafio == Desafio.RITUAL && pl.ar.contains(a.above().asLong()) && !pl.blocos.containsKey(a.above().asLong())) pl.blocos.put(a.above().asLong(), Blocks.SOUL_LANTERN.defaultBlockState());
+        }
+        for (BlockPos v : pecas) {
+            pl.blocos.put(v.asLong(), cm.desafio == Desafio.RELOGIO ? Blocks.CHISELED_DEEPSLATE.defaultBlockState()
+                    : Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
+            cm.pontos.add(v);
+        }
+        final BlockPos pistaFinal = cm.pista;
+        cm.chao.removeIf(p -> p.distSqr(a) < (cm.desafio == Desafio.RITUAL ? 16 : 4) || cm.pontos.contains(p) || p.equals(pistaFinal));
+        return true;
     }
 
     private static BlockPos pertoDaParede(Plano pl, List<BlockPos> chao) {

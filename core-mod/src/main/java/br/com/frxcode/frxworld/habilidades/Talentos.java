@@ -146,7 +146,7 @@ public class Talentos {
                 "Pés de Vento", VE, .025, "Esquiva", ES, .02, "Fôlego Curto", CU, .04, "Reflexo", ES, .02, "Ninguém Me Vê", VE, .10);
 
         ramo("INVOCADOR", "convocacao", "Convocação",
-                "Elo", IN, .06, "Vínculo", IN, .06, "Chamado Rápido", RC, .03, "Legião", IN, .08, "Senhor das Hordas", IN, .40);
+                "Elo", IN, .03, "Vínculo", IN, .03, "Chamado Rápido", RC, .03, "Legião", IN, .04, "Senhor das Hordas", IN, .20);   // metade do que era até a 3.0.59: na régua das outras classes
         ramo("INVOCADOR", "pacto", "Pacto",
                 "Sangue Antigo", DH, .03, "Pacto de Vida", VI, 2, "Dreno", RV, .015, "Pele Sombria", AR, 1, "Pacto Proibido", DH, .15);
         ramo("INVOCADOR", "ritualista", "Ritualista",

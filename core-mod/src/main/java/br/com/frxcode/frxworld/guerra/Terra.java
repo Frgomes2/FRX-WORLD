@@ -281,5 +281,8 @@ public final class Terra {
 
     /** Só entra na dimensão o que é do sistema dos reinos (marcado) ou jogador. */
     public static final String TAG = "frx_gr";
-    static boolean intruso(net.minecraft.world.entity.Entity e) { return e instanceof Mob && !e.getTags().contains(TAG); }
+    /** Só entram os figurantes do reino e as invocações dos jogadores (sombras, lobos, golens das habilidades). */
+    static boolean intruso(net.minecraft.world.entity.Entity e) {
+        return e instanceof Mob && !e.getTags().contains(TAG) && !e.getTags().contains(br.com.frxcode.frxworld.habilidades.Habilidades.TAG_INVOCADO);
+    }
 }

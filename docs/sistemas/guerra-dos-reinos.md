@@ -62,7 +62,8 @@ Dados: `server/FRX-WORLD/frx_reinos/reinos.dat` (com `reinos.bak`) e `server/FRX
 
 ## Defesas e invasões (Fatia 2, parte 2)
 
-- **Torre de Arqueiros** (Castelo 3): atira sozinha a cada 2 s no saqueador mais próximo. Alcance 14 + nível blocos, dano 3 + 1,5 × nível.
+- **Portões em batalha**: fecham quando a luta começa. O dono do reino atravessa clicando num portão fechado, para os dois lados; para os outros ele continua fechado até cair.
+- **Torre de Arqueiros** (Castelo 3): atira a cada 2 s no inimigo mais próximo. Alcance 14 + nível blocos, dano 3 + 1,5 × nível. No topo ficam os vigias (1 até o nível 5, 2 até o 10, 3 acima), e uma escada por dentro leva até eles. Clicando num vigia, o dono entrega armadura e arco (uma peça por vigia, até a classe do Castelo) e flechas com efeito ou espectrais (estoque único das torres, uma por tiro). Arco: +15% de dano por nível de Força; Chama põe fogo. Armadura: +2% de vida no coração da torre na guerra por ponto de armadura, até o dobro. Agachado e de mão vazia, o dono recolhe tudo.
 - **Muralha** (Castelo 3, uma por reino): cerca o reino inteiro, com um portão em cada lado. Não tem planta: é construída em volta de tudo e cresce junto com o terreno. Os portões ficam abertos e só fecham numa invasão. Vida do portão: 600 + 300 × nível.
 - **Invasão de saqueadores:** o teste da defesa. O dono chama pelo botão "Treino de defesa" (aba Reino) e precisa estar no reino.
   - 30 s de aviso, depois 3 ondas por um dos quatro lados (3 + Castelo + 2 × força saqueadores por onda).
@@ -102,7 +103,7 @@ Invasões automáticas na semana, conserto com custo, modo Comandante, guerra, p
 
 - Quando: sábado e domingo (painel: "aberta todo dia" ou "fechada"; admin: `/frx reinos guerra abrir|fechar|painel`). Castelo 3 ou mais dos dois lados.
 - Como atacar: aba Mapa → reino → "Atacar este reino", ou `/reino atacar <reino ou dono>`. Precisa estar dentro do próprio reino e ter tropas.
-- O dono atacante e os soldados que cabem na batalha (16 + 3 por nível de Castelo, até 60) aparecem no cerco, fora de um dos portões. 20 segundos depois a batalha começa: portões fecham, as tropas do defensor saem, as torres atiram.
+- O dono atacante e os soldados que cabem na batalha (16 + 3 por nível de Castelo, até 60) vão para o cerco. O dono chega voando, afastado do reino, e tem 45 segundos para posicionar: olhando para o chão do lado de fora (faixa de 3 a 50 blocos da borda do terreno), a 1ª tecla de habilidade solta o próximo grupo da reserva ali, a 2ª solta todas e a 3ª desce o dono para lutar. O primeiro grupo solto decide o portão atacado e começa a batalha: portões fecham, as tropas do defensor saem, as torres atiram. Tropa que fica na reserva não corre risco. Se o tempo acabar sem nenhum grupo solto, a reserva inteira entra pelo lado sorteado.
 - Os atacantes derrubam o portão, lutam com os defensores e, perto do Castelo, tiram vida do Coração. O dono atacante também bate no portão e no Coração ficando perto.
 - Acaba quando: o Coração zera; o atacante fica sem soldados e cai; o atacante sai do reino; ou passam 12 minutos.
 - Resultado: saque de até 15% de cada recurso, proporcional à parte do Coração destruída. 50% ou mais é vitória do atacante (+3 de prestígio, +5 se o Coração cair); menos que isso, o defensor ganha +2.

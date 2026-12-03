@@ -27,8 +27,12 @@ public final class MarcadorMapa {
         }
     }
 
-    /** Dados: {remover: true} tira os pontos do FRX; senão {nome, x, y, z} põe (trocando o anterior). */
+    /**
+     * Dados: {remover: true} tira os pontos do FRX; senão {nome, x, y, z} põe (trocando o anterior).
+     * Com {grupo}, o ponto fica num grupo próprio (ex.: o Procurado), sem mexer nos outros pontos do FRX.
+     */
     public static void tratar(CompoundTag d) {
+        final String MOD = d.getString("grupo").isEmpty() ? MarcadorMapa.MOD : MarcadorMapa.MOD + "_" + d.getString("grupo");
         try {
             Object api = api();
             chamar(api, "removeAllWaypoints", MOD);

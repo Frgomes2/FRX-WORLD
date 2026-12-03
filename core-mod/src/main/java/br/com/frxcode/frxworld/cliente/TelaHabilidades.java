@@ -166,8 +166,7 @@ public class TelaHabilidades extends Screen {
 
     private Button botaoTecla(int i, int x, int y, int w) {
         net.minecraft.client.KeyMapping k = mapa(i);
-        String nome = k.getTranslatedKeyMessage().getString();
-        if (nome.length() > 4) nome = nome.substring(0, 4);
+        String nome = Teclas.curto(k, 4);
         String outra = conflito(k);
         Component rot = esperandoTecla == i ? Component.literal("> ? <").withStyle(net.minecraft.ChatFormatting.YELLOW)
                 : outra != null ? Component.literal(nome).withStyle(net.minecraft.ChatFormatting.RED) : Component.literal(nome);
@@ -310,7 +309,7 @@ public class TelaHabilidades extends Screen {
         g.drawString(font, "Abrir janela:", x0 + LARG - 44 - font.width("Abrir janela:"), y0 + 8, CINZA, false);
         if (ClienteHabilidades.extras < 4) {
             String falta = "Mais espaços: suba de rank na Guilda";
-            g.drawString(font, falta, x0 + LARG - 10 - font.width(falta), y0 + ALT - 68, CINZA, false);
+            g.drawString(font, falta, Math.max(dx + font.width("Sua barra") + 8, x0 + LARG - 10 - font.width(falta)), y0 + ALT - 68, CINZA, false);
         }
         for (int i : ordem()) {
             int x = xEspaco(i), y = y0 + ALT - 40;

@@ -155,7 +155,7 @@ public class Habilidades {
                 .sorted(Comparator.comparing(HabilidadeDef::ultimate).thenComparingInt(HabilidadeDef::nivelReq).thenComparing(HabilidadeDef::nome))
                 .forEach(h -> {
                     DadosJogador.RegistroHabilidade r = d.habilidades().get(h.codigo());
-                    lista.add(new SyncHabilidades.Info(h.codigo(), h.nome(), h.descricao(), h.tipo(), h.elemento(), h.icone(), h.custo(),
+                    lista.add(new SyncHabilidades.Info(h.codigo(), h.nome(), h.descricao() + fichaDaInvocacao(p, h, r != null ? r.nivel : 1), h.tipo(), h.elemento(), h.icone(), h.custo(),
                             (float) h.recarga(), h.nivelReq(), h.ultimate(), h.porItem(), r != null, r != null ? r.nivel : 0, r != null ? r.usos : 0));
                 });
         Rede.CANAL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> p),
@@ -175,7 +175,7 @@ public class Habilidades {
     public static void atualizarRecurso(ServerPlayer p) { enviarRecurso(p, true); }
 
     /** Invocações e sombras vivas do jogador (ids das entidades). */
-    static Set<UUID> invocadosDe(UUID dono) { return invocados.getOrDefault(dono, Set.of()); }
+    public static Set<UUID> invocadosDe(UUID dono) { return invocados.getOrDefault(dono, Set.of()); }
 
     /** Coloca uma entidade na lista de invocações do jogador (ela passa a atacar o que ele ataca e a defendê-lo). */
     public static void registrarInvocado(ServerPlayer p, Entity e) {
@@ -548,16 +548,65 @@ public class Habilidades {
         return true;
     }
 
-    /** A criatura cresce com o talento de Invocação, com o nível da habilidade (+10% por nível) e com o nível do jogador (+4% por nível). */
+    /**
+     * Linha a mais na descrição das habilidades de invocar, para a tela de Habilidades: quantas criaturas vêm, com quanta vida
+     * e dano cada uma e por quanto tempo, já com o talento, o nível da habilidade e o nível do jogador (a mesma conta de invocar).
+     */
+    private static String fichaDaInvocacao(ServerPlayer p, HabilidadeDef h, int nivelHab) {
+        try {
+            if (!"INVOCAR".equalsIgnoreCase(h.tipo())) return "";
+            EntityType<?> tipo = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(h.efeito()));
+            if (tipo == null) return "";
+            double talento = Talentos.fator(p, Talentos.Atributo.INVOCACAO);
+            int nh = Math.max(1, nivelHab), nj = Progressao.temDados(p) ? Math.max(1, Progressao.dados(p).nivel()) : 1;
+            double forca = Math.max(1, forcaVidaInvocacao(talento, nh, nj)), forcaDano = Math.max(1, forcaDanoInvocacao(talento, nh, nj, tipo));
+            double vida = 20, dano = 0;
+            @SuppressWarnings("unchecked") EntityType<? extends LivingEntity> vivo = (EntityType<? extends LivingEntity>) tipo;
+            if (net.minecraft.world.entity.ai.attributes.DefaultAttributes.hasSupplier(tipo)) {
+                var base = net.minecraft.world.entity.ai.attributes.DefaultAttributes.getSupplier(vivo);
+                vida = base.getValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                if (base.hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)) dano = base.getValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+            }
+            if (tipo == EntityType.WOLF) { vida = 20; dano = 4; }   // lobo domado: o jogo dá 20 de vida e 4 de dano
+            int qtd = Math.max(1, h.potencia());
+            long segundos = Math.round(Math.max(5, h.duracao() * talento * (1 + ganho(nh, 0.05, 0.02))));
+            return "\nInvoca " + qtd + (qtd == 1 ? " criatura" : " criaturas") + " por " + segundos + " s: " + Math.round(vida * forca) + " de vida"
+                    + (dano > 0 ? ", " + Math.round(dano * forcaDano) + " de dano por golpe" : "") + (qtd == 1 ? "." : " cada.");
+        } catch (Exception e) { return ""; }
+    }
+
+    /** No máximo este tanto de criaturas invocadas por jogador ao mesmo tempo (as sombras do Exército não contam). */
+    private static final int MAX_INVOCACOES = 5;
+
+    /** Vida da invocação: talento, +10% por nível da habilidade (+4% depois do 10) e +4% por nível do jogador. */
+    static double forcaVidaInvocacao(double talento, int nivelHab, int nivelJogador) {
+        return talento * (1 + ganho(nivelHab, 0.10, 0.04)) * (1 + 0.04 * (nivelJogador - 1));
+    }
+
+    /**
+     * Dano da invocação: a mesma régua das habilidades de dano (+8% por nível da habilidade, +3% depois do 10, e +3% por nível
+     * do jogador). O golem de ferro bate 15 de fábrica, muito acima das outras criaturas: entra com 65%.
+     */
+    static double forcaDanoInvocacao(double talento, int nivelHab, int nivelJogador, EntityType<?> tipo) {
+        double porHab = br.com.frxcode.frxworld.progressao.ConfigJogo.combate("invDanoHabPct", 8, 0, 30) / 100.0, porNivel = br.com.frxcode.frxworld.progressao.ConfigJogo.combate("invDanoNivelPct", 3, 0, 15) / 100.0, golem = br.com.frxcode.frxworld.progressao.ConfigJogo.combate("invGolemPct", 65, 10, 200) / 100.0;
+        return talento * (1 + ganho(nivelHab, porHab, porHab * 0.375)) * (1 + porNivel * (nivelJogador - 1)) * (tipo == EntityType.IRON_GOLEM ? golem : 1.0);
+    }
+
+    /** A criatura cresce com o talento de Invocação, com o nível da habilidade e com o nível do jogador (vida e dano em réguas separadas). */
     private static boolean invocar(ServerPlayer p, HabilidadeDef h, int nivelHab) {
         EntityType<?> tipo = ForgeRegistries.ENTITY_TYPES.getValue(ResourceLocation.tryParse(h.efeito()));
         if (tipo == null) { avisar(p, "Criatura desconhecida: " + h.efeito(), ChatFormatting.RED); return false; }
         ServerLevel nivel = p.serverLevel();
         double talento = Talentos.fator(p, Talentos.Atributo.INVOCACAO);
         int nh = Math.max(1, nivelHab), nj = Progressao.temDados(p) ? Math.max(1, Progressao.dados(p).nivel()) : 1;
-        double forca = talento * (1 + ganho(nh, 0.10, 0.04)) * (1 + 0.04 * (nj - 1));
+        double forca = forcaVidaInvocacao(talento, nh, nj), forcaDano = forcaDanoInvocacao(talento, nh, nj, tipo);
         long expira = nivel.getGameTime() + (long) Math.max(100, h.duracao() * 20 * talento * (1 + ganho(nh, 0.05, 0.02)));
         int qtd = Math.max(1, h.potencia());
+        // limite de criaturas: as mais antigas saem para dar lugar às novas (sombras do Exército ficam de fora da conta)
+        List<Entity> vivas = new ArrayList<>();
+        for (UUID id : invocados.getOrDefault(p.getUUID(), Set.of())) { Entity v = nivel.getEntity(id); if (v != null && v.isAlive() && !v.getTags().contains(Sombras.TAG)) vivas.add(v); }
+        vivas.sort(Comparator.comparingInt((Entity v) -> v.tickCount).reversed());
+        for (int k = 0; vivas.size() - k + qtd > (int) br.com.frxcode.frxworld.progressao.ConfigJogo.combate("invMax", MAX_INVOCACOES, 1, 20) && k < vivas.size(); k++) { Entity v = vivas.get(k); nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, v.getX(), v.getY() + 0.6, v.getZ(), 8, 0.3, 0.4, 0.3, 0.02); v.discard(); }
         int criados = 0;
         for (int i = 0; i < qtd; i++) {
             Entity e = tipo.create(nivel);
@@ -568,13 +617,11 @@ public class Habilidades {
             if (e instanceof Mob m) {
                 m.finalizeSpawn(nivel, nivel.getCurrentDifficultyAt(BlockPos.containing(pos)), MobSpawnType.MOB_SUMMONED, null, null);
                 m.setPersistenceRequired();
-                if (forca > 1) {
-                    var vida = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
-                    if (vida != null) vida.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier("FRX invocação", forca - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
-                    var dano = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-                    if (dano != null) dano.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier("FRX invocação", forca - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
-                    m.setHealth(m.getMaxHealth());
-                }
+                var vida = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+                if (vida != null && forca > 1) vida.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier("FRX invocação", forca - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+                var dano = m.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+                if (dano != null && Math.abs(forcaDano - 1) > 1e-6) dano.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier("FRX invocação", forcaDano - 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+                m.setHealth(m.getMaxHealth());
             }
             if (e instanceof TamableAnimal t) t.tame(p);
             if (e instanceof IronGolem g) g.setPlayerCreated(true);
@@ -642,7 +689,7 @@ public class Habilidades {
         }
     };
 
-    static UUID donoPorMetodo(LivingEntity e) {
+    public static UUID donoPorMetodo(LivingEntity e) {
         java.lang.reflect.Method m = METODO_DONO.get(e.getClass());
         if (m == null) return null;
         try { return (UUID) m.invoke(e); } catch (Exception ex) { return null; }

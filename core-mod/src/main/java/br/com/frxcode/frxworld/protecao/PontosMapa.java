@@ -38,7 +38,7 @@ import java.util.UUID;
  * Só no mundo normal. O mod lê os pontos que o JourneyMap guarda no servidor (API de servidor, por reflexão).
  * Guardado em <mundo>/frx_pontos_mapa.json para continuar aparecendo com o dono fora do jogo.
  *
- * Admin: /frx mapa publicos (lista) · /frx mapa apagarpublico <n> · /frx mapa pontos · /frx mapa limparpontos
+ * Admin: /frx mapa publicos (lista) · /frx mapa apagarpublico <n> · /frx mapa pontos · /frx mapa apagarponto <nome> · /frx mapa limparpontos
  * (pontos globais do próprio JourneyMap, que só admin cria).
  */
 public class PontosMapa {
@@ -261,6 +261,22 @@ public class PontosMapa {
                         return 1;
                     } catch (Throwable t) { c.getSource().sendFailure(Component.literal("JourneyMap não respondeu: " + t)); return 0; }
                 }))
+                .then(Commands.literal("apagarponto").then(Commands.argument("nome", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(c -> {
+                    // apaga do servidor o ponto global do JourneyMap com esse nome (quem apaga só no próprio mapa vê o ponto voltar)
+                    try {
+                        String alvo = com.mojang.brigadier.arguments.StringArgumentType.getString(c, "nome").trim().toLowerCase();
+                        Object api = api();
+                        Object lista = api.getClass().getMethod("getGlobalWaypoints").invoke(api);
+                        List<String> apagados = new ArrayList<>();
+                        if (lista instanceof Collection<?> col) for (Object w : new ArrayList<>(col)) {
+                            String nome = texto(w, "getName").trim();
+                            if (!nome.toLowerCase().equals(alvo)) continue;
+                            try { chamar(api, "deleteGlobalWaypoint", new Class<?>[]{String.class}, texto(w, "getGuid")); apagados.add(nome); } catch (Throwable ignorado) { }
+                        }
+                        c.getSource().sendSuccess(() -> Component.literal(apagados.isEmpty() ? "Nenhum ponto global com esse nome. Veja a lista em /frx mapa pontos." : apagados.size() + " ponto(s) global(is) apagado(s): " + String.join(", ", apagados)), true);
+                        return apagados.size();
+                    } catch (Throwable t) { c.getSource().sendFailure(Component.literal("JourneyMap não respondeu: " + t)); return 0; }
+                })))
                 .then(Commands.literal("limparpontos").executes(c -> {
                     try {
                         Object api = api();

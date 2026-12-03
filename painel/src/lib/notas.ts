@@ -16,6 +16,47 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "3.0.63", data: "01/12/2026", hora: "23:30:38", titulo: "Ajustes internos",
+    itens: [
+      "Livro Guerra dos Reinos atualizado na Biblioteca: como atravessar o portão em batalha, a ordem de seguir e a invasão do dia proporcional ao exército.",
+    ],
+  },
+  {
+    versao: "3.0.62", data: "01/12/2026", hora: "22:18:11", titulo: "Criaturas de cajado na Torre e na Expedição",
+    itens: [
+      "Bichos domados e criaturas de cajado agora acompanham o dono ao entrar e sair das Terras Inexploradas e ao sair da Torre, e não somem mais quando uma sala da Torre é limpa.",
+      "Tela de Habilidades: tecla que é botão do mouse aparece abreviada (M4, M5...) em vez de cortada.",
+    ],
+  },
+  {
+    versao: "3.0.61", data: "01/12/2026", hora: "21:37:45", titulo: "Terras Inexploradas mais calmas",
+    itens: [
+      "Terras Inexploradas: bem menos monstros em volta de você, principalmente de dia, e eles voltam mais devagar depois que você limpa a área. Agora dá para explorar.",
+      "Ajustes de uma tela que ainda está em testes fechados e uma ferramenta de administração do mapa.",
+    ],
+  },
+  {
+    versao: "3.0.60", data: "01/12/2026", hora: "21:16:34", titulo: "Dano das invocações e moradores fora do Nether",
+    itens: [
+      "Invocador: as criaturas invocadas foram ajustadas. O dano delas agora cresce no mesmo ritmo das habilidades das outras classes, os talentos de Convocação dão metade do bônus e há um limite de 5 criaturas ao mesmo tempo (as sombras não contam). A vida delas não mudou.",
+      "Fendas: bichos domados e criaturas de cajado saem da fenda junto com o dono, em vez de sumirem quando ela fecha.",
+      "Comando novo: /dano mostra quanto dano você causou na última luta e por segundo, separando o seu do das suas invocações.",
+      "Tela de Habilidades: as habilidades de invocar agora mostram a vida e o dano das suas criaturas, e por quanto tempo elas ficam.",
+      "Moradores e guardas das capitais que tinham ido parar no Nether foram retirados de lá, e não ficam mais em nenhuma dimensão fora do mundo normal.",
+    ],
+  },
+  {
+    versao: "3.0.59", data: "01/12/2026", hora: "20:37:19", titulo: "Procurado some do mapa e mais testes da Guerra dos Reinos",
+    itens: [
+      "O Procurado da Guilda agora aparece no seu mapa sozinho, sem clicar em nada, e some quando é abatido ou quando o contrato acaba.",
+      "Fendas: quatro jeitos novos de ganhar a chave de um selo. Um relógio para acertar, braseiros para acender ao mesmo tempo, um ritual no círculo do altar e um espectro que foge com a chave.",
+      "Prova de rank da Guilda: as invocações do Invocador agora ferem o Examinador, e ele não foge mais dos lobos.",
+      "Fendas: quando o chefão cai, o chat mostra o botão [Sair agora] para quem não quer esperar a fenda fechar.",
+      "Fendas: alguns chefões caíam em poucos segundos. Agora todos têm vida de chefão de verdade para o rank e para o tamanho do grupo.",
+      "Livro Guerra dos Reinos atualizado na Biblioteca: o ataque com posicionamento das tropas e os vigias no topo da Torre de Arqueiros. O sistema continua em testes.",
+    ],
+  },
+  {
     versao: "3.0.58", data: "01/12/2026", hora: "10:23:15", titulo: "Prévia da Guerra dos Reinos na Biblioteca",
     itens: [
       "Livro novo na Biblioteca do site: Guerra dos Reinos. Ele mostra como vai funcionar o reino de cada jogador, o exército, as invasões e a guerra do fim de semana. O sistema ainda está em testes e abre em breve.",
