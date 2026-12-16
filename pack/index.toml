@@ -92,7 +92,7 @@ metafile = true
 
 [[files]]
 file = "mods/blueprint.pw.toml"
-hash = "dadb84a2306529f1b93c743453bbc0dbc01908788e4ee6389fc0d5432e6f2787"
+hash = "2fab4aa0fa311ac057de40a1c761a87e105552414566fcd14b4efe654f64867c"
 metafile = true
 
 [[files]]
@@ -106,8 +106,28 @@ hash = "f908d8ee3c83f1c9ec7a5f7170b750fa2834203beaf5226bf4116458e14b9f44"
 metafile = true
 
 [[files]]
+file = "mods/bosses-of-mass-destruction-forge.pw.toml"
+hash = "a748351943c09e8cb6e90e56b7419c9420d76072c822a2c8c7b0f7f6f636648c"
+metafile = true
+
+[[files]]
+file = "mods/bossesrise.pw.toml"
+hash = "ee892fd4cbe8b81cc7cb59c7238029b1053a157f76a0e7c0b0315b176fb18a86"
+metafile = true
+
+[[files]]
 file = "mods/bygone-nether.pw.toml"
 hash = "d706f608a7387e3f3d47d71995f543cd32a52894cdbd5f65d0a0295050ca61a5"
+metafile = true
+
+[[files]]
+file = "mods/camps_castles_carriages.pw.toml"
+hash = "5c1d09c9eb446b8c05f52edff66a12b479629e6c489739b445382abf905d6c58"
+metafile = true
+
+[[files]]
+file = "mods/cerbons-api.pw.toml"
+hash = "b04f3690005952fb2f0d93b742a00d4b25547cbb4e2975aaca89fb0af58a9539"
 metafile = true
 
 [[files]]
@@ -241,8 +261,18 @@ hash = "5ec0c37f3f4ad07a40c10376668bca80334ddb7ad2bab06eb4de8f7aac339c8e"
 metafile = true
 
 [[files]]
+file = "mods/emotecraft.pw.toml"
+hash = "84e6ec23b1d9e88d4e1147d3d3c7c50b387f4b7ce06c52d3d8b6ceb6412907ee"
+metafile = true
+
+[[files]]
 file = "mods/enchantment-descriptions.pw.toml"
 hash = "dbc04cf71baa724fea03c005d6d1513605aabd2089a0d167bbfe7d082f8da009"
+metafile = true
+
+[[files]]
+file = "mods/enderman-overhaul.pw.toml"
+hash = "3f63f54bf638954d1da79cacc7ab2d58e1886c98bdb2b267035abfa0ce8a5a72"
 metafile = true
 
 [[files]]
@@ -263,6 +293,11 @@ metafile = true
 [[files]]
 file = "mods/explorify.pw.toml"
 hash = "6adce6422e74091638dbd7872270ee58d9a22dc18340580f809cc50c739e0d4f"
+metafile = true
+
+[[files]]
+file = "mods/exposure.pw.toml"
+hash = "0e842759e20e260be0ffbbb805f4262e6b6936f75ae97b43e5cba480fb516bef"
 metafile = true
 
 [[files]]
@@ -296,8 +331,13 @@ hash = "dd7c74c71d3facf74a684055b546cef5430b06b18dfe85cf8761b61ee9c92881"
 metafile = true
 
 [[files]]
-file = "mods/frxworld-3.0.67.jar"
-hash = "e070dd9b4f90fb168fd522bced0c456e318339e069f989ef1b936a0ea1e806fc"
+file = "mods/friends-and-foes-forge.pw.toml"
+hash = "9ebdcad024b4b5a1ba8ceee329b19e384ce109602b79b4c208b28032cf84a26d"
+metafile = true
+
+[[files]]
+file = "mods/frxworld-4.0.6.jar"
+hash = "55138f73a868b136caebca46147d5b5c4e2606660127540cc3adb64ccf50713a"
 
 [[files]]
 file = "mods/ftb-library-forge.pw.toml"
@@ -460,6 +500,11 @@ hash = "eb6a1c1455632c6ea1ab12259d7082a19400be018eae95e44150a9f8fed330eb"
 metafile = true
 
 [[files]]
+file = "mods/meet-your-fight.pw.toml"
+hash = "fa75e560aba25eca4ab5c16980ff368170bf546a943340f247c5d3c433d541b4"
+metafile = true
+
+[[files]]
 file = "mods/mes-moogs-end-structures.pw.toml"
 hash = "108750d474c87286996e8dbbce3a18ad277e7258c0d49094250fc33da34fb68b"
 metafile = true
@@ -565,6 +610,11 @@ hash = "969078b157cd783f7c38ac33407abc4f532c244c973d52810d559f02be06db90"
 metafile = true
 
 [[files]]
+file = "mods/playeranimator.pw.toml"
+hash = "765987a78e5d8c782d0da2de99998b43b5907d6c41347d3804045ad109e4a586"
+metafile = true
+
+[[files]]
 file = "mods/portable-pet-sphere.pw.toml"
 hash = "e632e4c1b5b5e042336a0747106163242e0aaffaa3ce71a57e2591c6e058a920"
 metafile = true
@@ -622,6 +672,11 @@ metafile = true
 [[files]]
 file = "mods/skinrestorer.pw.toml"
 hash = "394fd2d96eed940e9cca0c2c8bb2fdf39c39d2544c7eed04b9028b5854f8ebab"
+metafile = true
+
+[[files]]
+file = "mods/small-ships.pw.toml"
+hash = "94496c76ed94dd7170681e9fafc4125c7f8405318fbadbbb1a0044e5bec7423d"
 metafile = true
 
 [[files]]
@@ -724,6 +779,11 @@ file = "mods/the_rings_of_power-1.1.0-forge-1.20.1.jar"
 hash = "3c37235603b789d5e47ca73414e04ac42fe7337aa08cae999ca8070dba764f09"
 
 [[files]]
+file = "mods/thorms_bosses.pw.toml"
+hash = "d54a95695512508690248763ca452c4adb5c20fbb2d755397a883a8fbb008d79"
+metafile = true
+
+[[files]]
 file = "mods/towns-and-towers.pw.toml"
 hash = "7b7108d879e1e1c141b24d0d8fa268a6bbcd5c227875d156fcc62c3beec55f63"
 metafile = true
@@ -736,6 +796,11 @@ metafile = true
 [[files]]
 file = "mods/unusual-end.pw.toml"
 hash = "d9453ddd09c867e180bed8bdee4c11db907eec4d43a62552168de6b172c01bf4"
+metafile = true
+
+[[files]]
+file = "mods/upgrade-aquatic.pw.toml"
+hash = "909482378bf0ed15645bcbba896daf9e83b7ef4e100bc44d6d3a34090f13578f"
 metafile = true
 
 [[files]]

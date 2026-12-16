@@ -671,6 +671,12 @@ public class Sombras {
         if ((acao == br.com.frxcode.frxworld.rede.AcaoSombra.INVOCAR || acao == br.com.frxcode.frxworld.rede.AcaoSombra.INVOCAR_TODAS
                 || acao == br.com.frxcode.frxworld.rede.AcaoSombra.USAR_ATALHO || acao == br.com.frxcode.frxworld.rede.AcaoSombra.MARCAR_ALVO)
                 && br.com.frxcode.frxworld.aventura.X1.semHabilidades(p)) return;
+        // observador (caiu em batalha, voando no cerco ou no modo Comandante): não chama sombra nem marca alvo
+        if ((acao == br.com.frxcode.frxworld.rede.AcaoSombra.INVOCAR || acao == br.com.frxcode.frxworld.rede.AcaoSombra.INVOCAR_TODAS
+                || acao == br.com.frxcode.frxworld.rede.AcaoSombra.USAR_ATALHO || acao == br.com.frxcode.frxworld.rede.AcaoSombra.MARCAR_ALVO) && p.isSpectator()) {
+            avisar(p, "Não dá para comandar as sombras assistindo de cima.", ChatFormatting.GRAY);
+            return;
+        }
         switch (acao) {
             case br.com.frxcode.frxworld.rede.AcaoSombra.MARCAR_ALVO -> marcarAlvo(p);
             case br.com.frxcode.frxworld.rede.AcaoSombra.ALTERNAR_PVP -> alternarPvp(p);

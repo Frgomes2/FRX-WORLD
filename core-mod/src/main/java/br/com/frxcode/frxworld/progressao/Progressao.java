@@ -66,6 +66,8 @@ public final class Progressao {
         if (bonusUnica > 0) quantidade = Math.max(1, Math.round(quantidade * (1 + bonusUnica)));
         if (br.com.frxcode.frxworld.aventura.Esferas.xpEmDobro(jogador)) quantidade *= 2;   // desejo "Glória ao clã"
         if (br.com.frxcode.frxworld.aventura.SalaTempo.dentro(jogador)) quantidade *= 2;   // Sala do Tempo
+        double evento = br.com.frxcode.frxworld.eventos.EventoSemanal.multXp() * br.com.frxcode.frxworld.eventos.Volta.multXp(jogador);
+        if (evento != 1) quantidade = Math.max(1, Math.round(quantidade * evento));   // evento da semana (XP em dobro) e Bênção do Retorno
         Registro.xp(jogador, quantidade);
         DadosJogador d = dados(jogador);
         int maximo = ConfigJogo.nivelMaximo();

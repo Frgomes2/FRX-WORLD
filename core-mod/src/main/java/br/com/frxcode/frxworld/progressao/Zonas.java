@@ -86,6 +86,10 @@ public class Zonas {
 
     /** Nível da zona num ponto. Na superfície cresce com a distância do spawn; nas dimensões, a partir do mínimo da faixa. */
     public static int nivel(Level nivel, BlockPos pos) {
+        if (br.com.frxcode.frxworld.guerra.Terra.aqui(nivel)) {   // Terra dos Reinos: o nível vem do Castelo do reino, não da distância
+            int doReino = br.com.frxcode.frxworld.guerra.GuerraReinos.nivelDosMonstros(pos.getX() + 0.5, pos.getZ() + 0.5);
+            if (doReino > 0) return doReino;
+        }
         int blocos = ConfigJogo.zonaBlocosPorNivel();
         int[] f = faixa(nivel);
         if (nivel.dimension() == Level.OVERWORLD) {

@@ -78,6 +78,8 @@ public final class ClienteMenus {
             mc.setScreen(new TelaDiarioEnigma(msg.dados()));
         } else if (msg.tipo().equals("desencanto")) {
             if (mc.screen instanceof TelaDesencanto t) t.atualizar(msg.dados());   // a bancada abre como menu; aqui só chega a resposta
+        } else if (msg.tipo().equals("feiticeiro")) {
+            if (mc.screen instanceof TelaFeiticeiro t) t.atualizar(msg.dados()); else mc.setScreen(new TelaFeiticeiro(msg.dados()));
         } else if (msg.tipo().equals("contrabando")) {
             if (mc.screen instanceof TelaContrabando t) t.atualizar(msg.dados()); else mc.setScreen(new TelaContrabando(msg.dados()));
         } else if (msg.tipo().equals("dragoes")) {

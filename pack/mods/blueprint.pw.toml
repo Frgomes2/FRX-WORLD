@@ -3,11 +3,11 @@ filename = "blueprint-1.20.1-7.1.5.jar"
 side = "both"
 
 [download]
-hash-format = "sha1"
-hash = "78d5ce605ee1c19396fa59c45f541b99e1086768"
-mode = "metadata:curseforge"
+url = "https://cdn.modrinth.com/data/VsM5EDoI/versions/ZQKDh6gd/blueprint-1.20.1-7.1.5.jar"
+hash-format = "sha512"
+hash = "124ec4edbb11f26a49aaa7a60cafeddefef64a0e3641dc6957656f7237ae1f2af848359ffb9c043d20703c35051067cbb285ecf75114ead1688a979b4d302f70"
 
 [update]
-[update.curseforge]
-file-id = 8827009
-project-id = 382216
+[update.modrinth]
+mod-id = "VsM5EDoI"
+version = "ZQKDh6gd"

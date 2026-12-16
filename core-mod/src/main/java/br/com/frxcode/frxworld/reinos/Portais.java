@@ -72,12 +72,14 @@ public class Portais {
 
     /** Com pouca gente, os portais demoram mais: até 2 online, o dobro do tempo; 3 ou 4, uma vez e meia. */
     private static long intervaloEfetivo(MinecraftServer s) {
+        if (br.com.frxcode.frxworld.eventos.EventoSemanal.tema("portais")) return Math.max(60_000L, intervaloMs() / 3);   // evento da semana: Noite dos Portais
         int n = s.getPlayerCount();
         return (long) (intervaloMs() * (n <= 2 ? 2.0 : n <= 4 ? 1.5 : 1.0));
     }
 
     /** Chance (%) de cada tentativa abrir um portal (padrão 80). */
     private static int chance() {
+        if (br.com.frxcode.frxworld.eventos.EventoSemanal.tema("portais")) return 100;
         try { JsonObject o = ConfigJogo.secaoCrua("portais"); if (o != null && o.has("chance")) return Math.max(0, Math.min(100, o.get("chance").getAsInt())); } catch (Exception ignorado) { }
         return 80;
     }
@@ -350,6 +352,7 @@ public class Portais {
             p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
             nomes.append(nomes.length() > 0 ? ", " : "").append(p.getGameProfile().getName());
         }
+        br.com.frxcode.frxworld.missoes.DesafiosGrupo.portalVencido(quem);
         String r = ConfigJogo.nomeRank(rankDungeon);
         if (fase != Fase.NADA && pos != null && pos.equals(portal)) fechar(s);
         todos(s, "Portal " + (fendaVermelha ? "Vermelho" : "Azul") + " · Rank " + r + " fechado", (nomes.length() > 0 ? nomes + " derrotou o chefão da fenda. " : "") + "Recompensa: " + xp + " XP" + (moedas > 0 ? " e " + Moedas.texto(moedas) : "") + " para cada um, com chance de runa, tomo e mapa do tesouro.",

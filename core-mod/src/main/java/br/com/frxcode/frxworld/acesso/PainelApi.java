@@ -69,6 +69,19 @@ public final class PainelApi {
         });
     }
 
+    /** Notas de atualização do site mais novas que a versão dada (para o resumo de quem volta). */
+    public static CompletableFuture<JsonObject> lerNotas(String desde) {
+        HttpRequest req = HttpRequest.newBuilder(URI.create(Config.PAINEL_URL.get() + "/api/servidor/notas?desde=" + java.net.URLEncoder.encode(desde, java.nio.charset.StandardCharsets.UTF_8)))
+                .timeout(Duration.ofSeconds(8))
+                .header("x-servidor-token", Config.SERVIDOR_TOKEN.get())
+                .GET()
+                .build();
+        return HTTP.sendAsync(req, HttpResponse.BodyHandlers.ofString()).thenApply(resp -> {
+            if (resp.statusCode() != 200) throw new IllegalStateException("Painel respondeu HTTP " + resp.statusCode());
+            return JsonParser.parseString(resp.body()).getAsJsonObject();
+        });
+    }
+
     /** Missões ativas (aba Missões do painel). */
     public static CompletableFuture<com.google.gson.JsonArray> lerMissoes() {
         HttpRequest req = HttpRequest.newBuilder(URI.create(Config.PAINEL_URL.get() + "/api/servidor/missoes"))

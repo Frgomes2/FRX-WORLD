@@ -91,6 +91,19 @@ export async function salvarDesencanto(c: unknown): Promise<{ ok: boolean; mensa
   return { ok: true, mensagem: "Salvo. O servidor aplica em até 1 minuto (ou use /frx recarregar)." };
 }
 
+export async function salvarFeiticeiro(c: unknown): Promise<{ ok: boolean; mensagem: string }> {
+  if (!(await auth())?.user) return { ok: false, mensagem: "Sessão expirada. Entre de novo." };
+  const atual = await lerConfig();
+  const dados = configSchema.safeParse({ ...atual, feiticeiro: c });
+  if (!dados.success) {
+    const p = dados.error.issues[0];
+    return { ok: false, mensagem: `${p.path.slice(1).join(".")}: ${p.message}` };
+  }
+  await salvarConfig(dados.data);
+  revalidatePath("/admin/economia");
+  return { ok: true, mensagem: "Salvo. O servidor aplica em até 1 minuto (ou use /frx recarregar)." };
+}
+
 export async function salvarBanco(c: unknown): Promise<{ ok: boolean; mensagem: string }> {
   if (!(await auth())?.user) return { ok: false, mensagem: "Sessão expirada. Entre de novo." };
   const atual = await lerConfig();

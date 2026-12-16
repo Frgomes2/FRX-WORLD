@@ -1,7 +1,7 @@
 # FRX-WORLD — Documentação (índice principal)
 
 > Modpack MMORPG para **Minecraft 1.20.1 / Forge 47.4.10**, com core mod próprio (`frxworld`) e painel administrativo em Next.js.
-> Versão atual do core mod: **3.0.67**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
+> Versão atual do core mod: **4.0.6**. Regra: cada atualização comum soma 1 no último número (0.41.8 → 0.41.9 → 0.42.0); só uma mudança muito grande abre uma versão cheia (1.0.0). As notas do site (`painel/src/lib/notas.ts`) levam o mesmo número.
 
 Este é o ponto de entrada de toda a documentação. Cada arquivo cobre um assunto; comece por aqui e siga os links.
 
@@ -29,6 +29,7 @@ Na ordem da cadeia de progressão:
 | Classes, habilidades, Despertar, Sombras e talentos | [sistemas/classes-habilidades.md](sistemas/classes-habilidades.md) |
 | Atributos (Apothic), forja e equipamentos | [sistemas/atributos-forja.md](sistemas/atributos-forja.md) |
 | Progressão, zonas, dimensões e monstros com rank | [sistemas/progressao-zonas.md](sistemas/progressao-zonas.md) |
+| Volta de quem sumiu, evento da semana, desafios de grupo e abertura marcada dos reinos | [sistemas/engajamento.md](sistemas/engajamento.md) |
 | Quests: FTB Quests, marcos, taverna e campanhas | [sistemas/quests.md](sistemas/quests.md) |
 | Discos de música e o Mercador de Discos | [sistemas/discos.md](sistemas/discos.md) |
 | Até 3 personagens por conta: escolha, troca e o que é da conta | [sistemas/personagens.md](sistemas/personagens.md) |

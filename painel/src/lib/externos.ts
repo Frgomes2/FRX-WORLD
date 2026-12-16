@@ -51,6 +51,29 @@ export const SUGESTOES_CHEFES: SugestaoChefe[] = [
   { entidade: "minecraft:wither", nome: "Wither", origem: "Minecraft", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 24, loot: [l("diamond", 5)] },
   { entidade: "minecraft:warden", nome: "Warden", origem: "Minecraft", nivelRecomendado: 60, recompensaXp: 10000, recargaHoras: 24, loot: [l("echo_shard", 4), l("diamond", 5)] },
   { entidade: "minecraft:ender_dragon", nome: "Dragão do End", origem: "Minecraft", nivelRecomendado: 70, recompensaXp: 20000, recargaHoras: 168, loot: [l("netherite_ingot", 2)] },
+  // Bosses'Rise (16/12): cada um na sua masmorra. Vida base lida no servidor.
+  { entidade: "block_factorys_bosses:sandworm", nome: "Sirok, a Serpente da Areia", origem: "Bosses'Rise", nivelRecomendado: 30, recompensaXp: 2500, recargaHoras: 24, loot: [l("diamond", 3), l("gold_ingot", 10)] },
+  { entidade: "block_factorys_bosses:yeti", nome: "Skor, o Yeti", origem: "Bosses'Rise", nivelRecomendado: 40, recompensaXp: 5000, recargaHoras: 24, loot: [l("diamond", 4), l("blue_ice", 8)] },
+  { entidade: "block_factorys_bosses:underworld_knight", nome: "Helvar, o Cavaleiro do Submundo", origem: "Bosses'Rise", nivelRecomendado: 45, recompensaXp: 6000, recargaHoras: 24, loot: [l("diamond", 4), l("netherite_scrap", 1, 50)] },
+  { entidade: "block_factorys_bosses:infernal_dragon", nome: "Ashlord, o Dragão Infernal", origem: "Bosses'Rise", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 2)] },
+  { entidade: "block_factorys_bosses:kraken", nome: "Nerakyss, o Kraken", origem: "Bosses'Rise", nivelRecomendado: 60, recompensaXp: 10000, recargaHoras: 48, loot: [l("netherite_ingot", 1), l("heart_of_the_sea", 1, 50)] },
+  // Bosses of Mass Destruction (16/12)
+  { entidade: "bosses_of_mass_destruction:gauntlet", nome: "Manopla do Nether", origem: "Bosses of Mass Destruction", nivelRecomendado: 40, recompensaXp: 5000, recargaHoras: 24, loot: [l("diamond", 4), l("netherite_scrap", 1, 40)] },
+  { entidade: "bosses_of_mass_destruction:obsidilith", nome: "Obsidilito", origem: "Bosses of Mass Destruction", nivelRecomendado: 45, recompensaXp: 6000, recargaHoras: 24, loot: [l("diamond", 4), l("obsidian", 16)] },
+  { entidade: "bosses_of_mass_destruction:lich", nome: "Lich da Noite", origem: "Bosses of Mass Destruction", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 2)] },
+  { entidade: "bosses_of_mass_destruction:void_blossom", nome: "Flor do Vazio", origem: "Bosses of Mass Destruction", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 6), l("ender_pearl", 8)] },
+  // Meet Your Fight (16/12)
+  { entidade: "meetyourfight:swampjaw", nome: "Mandíbula do Pântano", origem: "Meet Your Fight", nivelRecomendado: 20, recompensaXp: 1200, recargaHoras: 12, loot: [l("emerald", 6), l("diamond", 1, 40)] },
+  { entidade: "meetyourfight:bellringer", nome: "Sineiro", origem: "Meet Your Fight", nivelRecomendado: 30, recompensaXp: 2500, recargaHoras: 24, loot: [l("diamond", 3), l("gold_ingot", 8)] },
+  { entidade: "meetyourfight:dame_fortuna", nome: "Dama Fortuna", origem: "Meet Your Fight", nivelRecomendado: 40, recompensaXp: 5000, recargaHoras: 24, loot: [l("diamond", 4), l("emerald", 12)] },
+  { entidade: "meetyourfight:rosalyne", nome: "Rosalyne, Lâmina do Crepúsculo", origem: "Meet Your Fight", nivelRecomendado: 55, recompensaXp: 9000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 3)] },
+  // Thorm's Bosses (16/12)
+  { entidade: "crazysnakes:ender_reaper", nome: "Ceifador do Vazio", origem: "Thorm's Bosses", nivelRecomendado: 45, recompensaXp: 6000, recargaHoras: 24, loot: [l("diamond", 4), l("ender_pearl", 8)] },
+  { entidade: "crazysnakes:xxl_thorm", nome: "Thorm XXL", origem: "Thorm's Bosses", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 2)] },
+  { entidade: "crazysnakes:falcon_thorm", nome: "Tirano dos Céus", origem: "Thorm's Bosses", nivelRecomendado: 65, recompensaXp: 12000, recargaHoras: 48, loot: [l("netherite_ingot", 1), l("diamond", 8)] },
+  { entidade: "crazysnakes:marti_the_storm_creator", nome: "Marti, o Criador de Tempestades", origem: "Thorm's Bosses", nivelRecomendado: 65, recompensaXp: 12000, recargaHoras: 48, loot: [l("netherite_ingot", 1), l("nether_star", 1, 30)] },
+  // Friends&Foes (16/12)
+  { entidade: "friendsandfoes:wildfire", nome: "Fogo Selvagem", origem: "Friends&Foes", nivelRecomendado: 25, recompensaXp: 2000, recargaHoras: 12, loot: [l("blaze_rod", 8), l("diamond", 2, 50)] },
 ];
 
 export const SUGESTOES_ESTRUTURAS: SugestaoEstrutura[] = [
@@ -110,4 +133,21 @@ export const SUGESTOES_ESTRUTURAS: SugestaoEstrutura[] = [
   { estrutura: "minecraft:monument", nome: "Monumento Oceânico", origem: "YUNG's", nivelRecomendado: 30 },
   { estrutura: "minecraft:bastion_remnant", nome: "Bastião", origem: "Minecraft", nivelRecomendado: 40 },
   { estrutura: "minecraft:ancient_city", nome: "Cidade Ancestral", origem: "Minecraft", nivelRecomendado: 55 },
+  { estrutura: "block_factorys_bosses:sandworm_nest", nome: "Ninho da Serpente da Areia", origem: "Bosses'Rise", nivelRecomendado: 30 },
+  { estrutura: "block_factorys_bosses:yeti_hideout", nome: "Esconderijo do Yeti", origem: "Bosses'Rise", nivelRecomendado: 40 },
+  { estrutura: "block_factorys_bosses:underworld_arena", nome: "Arena do Submundo", origem: "Bosses'Rise", nivelRecomendado: 45 },
+  { estrutura: "block_factorys_bosses:dragon_tower", nome: "Torre do Dragão", origem: "Bosses'Rise", nivelRecomendado: 50 },
+  { estrutura: "block_factorys_bosses:kraken_ship", nome: "Navio do Kraken", origem: "Bosses'Rise", nivelRecomendado: 60 },
+  { estrutura: "bosses_of_mass_destruction:gauntlet_arena", nome: "Arena da Manopla", origem: "Bosses of Mass Destruction", nivelRecomendado: 40 },
+  { estrutura: "bosses_of_mass_destruction:obsidilith_arena", nome: "Arena do Obsidilito", origem: "Bosses of Mass Destruction", nivelRecomendado: 45 },
+  { estrutura: "bosses_of_mass_destruction:lich_tower", nome: "Torre do Lich", origem: "Bosses of Mass Destruction", nivelRecomendado: 50 },
+  { estrutura: "bosses_of_mass_destruction:void_blossom", nome: "Caverna da Flor do Vazio", origem: "Bosses of Mass Destruction", nivelRecomendado: 50 },
+  { estrutura: "eugene:camp", nome: "Acampamento de Mercadores", origem: "Camps. Castles. Carriages.", nivelRecomendado: 10 },
+  { estrutura: "eugene:pillager_loot_carriage", nome: "Carroça Saqueada", origem: "Camps. Castles. Carriages.", nivelRecomendado: 12 },
+  { estrutura: "eugene:witch_wagon", nome: "Carroça da Bruxa", origem: "Camps. Castles. Carriages.", nivelRecomendado: 15 },
+  { estrutura: "eugene:castle", nome: "Castelo Encantado", origem: "Camps. Castles. Carriages.", nivelRecomendado: 25 },
+  { estrutura: "eugene:piglin_camp", nome: "Acampamento Piglin", origem: "Camps. Castles. Carriages.", nivelRecomendado: 30 },
+  { estrutura: "crazysnakes:maya_temple", nome: "Templo Maia", origem: "Thorm's Bosses", nivelRecomendado: 35 },
+  { estrutura: "crazysnakes:xxltower", nome: "Torre XXL", origem: "Thorm's Bosses", nivelRecomendado: 50 },
+  { estrutura: "crazysnakes:end_altar", nome: "Altar do Fim", origem: "Thorm's Bosses", nivelRecomendado: 60 },
 ];

@@ -87,6 +87,8 @@ public class NpcsReino {
             new Papel("costureira", "shepherd", -10, -10, new String[]{"Calça sem bolso é calça pela metade.", "Traga a calça que eu costuro: um bolso de cada vez, até doze.", "Linha boa, ponto firme. Bolso meu não rasga."}),
             new Papel("dragoes", "cleric", -10, -14, new String[]{"Um ovo destes vale mais que a sua casa. E a casa do vizinho.", "Dragão não se compra: se conquista. Mas o ovo, esse eu vendo.", "Volte quando a bolsa pesar. Muito."}),
             new Papel("contrabandista", "nitwit", 14, -14, new String[]{"Fale baixo.", "Você nunca me viu."}),
+            // Feiticeiro: vende livros encantados. Só nasce onde um admin colocar (/frx npc aqui feiticeiro).
+            new Papel("feiticeiro", "cleric", -14, 14, new String[]{"Toda magia tem um preço. O meu é em ouro.", "Traga um livro comum e eu escrevo nele o que você quiser.", "As estrelas só me deixam escrever alguns livros por dia."}),
             // Guerra dos Reinos: leva o jogador ao reino dele. Só nasce onde um admin colocar (/frx npc aqui arauto).
             new Papel("arauto", "cartographer", 14, 14, new String[]{"Todo aventureiro merece uma terra para chamar de sua.", "Além deste mundo fica a Terra dos Reinos. Fale comigo e eu levo você.", "Um castelo começa com um salão de madeira e muita paciência."})
     );
@@ -138,6 +140,7 @@ public class NpcsReino {
             case "dragoes" -> "Criador de Dragões";
             case "contrabandista" -> "Contrabandista";
             case "arauto" -> "Arauto dos Reinos";
+            case "feiticeiro" -> "Feiticeiro";
             default -> Character.toUpperCase(papel.charAt(0)) + papel.substring(1);
         };
     }
@@ -290,7 +293,7 @@ public class NpcsReino {
         }
         for (Papel p : PAPEIS) {
             String id = p.id();
-            if (id.equals("rei") || casas.containsKey(id) || id.equals("contrabandista") || id.equals("dragoes") || (sobre != null && sobre.has(id))) continue;
+            if (id.equals("rei") || casas.containsKey(id) || id.equals("contrabandista") || id.equals("dragoes") || id.equals("arauto") || id.equals("feiticeiro") || (sobre != null && sobre.has(id))) continue;
             BlockPos achado = null;
             for (int raio : new int[]{21, 25, 29}) {
                 for (int ang = 0; ang < 360 && achado == null; ang += 6) {
@@ -365,6 +368,7 @@ public class NpcsReino {
             // só existem fora das capitais: Contrabandista (/frx npc aqui contrabandista) e Criador de Dragões (no Labirinto)
             if (p.id().equals("contrabandista") || p.id().equals("dragoes") || semPapel(r.id(), p.id())) continue;
             if (p.id().equals("arauto") && soPapel == null && (sobre == null || !sobre.has("arauto"))) continue;   // só onde um admin já colocou
+            if (p.id().equals("feiticeiro") && soPapel == null && (sobre == null || !sobre.has("feiticeiro"))) continue;   // idem
             BlockPos casa = casas.get(p.id());
             BlockPos b;
             float yaw;
@@ -562,6 +566,12 @@ public class NpcsReino {
         }
         if (papel.equals("arauto")) {
             if (evento.getEntity() instanceof ServerPlayer jogador) br.com.frxcode.frxworld.guerra.GuerraReinos.abrir(jogador, 0, 0, "", true);
+            evento.setCanceled(true);
+            evento.setCancellationResult(InteractionResult.SUCCESS);
+            return;
+        }
+        if (papel.equals("feiticeiro")) {
+            if (evento.getEntity() instanceof ServerPlayer jogador) Feiticeiro.abrir(jogador, e);
             evento.setCanceled(true);
             evento.setCancellationResult(InteractionResult.SUCCESS);
             return;

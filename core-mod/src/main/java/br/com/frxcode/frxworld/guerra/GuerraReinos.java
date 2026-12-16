@@ -1140,8 +1140,14 @@ public class GuerraReinos {
             // caiu no meio da batalha: não volta mais. Fica só assistindo, do alto, até a invasão acabar.
             if (!p.getPersistentData().contains(CAIDO)) p.getPersistentData().putInt(CAIDO, p.gameMode.getGameModeForPlayer().getId());
             p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+            // quem caiu sai da luta de verdade: as sombras voltam e as criaturas das habilidades somem
+            br.com.frxcode.frxworld.habilidades.Sombras.recolherTodas(p);
+            for (UUID id : new ArrayList<>(br.com.frxcode.frxworld.habilidades.Habilidades.invocadosDe(p.getUUID()))) {
+                net.minecraft.world.entity.Entity c = ((ServerLevel) p.level()).getEntity(id);
+                if (c != null && !c.getTags().contains(br.com.frxcode.frxworld.habilidades.Sombras.TAG)) c.discard();
+            }
             p.teleportTo(r.cx() + 0.5, Terra.CHAO + 14, r.cz() + 0.5);
-            p.displayClientMessage(Component.literal("Você caiu em batalha. Agora só acompanha: o exército e as torres seguem lutando até o fim.").withStyle(ChatFormatting.RED), false);
+            p.displayClientMessage(Component.literal("Você caiu em batalha. Agora só acompanha: o exército e as torres seguem lutando até o fim. Suas sombras e invocações saíram da luta.").withStyle(ChatFormatting.RED), false);
             return;
         }
         if (r != null) p.teleportTo(r.cx() + 0.5, Terra.CHAO + 1, r.cz() + 2.5);
@@ -1263,6 +1269,16 @@ public class GuerraReinos {
      * O rank de cada nível do Castelo (1 = E ... 6 = S; o F não tem Castelo próprio): 1–3 E, 4–6 D, 7–9 C, 10–12 B, 13–14 A, 15 S.
      * É o rank da Guilda que a conta precisa para o Castelo chegar ao nível, e o rank do equipamento das tropas.
      */
+    /**
+     * Nível dos monstros dentro de um reino (invasores): o nível mínimo do rank da Guilda que o Castelo pede. Antes vinha da
+     * distância do centro do mapa, como no mundo normal, e um reino Castelo 12 recebia saqueadores de nível 1 a 8; um reino
+     * mais longe do centro receberia invasores mais fortes com o mesmo Castelo. 0 fora de um reino.
+     */
+    public static int nivelDosMonstros(double x, double z) {
+        ReinoJogador r = noHex(Hex.em(x, z));
+        return r == null ? 0 : br.com.frxcode.frxworld.progressao.ConfigJogo.nivelMinDoRank(rankDoCastelo(r.nivelCastelo()));
+    }
+
     static int rankDoCastelo(int nivel) { return nivel <= 3 ? 1 : nivel <= 6 ? 2 : nivel <= 9 ? 3 : nivel <= 12 ? 4 : nivel <= 14 ? 5 : 6; }
 
     /**
@@ -2235,7 +2251,10 @@ public class GuerraReinos {
                         for (ServerPlayer p : new ArrayList<>(n.players())) if (noHex(Hex.em(p.getX(), p.getZ())) == r && Terra.dentro(p)) Terra.sair(p);
                         limparLetreiros(n, r);
                         tirarMoradores(n, r.dono);
-                        for (Estrutura e : r.estruturas) { if (e.tipo == Tipo.MURALHA) Modelos.apagarMuralha(n, r.cx(), r.cz(), e.extra > 0 ? e.extra : r.raioMuralha()); else apagarArea(n, e); }
+                        for (Estrutura e : r.estruturas) if (e.tipo != Tipo.MURALHA) apagarArea(n, e);
+                        // muralha: apaga em todos os raios possíveis (do Castelo 1 ao 15), porque um raio antigo
+                        // podia ficar de pé e aparecer no próximo reino do mesmo hexágono (06/12)
+                        for (int raio = Balanco.lote(1) / 2 - 5; raio <= Balanco.lote(15) / 2 - 3; raio++) Modelos.apagarMuralha(n, r.cx(), r.cz(), raio);
                         borda(n, r, r.loteMarcado, false);
                     }
                     LETREIROS.remove(r.dono); TEXTOS.remove(r.dono);
@@ -2342,7 +2361,10 @@ public class GuerraReinos {
         return r;
     }
 
-    private static void abrirParaTodos(MinecraftServer s, boolean sim) {
+    /** A Guerra dos Reinos já está aberta a todos os jogadores? */
+    public static boolean abertaATodos(MinecraftServer s) { carregar(s); return aberto; }
+
+    public static void abrirParaTodos(MinecraftServer s, boolean sim) {
         carregar(s);
         aberto = sim;
         Path a = Terra.pasta(s).resolve("aberto.txt");

@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Limpeza automática: a cada 30 minutos some com os itens que estão no chão há mais de 2 minutos,
- * em todas as dimensões carregadas. Item recém-largado fica. Sem aviso prévio; só informa quantos saíram. Túmulos são blocos: não são afetados.
+ * em todas as dimensões carregadas. Item recém-largado fica, e também o que está a até 24 blocos de algum jogador. Sem aviso prévio; só informa quantos saíram. Túmulos são blocos: não são afetados.
  */
 public class Limpeza {
     private static final int INTERVALO = 30 * 60 * 20;   // 30 minutos, em ticks
@@ -40,7 +40,10 @@ public class Limpeza {
         int n = 0;
         for (ServerLevel nivel : s.getAllLevels()) {
             List<Entity> itens = new ArrayList<>();
-            for (Entity e : nivel.getAllEntities()) if (e instanceof ItemEntity item && item.getAge() >= IDADE_MINIMA) itens.add(e);
+            for (Entity e : nivel.getAllEntities())
+                // item a até 24 blocos de um jogador fica: é o saque que ele está juntando ou o que saiu do túmulo
+                // (12/12: os itens de um túmulo quebrado sumiram na limpeza com o dono do lado)
+                if (e instanceof ItemEntity item && item.getAge() >= IDADE_MINIMA && nivel.getNearestPlayer(e, 24) == null) itens.add(e);
             for (Entity e : itens) e.discard();
             n += itens.size();
         }

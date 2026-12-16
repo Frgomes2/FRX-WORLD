@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { lerConfig } from "@/lib/config-jogo";
+import { ENGAJAMENTO_PADRAO, lerConfig } from "@/lib/config-jogo";
 import { CLASSES } from "@/lib/habilidades";
 import { guerraReinosAtual } from "@/lib/status-servidor";
 
@@ -73,6 +73,9 @@ export async function livros(): Promise<Livro[]> {
     prisma.habilidade.findMany({ where: { ativa: true }, orderBy: [{ ultimate: "asc" }, { nivelReq: "asc" }] }).catch(() => []),
     prisma.missao.findMany({ where: { ativa: true }, orderBy: [{ rankMin: "asc" }, { nivelMin: "asc" }, { ordem: "asc" }] }).catch(() => []),
   ]);
+  const eng = { ...ENGAJAMENTO_PADRAO, ...(config?.engajamento ?? {}) };
+  const DIAS_EV: Record<string, string> = { SEG: "segunda", TER: "terça", QUA: "quarta", QUI: "quinta", SEX: "sexta", SAB: "sábado", DOM: "domingo" };
+  const horasEvento = eng.eventoHorarios.split(",").map((h) => h.trim().split(/\s+/)).filter((x) => DIAS_EV[x[0]]).map((x) => `${DIAS_EV[x[0]]} às ${x[1]}`).join(" e ");
   const nivelRank = LETRAS.map((l, i) => config?.ranks.find((r) => r.rank === l)?.nivelMin ?? [1, 10, 20, 35, 50, 70, 90][i]);
 
   const mundo: Livro[] = [
@@ -182,6 +185,27 @@ export async function livros(): Promise<Livro[]> {
           p("De tempos em tempos uma caçada do quadro vira urgente por alguns minutos. O Sistema avisa quem tem nível e rank para ela."),
           lista("Entregue dentro do prazo e a recompensa dobra.", "Passou do prazo, a missão continua valendo o normal."),
         ] },
+        { titulo: "Desafios de grupo do dia", blocos: [
+          p("Todo dia a Guilda lança dois desafios que só andam jogando junto. Veja o seu progresso com /desafios. Renovam à meia-noite."),
+          tabela(["Desafio", "Como cumprir"], [
+            ["Caçada em grupo", `Matar ${eng.grupoMonstros} monstros com outro jogador a até 48 blocos. Todos que estão perto ganham o ponto.`],
+            ["Portal em grupo", `Fechar ${eng.grupoPortais} portal de rank com 2 ou mais pessoas no grupo que vence o chefão.`],
+          ]),
+          lista(`Cada desafio paga uma vez por dia: ${eng.grupoXpPct}% da XP do seu nível e moedas pelo seu nível.`, "Não precisa ser do mesmo clã: basta estar perto."),
+        ] },
+        { titulo: "Evento da semana", blocos: [
+          p(`${/^(sábado|domingo)/.test(horasEvento) ? "Todo" : "Toda"} ${horasEvento || "semana"}, por ${eng.eventoDuracaoMin >= 60 && eng.eventoDuracaoMin % 60 === 0 ? `${eng.eventoDuracaoMin / 60} h` : `${eng.eventoDuracaoMin} min`}, o servidor inteiro ganha um bônus. O tema muda a cada semana:`),
+          tabela(["Tema", "O que muda"], [
+            ["XP em dobro", "Toda XP ganha vale o dobro."],
+            ["Saque em dobro", "Os monstros derrubam o dobro de itens (equipamento não duplica)."],
+            ["Noite dos Portais", "Os portais de rank abrem três vezes mais e não falham."],
+          ]),
+          nota("Aviso no chat 1 hora e 10 minutos antes. Use /evento para ver o próximo e o tema."),
+        ] },
+        { titulo: "Voltando depois de um tempo", blocos: [
+          p(`Ficou ${eng.voltaDias} dias ou mais sem entrar? Ao voltar você ganha um presente que cresce a cada semana fora (até 4 semanas): XP, moedas e comida.`),
+          lista(`Bênção do Retorno: +${eng.voltaBencaoPct}% de XP por ${eng.voltaBencaoMin} minutos depois de voltar.`, "As novidades desde a sua última visita aparecem no chat, com o link para o site."),
+        ] },
         ...fatiar(missoes, 6).map((grupo, i): Pagina => ({
           titulo: i === 0 ? "Missões do quadro" : "Missões do quadro (continuação)",
           blocos: [tabela(["Missão", "Rank", "Nível", "Recompensa"], grupo.map((m) => [
@@ -215,6 +239,10 @@ export async function livros(): Promise<Livro[]> {
         { titulo: "O sábio e os encantamentos", blocos: [
           p("O sábio das capitais consegue tirar um encantamento de um item e guardá-lo num livro em branco. Depois, é só usar a bigorna para passar o livro para outro item."),
           lista("Converse com o sábio e escolha \"Extrair um encantamento\". Na bancada, coloque o item de um lado e um livro em branco (ou um livro encantado vazio) do outro, como na bigorna, e escolha qual encantamento vai para o livro.", "Custa caro: moedas (da bolsa e, se faltar, do banco), níveis de experiência e um livro. Afiação V, por exemplo, custa 100 ouro.", "Até o nível III sempre dá certo. No nível IV e acima pode falhar: o pagamento se perde, mas o item fica como estava.", "Relíquias do Códex e maldições não podem ter o encantamento extraído."),
+        ] },
+        { titulo: "O Feiticeiro", blocos: [
+          p("O Feiticeiro vende o livro de qualquer encantamento do jogo, em qualquer nível, inclusive os dos mods. Só as maldições ficam de fora. Ele não fica em todo lugar: procure onde a Guilda avisar."),
+          lista("Como na mesa de encantamentos, mas com ouro no lugar do lápis-lazúli: cada livro custa moedas (da bolsa e, se faltar, do banco), níveis de experiência e um livro comum.", "Quanto mais alto o nível e mais raro o encantamento, mais caro. Os de tesouro, como Remendo, custam ainda mais.", "Exemplos: Proteção IV, 20 ouro e 17 níveis; Afiação V, 28 ouro e 20 níveis; Remendo, 19 ouro e 28 níveis.", "Cada personagem compra até 3 livros por dia. O limite renova à meia-noite."),
         ] },
         { titulo: "Bênção da Capitã Hinata", blocos: [
           p("Em Lubelius, a Capitã Hinata abençoa a armadura que você está vestindo com um bônus da sua classe. São cinco graus; cada tentativa custa moedas e pode falhar."),
@@ -283,7 +311,12 @@ export async function livros(): Promise<Livro[]> {
         { titulo: "Treinador de Criaturas", blocos: [
           p("O Treinador vende pokébolas para guardar e carregar criaturas. Cada pokébola fica ligada a quem comprou: só o dono usa."),
           lista("Até 10 pokébolas por jogador, cada uma mais cara que a anterior: de 5 ouro a primeira até 750 ouro a décima.", "Bicho domado seu entra sempre. Bicho selvagem com até 30 corações: 60% de chance, mais até 30% quanto mais ferido ele estiver.", "Não captura chefes, monstros, aldeões, golems, NPCs nem bichos dentro do terreno de outra pessoa.", "Perdeu uma? Um administrador pode devolver uma vazia sem contar no limite."),
+          p("Bicho seu (domado por você, ou um Felsteed que você montou primeiro): clique nele com a pokébola vazia e ele entra direto, sem jogar. Grifos, borboletas e hipogrifos domados entram assim. Montado nele, clicar com a pokébola também guarda a montaria."),
           p("Depois de capturar, a pokébola fica presa ao bicho: clique direito solta ele na sua frente, e clique de novo para ele voltar, sem precisar jogar. Ele precisa estar por perto (até 96 blocos). Agachado, o clique desfaz o vínculo e o bicho fica solto de vez. Se ele morrer, a pokébola fica vazia de novo."),
+        ] },
+        { titulo: "Cavalos zumbi e esqueleto", blocos: [
+          p("Os cavalos dos mortos também viram montaria. Dê carne podre ao cavalo zumbi e osso ao cavalo esqueleto, um por clique, até aparecerem os corações (em média 4 ou 5). Fumaça quer dizer que ainda não foi."),
+          lista("Só os adultos; o filhote não aceita.", "Domado, aceita sela como qualquer cavalo."),
         ] },
         { titulo: "Criador de Dragões", blocos: [
           p("O Criador de Dragões vende ovos de dragão. São o item mais caro do reino: é coisa para quem já juntou uma fortuna."),
@@ -372,7 +405,7 @@ export async function livros(): Promise<Livro[]> {
           nota("Quem cai numa fenda é levado para fora antes de morrer: o túmulo com os itens fica junto ao portal."),
         ] },
         { titulo: "Os chefões", blocos: [
-          p("No fim de cada fenda espera um chefe raro de outros mods, sorteado pelo rank do portal: dos mais fracos, como o Lifestealer e o Sir Pumpkinhead, aos mais temidos, como o Frostmaw, a Snow Queen, o Harbinger e a Netherite Monstrosity. O mesmo não sai duas vezes seguidas."),
+          p("No fim de cada fenda espera um chefe raro de outros mods, sorteado pelo rank do portal: dos mais fracos, como o Lifestealer, o Sir Pumpkinhead, o Fogo Selvagem e o Sineiro; passando por Skor, o Yeti, Helvar, o Cavaleiro do Submundo, e a Dama Fortuna; até os mais temidos, como o Frostmaw, a Snow Queen, o Harbinger, a Netherite Monstrosity, o Obsidilito, Rosalyne e o Ceifador do Vazio. O mesmo não sai duas vezes seguidas."),
           p("Na Torre Infinita lutam os 14 chefões da casa, sorteados pelo rank. Cada um tem golpes próprios: saltos, ondas de choque, veneno, gelo, raios, cura, invocação de ajudantes e fúria quando a vida está baixa."),
           nota("Vencer um portal rende muita experiência e chance de runa, tomo e Mapa do Tesouro."),
         ] },
@@ -495,7 +528,7 @@ export async function livros(): Promise<Livro[]> {
         ] },
         { titulo: "Habilidades", blocos: [
           p("As habilidades da classe são aprendidas sozinhas quando você chega ao nível de cada uma. Algumas vêm de um Tomo Arcano."),
-          lista("Cada habilidade sobe de nível com o uso, de 1 a 30.", "Nível 2 com 5 usos, 3 com 20, 5 com 80, 10 com 405, 20 com 1.805 e 30 com 4.205.", "Até o nível 10, cada nível reduz a recarga em 3% e aumenta o dano em 8%. Do 11 ao 30 o ganho é menor: 1% de recarga e 3% de dano por nível."),
+          lista("Cada habilidade sobe de nível com o uso, de 1 a 30.", "Nível 2 com 5 usos, 3 com 20, 5 com 80, 10 com 405, 20 com 1.805 e 30 com 4.205.", "Habilidade de recarga longa conta mais por vez: cada 10 segundos de recarga vale 1 uso, até 6 (uma invocação de 30 s conta 3 usos).", "Até o nível 10, cada nível reduz a recarga em 3% e aumenta o dano em 8%. Do 11 ao 30 o ganho é menor: 1% de recarga e 3% de dano por nível."),
         ] },
         { titulo: "A barra de habilidades", blocos: [
           p("Todo aventureiro tem 4 espaços de habilidade e 1 de ultimate. O rank da Guilda libera mais espaços, para você levar mais habilidades prontas para a luta."),

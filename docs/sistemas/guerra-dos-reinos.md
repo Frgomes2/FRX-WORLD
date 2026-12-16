@@ -62,6 +62,7 @@ Dados: `server/FRX-WORLD/frx_reinos/reinos.dat` (com `reinos.bak`) e `server/FRX
 
 ## Defesas e invasões (Fatia 2, parte 2)
 
+- **Nível dos invasores**: o nível mínimo do rank da Guilda que o Castelo pede (o mesmo nível de quem pode ter aquele Castelo), em qualquer lugar do mapa.
 - **Radar da batalha**: quadro no lado esquerdo da tela, só em batalha, com o reino inteiro visto de cima: muralha, portões (o atacado em dourado, o caído em vermelho), Castelo, você, todos os inimigos (vermelho) e todas as suas tropas (azul). A tecla I (Controles → FRX-WORLD) troca o que aparece: tudo, só inimigos, só tropas, desligado.
 - **Onde está o inimigo**: em batalha, a linha acima dos itens mostra quantos inimigos restam, a distância, o rumo e uma seta para o mais perto; o grupo aparece no JourneyMap como "⚔ Inimigos" (vermelho) e some no fim. O aviso de portão caído diz qual portão.
 - **Portões em batalha**: fecham quando a luta começa. O dono do reino atravessa clicando num portão fechado, para os dois lados; para os outros ele continua fechado até cair.

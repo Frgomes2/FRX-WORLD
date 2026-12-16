@@ -213,7 +213,7 @@ public class AreasProtegidas {
             BoundingBox r = a.refugio();
             if (r == null || !nivel.hasChunkAt(r.getCenter())) continue;
             AABB caixa = new AABB(r.minX(), r.minY(), r.minZ(), r.maxX() + 1, r.maxY() + 1, r.maxZ() + 1);
-            for (Mob m : nivel.getEntitiesOfClass(Mob.class, caixa, x -> x instanceof Enemy && !x.getTags().contains("frx_npc"))) m.discard();
+            for (Mob m : nivel.getEntitiesOfClass(Mob.class, caixa, x -> x instanceof Enemy && !x.getTags().contains("frx_npc") && br.com.frxcode.frxworld.criaturas.CavalosMortos.donoMontaria(x) == null)) m.discard();
             if (a.id().startsWith("labirinto"))   // o anúncio de chegada é do coração do labirinto
                 for (net.minecraft.server.level.ServerPlayer p : nivel.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, caixa)) chegou(nivel, a.id(), p);
         }

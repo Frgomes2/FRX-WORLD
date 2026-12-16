@@ -123,6 +123,8 @@ public class Invasoes {
                 List<ServerPlayer> candidatos = new ArrayList<>();
                 for (ServerPlayer p : s.getPlayerList().getPlayers()) {
                     if (p.level().dimension() != Level.OVERWORLD || p.isSpectator() || p.isCreative()) continue;
+                    // jogador novo (abaixo do nível 10) não é alvo: em 15/12 uma invasão nasceu em cima de quem tinha acabado de chegar
+                    if (!br.com.frxcode.frxworld.progressao.Progressao.temDados(p) || br.com.frxcode.frxworld.progressao.Progressao.dados(p).nivel() < 10) continue;
                     for (Reino r : Reinos.todos()) {
                         if (r.distancia(p.getBlockX(), p.getBlockZ()) == 0 && agora - ultimaPorReino.getOrDefault(r.id(), 0L) > 3 * 3_600_000L) candidatos.add(p);   // a mesma capital só de 3 em 3 horas
                     }

@@ -359,7 +359,9 @@ public class Habilidades {
         enviar(p, new SyncRecarga(cod, totalMs, totalMs));
         enviarRecurso(p, true);
 
-        reg.usos++;
+        // recarga longa conta mais: cada 10 s de recarga (da ficha da habilidade) vale 1 uso, de 1 a 6 por vez.
+        // Antes contava 1 por vez e as habilidades lentas (invocações) subiam bem mais devagar que as rápidas.
+        reg.usos += pesoDoUso(h);
         int novo = Math.min(NIVEL_MAX, 1 + (int) Math.sqrt(reg.usos / 5.0));
         if (novo > reg.nivel) {
             reg.nivel = novo;
@@ -368,6 +370,9 @@ public class Habilidades {
             sincronizar(p);
         }
     }
+
+    /** Quantos usos vale uma vez: 1 por 10 s de recarga, de 1 a 6. */
+    public static int pesoDoUso(HabilidadeDef h) { return (int) Math.max(1, Math.min(6, Math.round(h.recarga() / 10.0))); }
 
     /** Nível máximo de cada habilidade. Nível n pede 5 × (n − 1)² usos (10 = 405, 20 = 1805, 30 = 4205). */
     public static final int NIVEL_MAX = 30;

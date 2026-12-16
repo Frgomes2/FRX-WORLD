@@ -41,6 +41,11 @@ export const BANCO_PADRAO = { ativo: true, taxaInicial: 0.5, aumento: 0.1, aCada
 /** Sábio: extrair encantamento para livro. moedas = moedasPorNivel × peso da raridade × nível (cobre). */
 export const DESENCANTO_PADRAO = { ativo: true, moedasPorNivel: 2000, multComum: 1, multIncomum: 1.5, multRaro: 2.5, multMuitoRaro: 4, multTesouro: 1.5, xpBase: 5, xpPorNivel: 3, xpMax: 30, chance4: 85, chance5: 70, runa1: 1000, runa2: 2500, runa3: 5000 };
 
+/** Feiticeiro: livros encantados à venda. Preço = moedasPorNivel × peso da raridade × nível ^ expoente (em cobre). */
+export const FEITICEIRO_PADRAO = { ativo: true, moedasPorNivel: 250, expoente: 1.5, multComum: 1, multIncomum: 1.5, multRaro: 2.5, multMuitoRaro: 4, multTesouro: 3, xpBase: 5, xpPorNivel: 3, xpMax: 30, limiteDiario: 3,
+  /** Preço próprio do nível máximo de um encantamento (cobre); os níveis menores seguem a curva. */
+  precos: { "minecraft:swift_sneak": 1000 } as Record<string, number> };
+
 /** Recompensa em moedas (cobre) para cada jogador que derrota o chefão do portal, por rank F, E, D, C, B, A, S. */
 export const PORTAIS_PADRAO = { moedasPorRank: [100, 200, 400, 800, 1500, 2500, 4000], intervaloMinutos: 15, chance: 80, chanceVermelho: 20 };
 
@@ -74,6 +79,17 @@ export const COMBATE_PADRAO = {
   invDanoNivelPct: 3, invDanoHabPct: 8, invGolemPct: 65, invMax: 5,
   fendaFogoSeg: 9, fendaRitualSeg: 40, fendaEspectroGolpes: 3, fendaChefeVida: 1,
   armaduraDesgastePct: 35,
+};
+
+/**
+ * Volta de quem sumiu, evento da semana, desafios de grupo e abertura marcada da Guerra dos Reinos (Admin → Volta e eventos).
+ * O servidor lê na hora de usar: salvar vale em até 1 minuto, sem reiniciar.
+ */
+export const ENGAJAMENTO_PADRAO = {
+  voltaAtivo: true, voltaDias: 7, voltaXpPct: 50, voltaMoedasNivel: 30, voltaBencaoMin: 60, voltaBencaoPct: 50,
+  eventoAtivo: true, eventoHorarios: "SAB 20:00", eventoDuracaoMin: 120, eventoTemas: "xp,saque,portais",
+  grupoAtivo: true, grupoMonstros: 150, grupoPortais: 1, grupoXpPct: 100, grupoMoedasNivel: 40,
+  reinosAbertura: "", reinosAbrirSozinho: true,
 };
 
 /** Missões urgentes da Guilda: de quanto em quanto tempo, prazo e quanto a recompensa cresce. */
@@ -228,6 +244,18 @@ export const configSchema = z.object({
       runa1: z.number().int().min(0).max(10_000_000).default(1000), runa2: z.number().int().min(0).max(10_000_000).default(2500), runa3: z.number().int().min(0).max(10_000_000).default(5000),
     })
     .default(DESENCANTO_PADRAO),
+  feiticeiro: z
+    .object({
+      ativo: z.boolean(),
+      moedasPorNivel: z.number().int().min(0).max(10_000_000),
+      expoente: z.number().min(1).max(3),
+      multComum: z.number().min(0).max(100), multIncomum: z.number().min(0).max(100), multRaro: z.number().min(0).max(100),
+      multMuitoRaro: z.number().min(0).max(100), multTesouro: z.number().min(0).max(100),
+      xpBase: z.number().int().min(0).max(100), xpPorNivel: z.number().min(0).max(100), xpMax: z.number().int().min(0).max(100),
+      limiteDiario: z.number().int().min(1).max(100),
+      precos: z.record(z.string().regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/, "id de encantamento inválido"), z.number().int().min(0).max(10_000_000)).default({ "minecraft:swift_sneak": 1000 }),
+    })
+    .default(FEITICEIRO_PADRAO),
   portais: z
     .object({
       moedasPorRank: z.array(z.number().int().min(0).max(10_000_000)).length(7),
@@ -270,6 +298,27 @@ export const configSchema = z.object({
       armaduraDesgastePct: z.number().min(5).max(100).default(35),
     })
     .default(COMBATE_PADRAO),
+  engajamento: z
+    .object({
+      voltaAtivo: z.boolean(),
+      voltaDias: z.number().int().min(2).max(90),
+      voltaXpPct: z.number().min(0).max(500),
+      voltaMoedasNivel: z.number().min(0).max(10000),
+      voltaBencaoMin: z.number().int().min(0).max(600),
+      voltaBencaoPct: z.number().min(0).max(300),
+      eventoAtivo: z.boolean(),
+      eventoHorarios: z.string().trim().regex(/^(SEG|TER|QUA|QUI|SEX|SAB|DOM) \d{1,2}:\d{2}(\s*,\s*(SEG|TER|QUA|QUI|SEX|SAB|DOM) \d{1,2}:\d{2})*$/, "use DIA HH:MM, ex.: SEX 20:00 (vários separados por vírgula)"),
+      eventoDuracaoMin: z.number().int().min(30).max(360),
+      eventoTemas: z.string().trim().regex(/^(xp|saque|portais)(\s*,\s*(xp|saque|portais))*$/, "use xp, saque e/ou portais, separados por vírgula"),
+      grupoAtivo: z.boolean(),
+      grupoMonstros: z.number().int().min(10).max(5000),
+      grupoPortais: z.number().int().min(1).max(20),
+      grupoXpPct: z.number().min(0).max(500),
+      grupoMoedasNivel: z.number().min(0).max(10000),
+      reinosAbertura: z.string().trim().regex(/^$|^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, "use AAAA-MM-DD HH:MM, ex.: 2026-12-12 20:00 (vazio = sem data)"),
+      reinosAbrirSozinho: z.boolean(),
+    })
+    .default(ENGAJAMENTO_PADRAO),
   taverna: z
     .object({
       nome: z.string().trim().min(1).max(32),
@@ -309,12 +358,14 @@ export const CONFIG_PADRAO: ConfigJogo = {
   comprador: COMPRADOR_PADRAO,
   banco: BANCO_PADRAO,
   desencanto: DESENCANTO_PADRAO,
+  feiticeiro: FEITICEIRO_PADRAO,
   portais: PORTAIS_PADRAO,
   masmorras: MASMORRAS_PADRAO,
   dialogos: DIALOGOS_PADRAO,
   urgentes: URGENTES_PADRAO,
   guerraReinos: GUERRA_REINOS_PADRAO,
   combate: COMBATE_PADRAO,
+  engajamento: ENGAJAMENTO_PADRAO,
   taverna: {
     nome: "Bartolomeu",
     falas: [

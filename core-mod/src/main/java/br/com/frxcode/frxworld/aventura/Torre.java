@@ -92,7 +92,7 @@ public class Torre {
                     "born_in_chaos_v1:skeleton_demoman", "born_in_chaos_v1:phantom_creeper", "born_in_chaos_v1:skeleton_thrasher", "twilightforest:minotaur", "illagerinvasion:marauder"},
             // Floresta
             {"minecraft:spider", "minecraft:witch", "minecraft:zombie", "minecraft:vindicator", "twilightforest:hedge_spider", "twilightforest:swarm_spider", "twilightforest:skeleton_druid",
-                    "twilightforest:hostile_wolf", "twilightforest:mist_wolf", "twilightforest:pinch_beetle", "twilightforest:slime_beetle", "born_in_chaos_v1:dread_hound",
+                    "twilightforest:hostile_wolf", "twilightforest:mist_wolf", "twilightforest:slime_beetle", "born_in_chaos_v1:dread_hound",
                     "born_in_chaos_v1:baby_spider", "blue_skies:venom_spider", "illagerinvasion:basher"},
             // Fornalha
             {"minecraft:wither_skeleton", "minecraft:blaze", "minecraft:zoglin", "twilightforest:fire_beetle", "twilightforest:carminite_golem", "alexsmobs:dropbear", "alexsmobs:straddler",
@@ -1131,6 +1131,16 @@ public class Torre {
         AABB caixa = c.caixa();
         c.membros.removeIf(u -> {
             ServerPlayer p = s.getPlayerList().getPlayer(u);
+            // bicho que agarra e carrega (besouro-pinça e afins) não leva ninguém para fora da sala
+            if (p != null && p.isPassenger() && p.getVehicle() instanceof Mob) p.stopRiding();
+            if (p != null && p.isAlive() && p.level() == n && !caixa.inflate(4).contains(p.position())
+                    && Math.abs(p.getX() - (c.centro().getX() + 0.5)) <= RMAX + 25 && Math.abs(p.getZ() - (c.centro().getZ() + 0.5)) <= RMAX + 25
+                    && p.getY() >= AY - 1 && p.getY() < AY + 60) {
+                // foi arrastado ou jogado por cima da parede: volta para perto do centro
+                p.teleportTo(n, c.centro().getX() + 0.5, AY + 1, c.centro().getZ() + 3.5, p.getYRot(), 0);
+                p.fallDistance = 0;
+                return false;
+            }
             if (p != null && p.isAlive() && p.level() == n && p.getY() < AY && p.getY() > AY - 60
                     && Math.abs(p.getX() - (c.centro().getX() + 0.5)) <= RMAX + 6 && Math.abs(p.getZ() - (c.centro().getZ() + 0.5)) <= RMAX + 6) {
                 // caiu da sala (por baixo): volta para perto do centro em vez de ser expulso

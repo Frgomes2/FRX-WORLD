@@ -1,0 +1,13 @@
+name = "Exposure"
+filename = "exposure-forge-1.20.1-1.9.24.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/hB899VmG/versions/vPrmURi1/exposure-forge-1.20.1-1.9.24.jar"
+hash-format = "sha512"
+hash = "1308f6b01cc763971c83f20420d30f94fe58d7a1c274618ab45a8a8a7657dab24679800bf22acf49df96bd5dacee372e910e747d84fe1892b62703bb7a29676b"
+
+[update]
+[update.modrinth]
+mod-id = "hB899VmG"
+version = "vPrmURi1"

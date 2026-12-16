@@ -195,6 +195,8 @@ public class Fenda {
 
     /** De quem é a criatura (bicho domado ou lacaio de mod com dono, como o Ghouling do cajado de osso), ou null. */
     public static UUID donoDe(Entity e) {
+        UUID montaria = br.com.frxcode.frxworld.criaturas.CavalosMortos.donoMontaria(e);   // montaria de monstro com dono (Felsteed)
+        if (montaria != null) return montaria;
         if (!(e instanceof net.minecraft.world.entity.LivingEntity v) || e instanceof Player || e.getTags().contains(br.com.frxcode.frxworld.habilidades.Habilidades.TAG_INVOCADO)) return null;
         if (e instanceof net.minecraft.world.entity.TamableAnimal t && t.isTame()) return t.getOwnerUUID();
         return br.com.frxcode.frxworld.habilidades.Habilidades.donoPorMetodo(v);
@@ -528,10 +530,13 @@ public class Fenda {
      * Os 3 últimos que saíram não repetem. Se nenhum existir no servidor, vale o chefão de fábrica (Chefes).
      */
     private static final String[][] CHEFES_DE_MOD = {
-            {"born_in_chaos_v1:lifestealer", "born_in_chaos_v1:missioner", "born_in_chaos_v1:sir_pumpkinhead_without_horse", "born_in_chaos_v1:dire_hound_leader"},
+            {"born_in_chaos_v1:lifestealer", "born_in_chaos_v1:missioner", "born_in_chaos_v1:sir_pumpkinhead_without_horse", "born_in_chaos_v1:dire_hound_leader",
+                    "friendsandfoes:wildfire", "meetyourfight:bellringer"},
             {"twilightforest:minoshroom", "stalwart_dungeons:shelterer", "stalwart_dungeons:nether_keeper", "undergarden:forgotten_guardian",
-                    "unusualend:endstone_golem", "mutantmonsters:mutant_enderman", "aquamirae:captain_cornelia"},
-            {"mowziesmobs:frostmaw", "twilightforest:snow_queen", "graveyard:lich", "cataclysm:ender_guardian", "cataclysm:the_harbinger", "cataclysm:netherite_monstrosity"},
+                    "unusualend:endstone_golem", "mutantmonsters:mutant_enderman", "aquamirae:captain_cornelia",
+                    "block_factorys_bosses:yeti", "block_factorys_bosses:underworld_knight", "meetyourfight:dame_fortuna"},
+            {"mowziesmobs:frostmaw", "twilightforest:snow_queen", "graveyard:lich", "cataclysm:ender_guardian", "cataclysm:the_harbinger", "cataclysm:netherite_monstrosity",
+                    "bosses_of_mass_destruction:obsidilith", "meetyourfight:rosalyne", "crazysnakes:ender_reaper"},
     };
     private static final java.util.ArrayDeque<String> CHEFES_RECENTES = new java.util.ArrayDeque<>();
 
@@ -915,7 +920,19 @@ public class Fenda {
             if (o == 0 || i.chaveSaiu[c.indice]) continue;
             Set<UUID> vivos = i.ondaVivos.getOrDefault(c.indice, Set.of());
             boolean algum = false;
-            for (UUID u : vivos) { Entity e = n.getEntity(u); if (e != null && e.isAlive()) { algum = true; break; } }
+            for (UUID u : vivos) {
+                Entity e = n.getEntity(u);
+                if (e == null || !e.isAlive()) continue;
+                algum = true;
+                // monstro da onda que fugiu para longe do altar (o Evocador foge de quem chega perto): volta para a câmara,
+                // senão a onda nunca acaba e a chave não aparece (10/12, fenda vermelha D: dois Evocadores a 60 blocos)
+                if (e.blockPosition().distSqr(c.altar) > 32 * 32 && !c.chao.isEmpty()) {
+                    BlockPos b = c.chao.get(ThreadLocalRandom.current().nextInt(c.chao.size()));
+                    if (e instanceof Mob mob) mob.getNavigation().stop();
+                    e.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5);
+                    n.sendParticles(ParticleTypes.SOUL, b.getX() + 0.5, b.getY() + 1, b.getZ() + 0.5, 12, 0.3, 0.5, 0.3, 0.03);
+                }
+            }
             if (algum) continue;
             boolean alguemPerto = false;
             for (ServerPlayer p : gente) if (p.blockPosition().closerThan(c.altar, 40)) alguemPerto = true;

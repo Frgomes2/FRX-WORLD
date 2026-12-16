@@ -57,3 +57,18 @@ Não dão mais moedas: baús (tabelas de loot do mod e baús com raridade), mons
 - **Não sai:** relíquias do Códex (o encantamento fica preso à relíquia) e maldições.
 - Configuração no painel: **Economia → Sábio — extrair encantamento e tirar runas** (seção `desencanto`), com uma tabela de quanto custa cada exemplo.
 - **Aba Runas:** a bancada tem duas abas no topo, Encantamentos e Runas. Na de Runas, o item da bancada mostra as runas encaixadas; a escolhida sai inteira para a mochila, por `runa1`/`runa2`/`runa3` (10, 25 e 50 ouro). O espaço do livro não é usado.
+
+## Feiticeiro: livros encantados à venda (`reinos/Feiticeiro.java`, `cliente/TelaFeiticeiro.java`)
+
+- NPC de papel `feiticeiro` (veste de clérigo). Só nasce onde um admin colocar: `/frx npc aqui feiticeiro` (numa capital a posição fica salva; fora delas ele fica solto, como o Contrabandista).
+- Vende o livro de **todo encantamento do jogo que cabe num livro, menos as maldições**, incluindo os dos mods (Better Archeology, Deeper and Darker...), em qualquer nível de I até o máximo de cada um.
+- Como a mesa de encantamentos, com ouro no lugar do lápis-lazúli. Cada livro cobra:
+  - **moedas** (da bolsa e, se faltar, do banco): `moedasPorNivel × peso da raridade × nível ^ expoente` (padrão 250 cobre, expoente 1,5; pesos comum 1, incomum 1,5, raro 2,5, muito raro 4, e ×3 se for de tesouro);
+  - **níveis de experiência**: `xpBase + xpPorNivel × nível × peso`, no máximo `xpMax` (padrão 5 + 3 × nível × peso, até 30; no criativo não cobra);
+  - **1 livro comum** do inventário.
+- **Limite por dia**: `limiteDiario` livros por personagem (padrão 3), contado nos dados persistentes (`frx_feiticeiro`), renovado à meia-noite de Brasília.
+- **Preço próprio** (`precos`, id → cobre do nível máximo): tira um encantamento do cálculo; os níveis menores seguem a curva (`preço × (nível / máximo) ^ expoente`). Padrão: `minecraft:swift_sneak` = 1000 (Furtividade Ágil III por 10 ouro; II por 5,4; I por 1,9), decisão do Flavio em 10/12.
+- Exemplos no padrão: Afiação V e Eficiência V 28 ouro e 20 níveis; Proteção IV 20 ouro e 17 níveis; Remendo 18,75 ouro e 28 níveis; Fortuna III 32,5 ouro e 28 níveis; Infinidade 10 ouro e 17 níveis; Furtividade Ágil III 10 ouro e 30 níveis.
+- Menu (`AbrirMenu "feiticeiro"`, ações `AcaoMenu "feiticeiro"` com valor = índice no catálogo × 100 + nível; o catálogo é ordenado pelo id do encantamento): fundo índigo com estrelas e um círculo de runas girando; abas Armadura, Armas, Ferramentas, Arcos, Água, Outros e Todas (pela categoria do encantamento); índice com rolagem, cor pela raridade e ★ nos de tesouro; página com nome, raridade, descrição (do Enchantment Descriptions, quando existe), selos de nível e o custo em vermelho no que falta.
+- Configuração no painel: **Economia → Feiticeiro — livros encantados** (seção `feiticeiro`), com a tabela de quanto custa cada exemplo.
+

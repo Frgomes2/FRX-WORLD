@@ -4,6 +4,7 @@ import { Riqueza } from "./riqueza";
 import { Comprador } from "./comprador";
 import { Rendimento } from "./rendimento";
 import { Desencanto } from "./desencanto";
+import { Feiticeiro } from "./feiticeiro";
 import { RecompensaPortais } from "./portais";
 import { lerConfig } from "@/lib/config-jogo";
 
@@ -25,6 +26,7 @@ export default async function EconomiaPage() {
       <Rendimento inicial={config.banco} />
       <RecompensaPortais inicial={config.portais} masmorra={config.masmorras.moedasPorNivel} />
       <Desencanto inicial={config.desencanto} />
+      <Feiticeiro inicial={config.feiticeiro} />
     </>
   );
 }

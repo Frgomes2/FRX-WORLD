@@ -176,3 +176,24 @@ Escolhidos do top 100 do CurseForge (Forge 1.20.1, por popularidade).
 | Advanced Netherite 2.1.3 | Modrinth `advanced-netherite` | os dois | Já estava no pack: 4 níveis acima da netherita (Ferro, Ouro, Esmeralda, Diamante) na mesa de ferraria, com tradução própria. |
 | Beautiful Enchanted Books [MOD EDITION] | Modrinth `pcqEicMM` | só cliente | Cada livro encantado com desenho próprio. **Pendente:** o `pack\adicionar-livros-encantados.bat` de 29/11 trouxe por engano a versão de pacote de texturas (`pack\resourcepacks\beautiful-enchanted-books.pw.toml`, que exige CIT Resewn e não funciona sozinha); o .bat atual tira essa e põe a versão mod. Rodar de novo no PC. |
 
+
+## Chefes e estruturas (pedidos em 16/12/2026, `pack\pendentes.txt`)
+
+| Mod | Fonte (Modrinth) | Lado | Por quê |
+|---|---|---|---|
+| Bosses'Rise | `bossesrise` | os dois | Chefes estilo Souls, cada um na sua masmorra. Marcados com a tag `c:bosses`. Config por mundo em `serverconfig/block_factorys_bosses-server.toml` |
+| Camps. Castles. Carriages. | `camps_castles_carriages` | servidor (cliente opcional) | Castelos, acampamentos de mercador e de bruxa, acampamentos piglin; chefes Piglin Ranger e Ser Marrow. Só em chunks novos |
+| Bosses of Mass Destruction (Forge) | `hFUzfDsn` | os dois | Port não oficial para Forge; quatro chefes |
+| Meet Your Fight | `meet-your-fight` | os dois | Chefes com lutas elaboradas (Dame Fortuna etc.) |
+| Thorm's Bosses | `thorms_bosses` | os dois | Expansão do Fim com chefes. Pede GeckoLib (já instalado) |
+| Friends&Foes | `friends-and-foes-forge` | os dois | Mobs das votações da Mojang (Copper Golem, Glare, Iceologer, Wildfire, Illusioner...). Tem pt_br |
+| Enderman Overhaul | `enderman-overhaul` | os dois | Mais de 20 tipos de enderman, pérolas novas, espada e escudo de dente de enderman |
+| Upgrade Aquatic | `upgrade-aquatic` | os dois | Mar e rios: peixes, plantas, blocos. Pede Blueprint (já instalado) |
+| Small Ships | `small-ships` | os dois | Navios medievais com canhões e carga |
+| ~~Create: Steam 'n' Rails~~ | `create-steam-n-rails` | os dois | **Removido em 16/12:** a 1.7.4-beta derrubava o servidor com o Create 6.0.8 (`NoClassDefFoundError ... foundation/utility/Lang`). Só voltar fixando uma versão C6 que funcione |
+| Exposure | `exposure` | os dois | Câmera com filme, revelação e fotos em moldura |
+| Emotecraft | `emotecraft` | os dois | Emotes; quem não tiver no cliente não é expulso |
+
+- **Caravans** (CurseForge 1633974, `caravans-1.1.1.jar`): aprovado, mas fora do `pendentes.txt` porque só existe no CurseForge e o download automático pode estar bloqueado. Entra com o `.jar` posto à mão em `pack/mods`.
+- **Cuidados:** espada e escudo do Enderman Overhaul entram na tabela de classes (`ClassesEquip`); conferir se canhão do Small Ships quebra bloco em área protegida e castelo; trem e navio não podem servir de atalho em guerra.
+- Depois do primeiro início: conferir `logs/pack.log`, colocar os chefes novos no painel (Chefes de mods / fendas) e traduzir os textos em `frxtraducao`.

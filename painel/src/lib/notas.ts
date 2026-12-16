@@ -16,6 +16,93 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "4.0.6", data: "16/12/2026", hora: "10:53:14", titulo: "Chefes novos nas fendas",
+    itens: [
+      "Os portais de rank agora também podem trazer chefes dos mods novos: Fogo Selvagem e Sineiro (Rank F e E); Skor, o Yeti, Helvar e Dama Fortuna (D e C); Obsidilito, Rosalyne e Ceifador do Vazio (B em diante).",
+      "Os mods novos de chefes e o Small Ships agora estão em português.",
+      "Os 19 chefes novos pagam moedas, XP e prêmio quando derrotados, e as masmorras e acampamentos dos mods novos mostram o nome e o nível recomendado ao entrar.",
+    ],
+  },
+  {
+    versao: "4.0.5", data: "16/12/2026", hora: "10:24:09", titulo: "Ajustes internos",
+    itens: [
+      "Invasões às capitais: a horda não começa mais em cima de um jogador abaixo do nível 10. Quem acabou de chegar não nasce no meio de uma invasão.",
+      "Mods novos de chefes: Bosses'Rise (estilo Souls, cada um na sua masmorra), Bosses of Mass Destruction, Meet Your Fight e Thorm's Bosses (no Fim).",
+      "Mods novos de mundo: Camps. Castles. Carriages. (castelos e acampamentos), Friends&Foes (mobs das votações da Mojang), Enderman Overhaul (mais de 20 tipos de enderman) e Upgrade Aquatic (mar e rios). As estruturas e os biomas novos só aparecem em terras ainda não exploradas.",
+      "Mods novos para jogar junto: Small Ships (navios com canhões), Exposure (câmera e fotos) e Emotecraft (emotes).",
+    ],
+  },
+  {
+    versao: "4.0.4", data: "10/12/2026", hora: "00:00:00", titulo: "Ajustes internos",
+    itens: [
+      "Portais de rank: no desafio do altar, monstro da onda que foge para longe volta para a câmara. Antes a onda não acabava e a chave do selo não aparecia.",
+      "A limpeza automática do chão não apaga mais itens que estejam perto de algum jogador (por exemplo, o que saiu do seu túmulo).",
+    ],
+  },
+  {
+    versao: "4.0.3", data: "10/12/2026", hora: "17:32:46", titulo: "O Feiticeiro",
+    itens: [
+      "Novo NPC: o Feiticeiro vende o livro de qualquer encantamento do jogo, em qualquer nível, inclusive os dos mods. Só as maldições ficam de fora.",
+      "Como na mesa de encantamentos, mas com ouro no lugar do lápis-lazúli: cada livro custa moedas de ouro, níveis de experiência e um livro comum. Quanto mais forte ou raro o encantamento, mais caro.",
+      "São até 3 livros por dia para cada personagem; o limite renova à meia-noite.",
+    ],
+  },
+  {
+    versao: "4.0.2", data: "07/12/2026", hora: "20:20:28", titulo: "Habilidades lentas e montarias de monstro",
+    itens: [
+      "Habilidades com recarga longa (como as invocações) agora contam mais de um uso por vez: cada 10 segundos de recarga vale 1 uso, até 6 por vez. Antes elas subiam de nível bem mais devagar que as habilidades rápidas.",
+      "Montou um Felsteed (o cavalo do cavaleiro sem cabeça)? Ele vira seu: vai com você entre os mundos, entra na sua pokébola, não ataca jogadores e não é atacado por golens e guardas.",
+      "Pokébola: clique com ela vazia num bicho seu (domado por você ou montaria sua) para guardar direto, sem jogar. Grifos, borboletas e hipogrifos domados agora entram.",
+    ],
+  },
+  {
+    versao: "4.0.1", data: "06/12/2026", hora: "09:04:25", titulo: "Cavalos zumbi e esqueleto",
+    itens: [
+      "Guerra dos Reinos: um reino novo não aparece mais com restos da muralha de um reino que existiu antes no mesmo lugar.",
+      "Cavalo zumbi e cavalo esqueleto agora podem ser domados: dê carne podre ao zumbi e osso ao esqueleto, um por vez, até aparecerem os corações. Depois é só pôr a sela.",
+    ],
+  },
+  {
+    versao: "4.0.0", data: "06/12/2026", hora: "07:41:36", titulo: "Guerra dos Reinos",
+    itens: [
+      "Cada jogador agora tem o próprio reino na Terra dos Reinos: fale com o Arauto dos Reinos numa capital ou use /reino.",
+      "Construa e melhore o Castelo, as Casas, a Serraria, a Pedreira, a Fazenda e a Mina. Os aldeões trabalham e a produção continua com você offline.",
+      "O Castelo vai do nível 1 ao 15 e acompanha o seu rank na Guilda: para o Castelo subir, você precisa ter o rank do nível.",
+      "Monte o exército no Quartel: Guerreiro, Arqueiro, Cavaleiro, Druida, Mago, Assassino e Engenheiro. As tropas nascem com equipamento da classe do seu Castelo, e você pode dar armaduras e armas suas a elas.",
+      "Defenda o reino com Muralha e Torres de Arqueiros. Os vigias no topo das torres usam o arco, a armadura e as flechas que você entregar.",
+      "De segunda a sexta, saqueadores atacam uma vez por dia, com força proporcional ao seu exército.",
+      "No sábado e no domingo tem guerra: você chega voando ao reino inimigo, escolhe de onde cada grupo de tropas parte, destrói os corações das estruturas e leva parte dos recursos. Tropa que você não soltar volta inteira.",
+      "Dê ordens às tropas por teclas próprias (Controles → FRX-WORLD) ou pelo modo Comandante, que mostra o reino de cima.",
+      "Dispute os pontos de recurso do mapa: quem conquista recebe a produção a semana toda.",
+      "Você entra no reino com o seu personagem inteiro: itens, habilidades e invocações valem lá dentro.",
+      "Ninguém perde o reino nem os itens. Reino novo começa protegido por 3 dias, e quem perde feio ganha escudo.",
+      "As primeiras guerras são de teste: tudo acontece, mas ninguém perde recursos.",
+    ],
+  },
+  {
+    versao: "3.0.70", data: "04/12/2026", hora: "17:34:32", titulo: "Evento da semana no sábado",
+    itens: [
+      "O evento da semana passou para todo sábado, das 20:00 às 22:00, junto com o Chefe mundial. O primeiro é amanhã, 05/12, com XP em dobro.",
+    ],
+  },
+  {
+    versao: "3.0.69", data: "04/12/2026", hora: "13:49:36", titulo: "Volta, evento da semana e desafios de grupo",
+    itens: [
+      "Voltou depois de 7 dias ou mais? Ao entrar você ganha um presente que cresce a cada semana fora (XP, moedas e comida) e a Bênção do Retorno: +50% de XP por 1 hora.",
+      "Quem volta vê no chat as novidades desde a última visita, com o link para o site.",
+      "Evento da semana: todo sábado das 20:00 às 22:00, o servidor inteiro ganha um bônus. O tema muda a cada semana: XP em dobro, Saque em dobro ou Noite dos Portais.",
+      "Desafios de grupo do dia: mate 150 monstros com outro jogador por perto e feche um portal de rank com 2 ou mais pessoas. Cada um paga XP e moedas uma vez por dia. Veja com /desafios.",
+      "Novo comando /evento: mostra o evento da semana, a abertura da Guerra dos Reinos e a sua Bênção do Retorno.",
+    ],
+  },
+  {
+    versao: "3.0.68", data: "03/12/2026", hora: "20:34:26", titulo: "Ajustes internos",
+    itens: [
+      "Invocador: quem está só assistindo (caído em batalha ou voando no modo Comandante) não chama mais sombras.",
+      "Torre Infinita: o besouro que agarrava e carregava o jogador para fora da sala não aparece mais, e quem for jogado para fora volta para dentro.",
+    ],
+  },
+  {
     versao: "3.0.67", data: "03/12/2026", hora: "00:00:00", titulo: "Ajustes internos",
     itens: [
       "Melhorias num sistema que ainda está em testes fechados.",

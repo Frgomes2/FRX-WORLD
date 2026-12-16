@@ -1,0 +1,13 @@
+name = "Thorm's Bosses"
+filename = "crazysnakes-1.6.72-forge-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/WA0ta9zz/versions/CYOTYp7N/crazysnakes-1.6.72-forge-1.20.1.jar"
+hash-format = "sha512"
+hash = "aae54dbf6007beedb783cd85de8e23201eed44d60ed8ba20067dd6e906a4b604e25733f707a87cdd1b7166039f23e0f9f53621dd05ea804f70baba848387be3d"
+
+[update]
+[update.modrinth]
+mod-id = "WA0ta9zz"
+version = "CYOTYp7N"

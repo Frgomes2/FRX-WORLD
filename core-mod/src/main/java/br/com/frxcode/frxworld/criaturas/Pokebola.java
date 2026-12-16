@@ -113,7 +113,7 @@ public class Pokebola {
             }
             // montado no próprio bicho (dragão, cavalo...): a pokébola vazia guarda a montaria direto, sem jogar
             if (!cheia(s) && p instanceof ServerPlayer sp && nv instanceof ServerLevel snv && p.getVehicle() instanceof Mob montaria
-                    && montaria instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID())) {
+                    && ((montaria instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID())) || p.getUUID().equals(CavalosMortos.donoMontaria(montaria)))) {
                 p.stopRiding();
                 capturar(snv, s, montaria, sp);
                 p.getCooldowns().addCooldown(this, 20);
@@ -207,6 +207,9 @@ public class Pokebola {
         if (!br.com.frxcode.frxworld.protecao.Terrenos.podeUsar(p, e.blockPosition())) return "Esse bicho está no terreno de outra pessoa.";
         if (e.getPersistentData().hasUUID("frx_pokebola_dono") && !e.getPersistentData().getUUID("frx_pokebola_dono").equals(p.getUUID()))
             return "Esse bicho é da pokébola de outra pessoa.";
+        // montaria de monstro (Felsteed) que o jogador montou primeiro: é dele
+        java.util.UUID montaria = CavalosMortos.donoMontaria(e);
+        if (montaria != null) return montaria.equals(p.getUUID()) ? null : "Essa montaria tem dono.";
         // domado pelo próprio jogador (inclusive dragões e outras feras domáveis): sempre cabe
         if (e instanceof OwnableEntity o && o.getOwnerUUID() != null) return o.getOwnerUUID().equals(p.getUUID()) ? null : "Esse bicho tem dono.";
         if (e.getType().is(Tags.EntityTypes.BOSSES)) return "Essa criatura é poderosa demais para a pokébola.";
@@ -236,7 +239,7 @@ public class Pokebola {
             return;
         }
         Mob m = (Mob) e;
-        boolean meu = e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID());
+        boolean meu = (e instanceof OwnableEntity o && p.getUUID().equals(o.getOwnerUUID())) || p.getUUID().equals(CavalosMortos.donoMontaria(e));
         double chance = meu ? 1 : 0.6 + 0.3 * (1 - m.getHealth() / Math.max(1, m.getMaxHealth()));
         if (ThreadLocalRandom.current().nextDouble() >= chance) {
             nv.sendParticles(ParticleTypes.SMOKE, e.getX(), e.getY() + 0.5, e.getZ(), 15, 0.3, 0.3, 0.3, 0.02);
@@ -411,6 +414,26 @@ public class Pokebola {
         if (!p.getInventory().add(s)) p.drop(s, false);
         p.level().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8f, 1f);
         abrir(p, npc, "Pokébola nº " + (n + 1) + " é sua. Só você pode usar.", true);
+    }
+
+    /**
+     * Clique com a pokébola vazia num bicho seu (domado por você ou montaria sua): guarda direto, sem jogar.
+     * Alguns mods (grifos e borboletas do Mythic Mounts, hipogrifos do Ice and Fire) ignoram projéteis do próprio
+     * dono, e a pokébola jogada passava por eles sem acertar.
+     */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void guardarNaMao(PlayerInteractEvent.EntityInteract ev) {
+        ItemStack s = ev.getItemStack();
+        if (!s.is(POKEBOLA.get()) || cheia(s) || vinculada(s)) return;
+        Entity alvo = principal(ev.getTarget());
+        boolean meu = (alvo instanceof OwnableEntity o && ev.getEntity().getUUID().equals(o.getOwnerUUID())) || ev.getEntity().getUUID().equals(CavalosMortos.donoMontaria(alvo));
+        if (!meu) return;
+        ev.setCanceled(true);
+        ev.setCancellationResult(InteractionResult.sidedSuccess(ev.getLevel().isClientSide));
+        if (!(ev.getEntity() instanceof ServerPlayer p) || !(ev.getLevel() instanceof ServerLevel nv) || ev.getHand() != InteractionHand.MAIN_HAND) return;
+        if (!ehDono(s, p)) { p.displayClientMessage(Component.literal("Esta pokébola é de " + s.getOrCreateTag().getString("frx_dono_nome") + ". Só o dono pode usar.").withStyle(ChatFormatting.RED), true); return; }
+        capturar(nv, s, alvo, p);
+        p.getCooldowns().addCooldown(s.getItem(), 20);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)

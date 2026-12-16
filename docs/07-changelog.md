@@ -6,6 +6,64 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 4.0.6 (16/12)
+
+- **Chefes dos mods novos nas fendas** (`Fenda.CHEFES_DE_MOD`): grupo F–E + `friendsandfoes:wildfire`, `meetyourfight:bellringer`; D–C + `block_factorys_bosses:yeti`, `block_factorys_bosses:underworld_knight`, `meetyourfight:dame_fortuna`; B+ + `bosses_of_mass_destruction:obsidilith`, `meetyourfight:rosalyne`, `crazysnakes:ender_reaper`. Ficaram fora os que voam, nadam ou cavam (Kraken, Ashlord, Lich, Flor do Vazio, Manopla, Serpente da Areia, Mandíbula do Pântano, Tirano dos Céus, Marti).
+- **Traduções** (`frxtraducao/lang/pt_br.json`, +1.261 linhas): Bosses'Rise, Camps. Castles. Carriages., Bosses of Mass Destruction (sem as telas de configuração), Meet Your Fight, Thorm's Bosses e Small Ships. Os outros mods de 16/12 já vêm com pt_br.
+- **Biblioteca** (`livros.ts`, Portais e Chefes): lista os chefes novos das fendas.
+- **Sugestões de chefes e estruturas** (`painel/src/lib/externos.ts`): 19 chefes e 18 estruturas dos mods de 16/12, com nível pela vida base lida no servidor (`attribute ... max_health base get`): Sirok 150, Skor 250, Helvar 250, Ashlord 250, Nerakyss 500, Manopla 250, Obsidilito 300, Lich 300, Flor do Vazio 350, Mandíbula 100, Sineiro 200, Dama Fortuna 300, Rosalyne 500, Ceifador 240, Thorm XXL 500, Tirano 800, Marti 870, Fogo Selvagem 120. Entram no banco pelo botão de carregar sugestões em **Chefes de mods** (não mexe nos já cadastrados).
+
+## 4.0.5 (16/12)
+
+- **Invasão não mira jogador novo** (`Invasoes.aCadaTick`): o sorteio do alvo (o lugar onde a horda começa) ignora jogadores abaixo do nível 10. Em 15/12 o MrPatrickVrau, nível 1, entrou em Lubelius e um minuto depois a invasão começou no ponto de nascimento dele; morreu 4 vezes em 3 minutos e saiu. Os invasores continuam podendo atacar qualquer um (decisão do Flavio).
+- **Mods novos** (`pack/pendentes.txt`, 12): Bosses'Rise, Camps. Castles. Carriages., Bosses of Mass Destruction (Forge), Meet Your Fight, Thorm's Bosses, Friends&Foes, Enderman Overhaul, Upgrade Aquatic, Small Ships, Exposure, Emotecraft. Create: Steam 'n' Rails saiu no mesmo dia: a 1.7.4-beta escolhida pelo packwiz derrubava o início (`NoClassDefFoundError: com/simibubi/create/foundation/utility/Lang`, incompatível com o Create 6.0.8); arquivos guardados em `backups/mods-removidos/`. Lista e cuidados em `docs/06-mods-externos.md`. Caravans ficou de fora por enquanto: só existe no CurseForge e não dá para saber se o download automático é liberado.
+
+## 4.0.4 (10/12)
+
+- **Limpeza não leva item perto de jogador** (`Limpeza`): item no chão a até 24 blocos de um jogador não é apagado. Em 12/12, às 09:15, a limpeza apagou 39 itens enquanto o Flavio recuperava o túmulo (anéis, colar, luva, escudo de energia, mochila e parte do inventário). Itens devolvidos na hora pela ficha da morte do mod Gravestone (`deaths/<uuid>/<id>.dat`, um `give` por item com o NBT original) e a mochila pelo backup do Traveler's Backpack (`/tb restore Frgomes travelersbackpack.standard_12.12.2026-09.08.59.dat`).
+- **Fenda: onda do altar travada** (`Fenda`, ondas do altar): monstro vivo da onda a mais de 32 blocos do altar é teleportado para o chão da câmara. Em 10/12, na fenda vermelha Rank D do Flavio, dois Evocadores da onda fugiram para 60 blocos do altar, a onda nunca acabava e a Chave do Selo não aparecia; resolvido na hora com `kill` nos dois.
+
+## 4.0.3 (10/12)
+
+- **NPC Feiticeiro** (`reinos/Feiticeiro.java`, `cliente/TelaFeiticeiro.java`, papel `feiticeiro` em `NpcsReino`, que só nasce onde um admin colocar, como o Arauto): vende livros encantados de todos os encantamentos que cabem em livro, menos maldições, de I ao máximo. Cobra moedas (bolsa e banco), níveis de experiência e um livro comum; limite diário por personagem. Preço = 250 cobre × peso da raridade × nível^1,5 (um quarto do primeiro rascunho, pedido do Flavio), com preço próprio por encantamento (`precos`; Furtividade Ágil III por 10 ouro). Preços e limite no painel (Economia → Feiticeiro, seção `feiticeiro`). Detalhes em `docs/sistemas/economia.md`.
+
+## 4.0.2 (07/12)
+
+- **Montarias de monstro** (`criaturas/CavalosMortos.java`): o `born_in_chaos_v1:riding_felsteed` (o cavalo do cavaleiro de abóbora, que fica sem dono) passa a ter dono no FRX: o primeiro jogador que monta (`EntityMountEvent`) fica gravado em `frx_montaria_dono` (dados persistentes), e a marca `frx_exp_extra` da Expedição sai. Com dono: `Fenda.donoDe` o reconhece (vai junto ao sair da Expedição, da fenda e entre mundos, como bicho domado), a pokébola captura sempre (antes recusava por ser monstro), não mira jogadores e não é mirado por mobs (`LivingChangeTargetEvent`), e os refúgios de `AreasProtegidas` não o apagam. Outro jogador não monta (admin pode). Lista em `MONTARIAS`. Pedido do Flavio em 07/12: achou um Felsteed na Expedição e não conseguia trazer nem capturar.
+- **Pokébola na mão** (`Pokebola.guardarNaMao`): clique com a pokébola vazia (do próprio jogador) num bicho dele (`OwnableEntity` com ele de dono, ou montaria de monstro dele) guarda direto, sem projétil. Motivo: os grifos e as borboletas do Mythic Mounts e os hipogrifos domados não eram acertados pela pokébola jogada pelo próprio dono (nenhuma tentativa chegou a `capturar` nos logs). Montado, a pokébola guarda também a montaria de monstro.
+- **Uso de habilidade pesado pela recarga** (`Habilidades.pesoDoUso`): cada uso soma `round(recarga / 10 s)` usos, de 1 a 6, em vez de 1. O nível continua `1 + √(usos / 5)` (nível n pede 5 × (n − 1)² usos). Motivo: as invocações do Flavio, de recarga longa, estavam no nível 8 e 9 com 250 a 336 usos, enquanto habilidades rápidas da mesma classe já passavam do 11. Os usos já feitos não foram recalculados.
+
+## 4.0.1 (06/12)
+
+- **Cavalos zumbi e esqueleto domáveis** (`criaturas/CavalosMortos.java`): no jogo normal eles não se domam. Agora o cavalo zumbi adulto aceita carne podre e o esqueleto aceita osso, um por clique (gasta o item fora do criativo): cada um soma 10 de paciência (`modifyTemper`) e doma quando um sorteio de 0 a `getMaxTemper()` sai abaixo da paciência, como a maçã no cavalo comum (em média 4 ou 5 itens). Domado (`tameWithName`), aceita sela. Corações ao domar, fumaça quando falha.
+- **Restos de muralha no hexágono reaproveitado** (`/frx reinos apagar`): o primeiro reino fundado depois da abertura (Springfild, do Flavio, Castelo 1, no hexágono 0 onde ficava o HollywooD de Castelo 12) nasceu com muros de pé. O apagar tirava a muralha só no raio atual; agora apaga em todos os raios possíveis, do Castelo 1 ao 15 (`Balanco.lote(1)/2-5` a `Balanco.lote(15)/2-3`). O hexágono 0 foi limpo na hora com `fill ... air` na faixa de 40 a 130 blocos do centro (y 64 a 84, chunks forçados com `forceload` e soltos depois) e `/frx reinos redesenhar` para refazer a borda.
+
+## 4.0.0 (06/12)
+
+- **Guerra dos Reinos aberta a todos** em 06/12/2026, às 07:45, com `/frx reinos abrir` (antes da data marcada de 12/12, a pedido do Flavio, para testar com a galera jogando). Antes de abrir: `/frx reinos apagar Treino` e `/frx reinos apagar Frgomes` (os 2 reinos de teste; 0 de 20 depois), e o diário de testes `frx_reinos/batalhas.log` foi guardado como `batalhas-testes-ate-06-12.log`.
+- `ENGAJAMENTO_PADRAO.reinosAbertura` voltou a vazio: a abertura já aconteceu, e a faixa de agenda do site não mostra mais a data.
+- Notas do site: a nota da 4.0.0 com o resumo da Guerra dos Reinos para os jogadores.
+
+## 3.0.70 (04/12)
+
+- **Evento da semana no sábado:** o horário padrão (`EventoSemanal`, `ENGAJAMENTO_PADRAO.eventoHorarios`) passou de `SEX 20:00` para `SAB 20:00`, por 2 h, junto com o Chefe mundial. O site e a Biblioteca escrevem "todo sábado" (concordância pelo dia).
+
+## 3.0.69 (04/12)
+
+- **Volta de quem sumiu** (`eventos/Volta.java`, estado em `<mundo>/frx_volta.json`): quem fica `voltaDias` (padrão 7) dias ou mais sem entrar ganha, 4 s depois de entrar, um presente por semana fora (até 4): `voltaXpPct`% da XP do nível (padrão 50), `voltaMoedasNivel` cobre por nível (padrão 30), 16 bifes e 2 maçãs douradas; e a Bênção do Retorno (`voltaBencaoPct`% de XP a mais por `voltaBencaoMin` min, padrão 50% por 60 min, aplicada em `Progressao.ganharXp`). A última saída fica no arquivo; sem registro, vale a data do arquivo do jogador em `playerdata`. Todo jogador cuja última versão vista é mais velha recebe no chat as novidades do site desde então (até 6 itens, sem os de sistemas em testes fechados) e o link para /novidades, lidos da rota nova `GET /api/servidor/notas?desde=` do painel (`PainelApi.lerNotas`).
+- **Evento da semana** (`eventos/EventoSemanal.java`): nos horários do painel (padrão `SAB 20:00`, por 120 min; era `SEX 20:00` no primeiro dia, trocado a pedido do Flavio) o servidor ganha o tema da semana, que gira na ordem de `eventoTemas`: `xp` (toda XP ×2, em `Progressao.ganharXp`), `saque` (itens dos monstros ×2, sem equipamento e sem somar com a Lua de Sangue) e `portais` (`Portais.intervaloEfetivo` dividido por 3 e chance de abrir 100%). Avisos 60 e 10 min antes, no começo e no fim; quem entra com o evento no ar ou a menos de 24 h dele é avisado.
+- **Desafios de grupo do dia** (`missoes/DesafiosGrupo.java`, estado em `<mundo>/frx_desafios_grupo.json`, renovados à meia-noite de Brasília): Caçada em grupo (`grupoMonstros` monstros, padrão 150, mortos com outro jogador a até 48 blocos; cada um que está perto ganha o ponto) e Portal em grupo (`grupoPortais`, padrão 1, portal de rank vencido com 2+ pessoas, chamado de `Portais.aoVencerDungeon`). Cada um paga uma vez por dia `grupoXpPct`% da XP do nível (padrão 100) e `grupoMoedasNivel` cobre por nível (padrão 40).
+- **Abertura marcada da Guerra dos Reinos** (`guerra/AberturaReinos.java`): com `reinosAbertura` (AAAA-MM-DD HH:MM) no painel, o jogo mostra a contagem ao entrar e avisa a 24 h, 6 h, 1 h, 10 min e 1 min; na hora, com `reinosAbrirSozinho`, abre para todos (`GuerraReinos.abrirParaTodos`, agora público) com título, som e aviso do Sistema; desligado, só avisa os admins. Abre uma vez por data (anotada em `frx_reinos/abertura-feita.txt`) e só até 12 h depois da hora marcada.
+- Comandos de jogador: `/evento` (evento da semana, abertura dos reinos, Bênção do Retorno) e `/desafios`.
+- Painel: seção `engajamento` da configuração e a página Admin → Volta e eventos (`/admin/engajamento`). Site: faixa de agenda no início (abertura dos reinos e evento da semana). Biblioteca: páginas "Desafios de grupo do dia", "Evento da semana" e "Voltando depois de um tempo" no Livro das Missões, com os números do painel.
+
+## 3.0.68 (03/12)
+
+- **Sombras de quem está assistindo** (`Sombras.acao`): no modo observador (caído em batalha, voando no cerco ou no modo Comandante) o jogador não chama sombras, não usa os atalhos delas nem marca alvo. Antes, o Invocador que caía numa guerra continuava chamando sombras voando por cima.
+- **Nível dos invasores pelo Castelo** (`GuerraReinos.nivelDosMonstros`, `Zonas.nivel`): na Terra dos Reinos o nível dos monstros passou a ser o nível mínimo do rank da Guilda que o Castelo do reino pede (Castelo 1–3 → rank E, 4–6 → D, 7–9 → C, 10–12 → B, 13–14 → A, 15 → S; níveis do painel, padrão 10, 20, 35, 50, 70, 90). Antes vinha da distância do centro do mapa, como no mundo normal: em 03/12 uma invasão de Castelo 12 trouxe monstros de nível 1 a 8, e um reino mais longe do centro receberia invasores mais fortes com o mesmo Castelo.
+- **Quem cai em batalha sai da luta** (`GuerraReinos`, morte na Terra dos Reinos): as sombras voltam e as criaturas das habilidades (Golem, Matilha...) somem; o exército e as torres continuam.
+- **Torre Infinita: ninguém é carregado para fora da sala** (`Torre.tickCorrida`): quem é montado por um monstro é solto na hora, e quem vai parar fora da sala (até 25 blocos dela, na altura dos andares) volta para perto do centro em vez de ser tirado da subida. O besouro-pinça (`twilightforest:pinch_beetle`), que agarra e carrega o jogador, saiu dos monstros do andar Floresta. Em 03/12 ele tirou um jogador de dentro da Torre.
+
 ## 3.0.67 (03/12)
 
 - **Guerra dos Reinos: onde está o inimigo** (`Invasao.guiar`, `marcarNoMapa`). Em batalha, quem está no reino vê, a cada segundo, na linha acima dos itens: quantos inimigos restam, a distância e o rumo do mais perto (norte, sudeste...) e uma seta relativa a para onde ele olha; quem está no modo Comandante ou no cerco não recebe (essa linha já é usada lá). A cada 5 s o centro do grupo inimigo vai para o JourneyMap como o ponto vermelho "⚔ Inimigos (n)", tirado quando a batalha acaba. O aviso de portão caído diz qual portão caiu.

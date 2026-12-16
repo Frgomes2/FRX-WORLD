@@ -143,6 +143,8 @@
 | `/frx teste raiox [nick]` | Raio-X dos personagens (do arquivo salvo): nível, rank, classe, raça, vida, ataque, armadura, dureza e velocidade de ataque, com e sem equipamento, e cada bônus (modificador) com o nome |
 | `/frx teste x1 [a b]` | Teste automático do X1 com dois jogadores falsos na primeira arena pronta: referência sem duelo e, para cada kit e para itens próprios, com e sem habilidades (vida igual), golpe direto e com a mão nos dois sentidos. Mostra ✅/❌ e, na falha, em que etapa do dano o golpe sumiu. Também no log com `[TESTE]` |
 | `/chefes` (jogadores) | Situação dos chefes dos reinos e do Twilight: vivo, geração e quanto falta para voltar |
+| `/evento` (jogadores) | Evento da semana (sábado), abertura marcada da Guerra dos Reinos e a Bênção do Retorno do jogador |
+| `/desafios` (jogadores) | Progresso dos desafios de grupo do dia |
 | `/frx crepusculo registrar <chefe>` | Registra, onde o admin está (o lugar do invocador), um chefe do Twilight morto antes da regra de renascer |
 | `/frx masmorra chefe <tipo>` | Marca um chefe desse tipo para nascer onde você está (para os que morreram antes da 2.0.8) |
 | `/frx pokebola treinador` | Cria o Treinador de Criaturas (vende as pokébolas) onde você está, virado para você |
@@ -169,6 +171,7 @@
 | `/frx masmorra portal <id>` · `/frx masmorra secar <id>` | Põe o pórtico com portal na entrada da masmorra · tira a água de dentro |
 | `/frx masmorra entradas [refazer [id]]` | Lista ou refaz as entradas das masmorras |
 | `/frx npc aqui pedreiro` | Coloca o Mestre de Obras (loja de blocos) |
+| `/frx npc aqui feiticeiro` | Coloca o Feiticeiro (livros encantados); só existe onde o admin pôr |
 | `/frx npc aqui clas` · `leiloeiro` · `discos` · `escravos` · `costureira` · `dragoes` | Coloca o Mestre dos Clãs, o Leiloeiro, o Mercador de Discos, o Mercador de Escravos e a Costureira |
 | `/frx encontro viajante` · `mercador` · `estrela` · `bau` · `carta` | Força um encontro ao lado do admin, para testar |
 | `/frx npc recriar <reino>` | Recria os NPCs de um reino sem precisar estar nele (funciona pelo console) |
