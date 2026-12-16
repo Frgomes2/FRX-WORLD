@@ -16,6 +16,21 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "4.0.8", data: "16/12/2026", hora: "12:07:06", titulo: "Expedições maiores",
+    itens: [
+      "Terras Inexploradas: a expedição #12 abriu hoje com o dobro de largura (4000 × 4000 blocos, 4 vezes a área), mais estruturas, e agora cada expedição fica aberta por uma semana inteira.",
+      "Parapente, armas do Simply Swords e vinícola agora em português.",
+      "Parapente: os Recipientes de Coração foram desligados para não furar a vida por nível. O parapente e a estamina continuam iguais.",
+    ],
+  },
+  {
+    versao: "4.0.7", data: "16/12/2026", hora: "11:47:48", titulo: "Parapente, armas e vinho",
+    itens: [
+      "Mods novos: Paraglider (parapente para planar de lugares altos), Ribbits (vilas de sapos no pântano), Simply Swords (lanças, katanas, martelos e armas únicas), Immersive Armors (armaduras novas) e Let's Do Vinery (vinícola e vinhos).",
+      "As estruturas do mundo ficam mais espaçadas nas terras ainda não exploradas (Sparse Structures).",
+    ],
+  },
+  {
     versao: "4.0.6", data: "16/12/2026", hora: "10:53:14", titulo: "Chefes novos nas fendas",
     itens: [
       "Os portais de rank agora também podem trazer chefes dos mods novos: Fogo Selvagem e Sineiro (Rank F e E); Skor, o Yeti, Helvar e Dama Fortuna (D e C); Obsidilito, Rosalyne e Ceifador do Vazio (B em diante).",

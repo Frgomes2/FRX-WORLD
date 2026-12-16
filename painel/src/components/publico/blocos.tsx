@@ -23,7 +23,7 @@ export const SISTEMAS: [string, string, string][] = [
   ["🎯", "Mural de procurados", "Caçadas a monstros de elite com recompensa em experiência."],
   ["🗺️", "Mapas do tesouro", "Mapas raros que apontam para baús enterrados."],
   ["🌙", "Eventos do céu", "Lua de Sangue com XP em dobro e chuvas de meteoros."],
-  ["🧭", "Expedições", "A cada 2 dias, às 5h, abre uma área nova de 2000 × 2000 nas Terras Inexploradas, cheia de estruturas e masmorras. Rank D ou maior."],
+  ["🧭", "Expedições", "Toda semana, às 5h, abre uma área nova de 4000 × 4000 nas Terras Inexploradas, cheia de estruturas e masmorras. Rank D ou maior."],
   ["⚔️", "Duelos X1", "Desafie outro jogador numa arena, com ou sem kit, e suba no ranking de vitórias."],
   ["☠️", "Chefes mundiais", "Monstros gigantes que surgem de tempos em tempos e pedem o servidor inteiro."],
 ];

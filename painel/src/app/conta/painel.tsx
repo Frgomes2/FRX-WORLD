@@ -223,7 +223,7 @@ export function PainelConta({ nick, perfil, personagens, vagaVista, xpProximo, p
               ) : null}
             </>
           ) : (
-            <p className="text-sm text-pedra-500">Você ainda não foi a nenhuma expedição. A partir do rank D, o pórtico das Terras Inexploradas leva a uma área nova a cada 2 dias. <Link href="/expedicoes" className="text-emerald-300 hover:underline">Ver a expedição de agora →</Link></p>
+            <p className="text-sm text-pedra-500">Você ainda não foi a nenhuma expedição. A partir do rank D, o pórtico das Terras Inexploradas leva a uma área nova toda semana. <Link href="/expedicoes" className="text-emerald-300 hover:underline">Ver a expedição de agora →</Link></p>
           )}
         </Bloco>
 

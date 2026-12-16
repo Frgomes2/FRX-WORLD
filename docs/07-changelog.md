@@ -6,6 +6,16 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 4.0.8 (16/12)
+
+- **Expedições de 4000 × 4000 por 7 dias** (`Expedicao`): `RAIO_GRANDE` 2000, `DIAS` 7, grade de estruturas extras 12×12, áreas grandes em `BASE_GRANDE` 400000 a cada `ESPACO_GRANDE` 10000, `raio(n)` por área e `grandeDesde` no estado (a #12 antiga, já pré-gerada pequena, foi descartada; a #12 grande foi aberta em 16/12 com `/expedicao trocar`, sem pré-geração, que roda com o servidor vazio). `escolherCentro` amostra pelo raio da área. Textos do site, Biblioteca e docs atualizados.
+- **Traduções** (+1.095 linhas em `frxtraducao`): Paraglider, Simply Swords (sem as telas de configuração) e Let's Do Vinery. Ribbits e Immersive Armors já vêm com pt_br.
+- **Paraglider sem Recipientes de Coração** (`heartContainers = false`): +20 corações furariam a vida por nível.
+
+## 4.0.7 (16/12)
+
+- **Mods novos** (`pack/pendentes.txt`): Paraglider, Ribbits, Sparse Structures, Simply Swords, Immersive Armors, Let's Do Vinery. Detalhes em `docs/06-mods-externos.md`.
+
 ## 4.0.6 (16/12)
 
 - **Chefes dos mods novos nas fendas** (`Fenda.CHEFES_DE_MOD`): grupo F–E + `friendsandfoes:wildfire`, `meetyourfight:bellringer`; D–C + `block_factorys_bosses:yeti`, `block_factorys_bosses:underworld_knight`, `meetyourfight:dame_fortuna`; B+ + `bosses_of_mass_destruction:obsidilith`, `meetyourfight:rosalyne`, `crazysnakes:ender_reaper`. Ficaram fora os que voam, nadam ou cavam (Kraken, Ashlord, Lich, Flor do Vazio, Manopla, Serpente da Areia, Mandíbula do Pântano, Tirano dos Céus, Marti).

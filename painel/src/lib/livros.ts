@@ -419,10 +419,10 @@ export async function livros(): Promise<Livro[]> {
       ],
     },
     {
-      id: "expedicoes", titulo: "Terras Inexploradas", subtitulo: "Uma terra nova a cada 2 dias", icone: "🧭", cor: "#2e5d3a", grupo: "Mundo",
+      id: "expedicoes", titulo: "Terras Inexploradas", subtitulo: "Uma terra nova toda semana", icone: "🧭", cor: "#2e5d3a", grupo: "Mundo",
       paginas: [
         { titulo: "A expedição", blocos: [
-          p("As Terras Inexploradas são um mundo à parte, como o Nether. A cada 2 dias, às 5h, abre uma área nova de 2000 × 2000 blocos, com terreno, estruturas e masmorras nunca vistos, inclusive o que os mods novos trouxerem."),
+          p("As Terras Inexploradas são um mundo à parte, como o Nether. Toda semana, às 5h, abre uma área nova de 4000 × 4000 blocos, com terreno, estruturas e masmorras nunca vistos, inclusive o que os mods novos trouxerem."),
           lista("Toda expedição tem uma masmorra de mod garantida, sempre diferente das últimas, marcada em vermelho no mapa de quem entra.", "Lá há muito mais monstros que no mundo normal, de todos os mods misturados, e eles têm o dobro de vida e de dano.", "Entrada pelo Pórtico das Terras Inexploradas, a partir do Rank D da Guilda. Volta pelo pórtico da chegada ou com /expedicao sair.", "Avisos 10 minutos e 1 minuto antes da troca. Na troca, quem estiver lá volta ao mundo principal com tudo o que carrega.", "/expedicao mostra o número da expedição e quanto falta para a troca."),
         ] },
         { titulo: "Regras de lá", blocos: [

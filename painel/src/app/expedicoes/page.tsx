@@ -9,15 +9,15 @@ import { data, dataHora, fmtKm2, Numero, PodioExpedicao, Ranking, Secao } from "
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Expedições: Terras Inexploradas",
-  description: "Expedições do FRX-WORLD, servidor de Minecraft RPG: a cada 2 dias nasce uma área nova, cheia de estruturas e masmorras. Contagem para a próxima, ranking, MVP e histórico.",
+  description: "Expedições do FRX-WORLD, servidor de Minecraft RPG: toda semana nasce uma área nova, cheia de estruturas e masmorras. Contagem para a próxima, ranking, MVP e histórico.",
   alternates: { canonical: "/expedicoes" },
 };
 
 const PASSOS: [string, string, string][] = [
   ["🌀", "Atravesse o pórtico", "O pórtico das Terras Inexploradas fica no mundo principal. Só passa quem tem rank D ou maior na Guilda."],
-  ["🗺️", "Explore o desconhecido", "Uma área de 2000 × 2000 blocos que ninguém viu, com dezenas de estruturas de mods, masmorras, chefes e baús em que cada um saqueia o seu."],
+  ["🗺️", "Explore o desconhecido", "Uma área de 4000 × 4000 blocos que ninguém viu, com dezenas de estruturas de mods, masmorras, chefes e baús em que cada um saqueia o seu."],
   ["💀", "Morrer não tira nada", "Quem cai volta ao mundo principal com todos os itens, mas fica 30 minutos sem poder entrar de novo."],
-  ["⏳", "A cada 2 dias, tudo muda", "Às 5h a área some e outra nasce no lugar. Quem estiver lá volta para casa com tudo o que carrega."],
+  ["⏳", "Toda semana, tudo muda", "Às 5h a área some e outra nasce no lugar. Quem estiver lá volta para casa com tudo o que carrega."],
 ];
 
 export default async function Expedicoes() {
@@ -41,7 +41,7 @@ export default async function Expedicoes() {
                 <span className={`h-2 w-2 rounded-full ${a ? "animate-pulse bg-emerald-400" : "bg-pedra-500"}`} />{a ? `Expedição #${a.numero} em andamento` : "Aguardando a primeira expedição"}
               </p>
               <h1 className="mt-3 font-titulo text-5xl leading-none text-pergaminho drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)] md:text-7xl">Terras <span className="text-emerald-300">Inexploradas</span></h1>
-              <p className="mt-4 max-w-xl text-pergaminho/80 md:text-lg">Um mundo que dura dois dias. Cada expedição abre uma área nova, nunca vista, cheia de estruturas, masmorras e tesouros. Explore o máximo que puder antes que ela suma.</p>
+              <p className="mt-4 max-w-xl text-pergaminho/80 md:text-lg">Um mundo que dura uma semana. Cada expedição abre uma área nova, nunca vista, cheia de estruturas, masmorras e tesouros. Explore o máximo que puder antes que ela suma.</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <a href="#como-funciona" className="rounded-lg bg-gradient-to-b from-emerald-400 to-emerald-700 px-5 py-2.5 font-titulo uppercase tracking-[0.12em] text-pedra-950 shadow-lg shadow-black/40 transition hover:-translate-y-0.5 hover:brightness-110">Como funciona</a>
                 {a && <a href="#ranking" className="rounded-lg border border-emerald-700 px-5 py-2.5 text-sm text-emerald-200 transition hover:border-emerald-300">Ranking ao vivo</a>}

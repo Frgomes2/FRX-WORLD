@@ -123,7 +123,7 @@ export function ExpedicaoAoVivo({ atual, agora }: { atual: Atual; agora: number 
             <span className={`h-2 w-2 rounded-full ${atual ? "animate-pulse bg-emerald-400" : "bg-pedra-500"}`} />{atual ? "Ao vivo agora" : "Em breve"}
           </p>
           <h2 className="mt-2 font-titulo text-4xl text-pergaminho sm:text-5xl">Terras Inexploradas</h2>
-          <p className="mt-3 max-w-xl text-pergaminho/80">A cada 2 dias, às 5h, nasce do zero uma área de 2000 × 2000 blocos que ninguém nunca viu, cheia de estruturas, masmorras e tesouros. Quando o tempo acaba, tudo some e outra começa.</p>
+          <p className="mt-3 max-w-xl text-pergaminho/80">Toda semana, às 5h, nasce do zero uma área de 4000 × 4000 blocos que ninguém nunca viu, cheia de estruturas, masmorras e tesouros. Quando o tempo acaba, tudo some e outra começa.</p>
           <ul className="mt-4 flex flex-wrap gap-2 text-xs">
             {["🌀 Pórtico no mundo principal", "🎖️ Rank D ou maior", "💀 Morreu? Volta com tudo", "🏆 Ranking e MVP"].map((t) => (
               <li key={t} className="rounded-full border border-emerald-800/80 bg-pedra-950/60 px-3 py-1 text-pergaminho/85">{t}</li>

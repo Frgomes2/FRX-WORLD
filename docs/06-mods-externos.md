@@ -197,3 +197,17 @@ Escolhidos do top 100 do CurseForge (Forge 1.20.1, por popularidade).
 - **Caravans** (CurseForge 1633974, `caravans-1.1.1.jar`): aprovado, mas fora do `pendentes.txt` porque só existe no CurseForge e o download automático pode estar bloqueado. Entra com o `.jar` posto à mão em `pack/mods`.
 - **Cuidados:** espada e escudo do Enderman Overhaul entram na tabela de classes (`ClassesEquip`); conferir se canhão do Small Ships quebra bloco em área protegida e castelo; trem e navio não podem servir de atalho em guerra.
 - Depois do primeiro início: conferir `logs/pack.log`, colocar os chefes novos no painel (Chefes de mods / fendas) e traduzir os textos em `frxtraducao`.
+
+## Exploração, combate e fazenda (pedidos em 16/12/2026, `pack\pendentes.txt`)
+
+| Mod | Fonte (Modrinth) | Lado | Por quê |
+|---|---|---|---|
+| Paraglider | `paragliders` | os dois | Parapente estilo Zelda, com estamina; fogueira cria corrente de ar. **Recipientes de Coração desligados** (`config/paraglider-common.toml`, `heartContainers = false`): dariam até +20 corações e furariam a vida por nível do FRX; os Vasos de Estamina continuam |
+| Ribbits | `ribbits` | os dois | Vilas de sapos no pântano, com comércio e música |
+| Sparse Structures | `sparsestructures` | servidor | Espaça as estruturas de todos os mods (`config/sparsestructures.json5`, `spreadFactor`); só em chunks novos |
+| Simply Swords | `simply-swords` | os dois | Lanças, glaives, katanas, martelos e armas únicas com habilidade (respeitam o PvP). Pede Architectury e Cloth Config (já instalados) |
+| Immersive Armors | `immersive-armors` | os dois | Conjuntos de armadura novos, também em baús e vestidos por monstros |
+| Let's Do Vinery | `lets-do-vinery` | os dois | Vinícola: uva, vinho que envelhece. Pede Architectury (já instalado) |
+
+- Classes das armas e armaduras novas: regra automática do `ClassesEquip` (conferir com `/frx classe` e ajustar com `/frx classe definir`).
+- Depois do primeiro início: conferir `logs/pack.log` e traduzir em `frxtraducao` o que não vier com pt_br.

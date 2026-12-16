@@ -76,7 +76,7 @@ import java.util.stream.Stream;
  * mundo `frxworld:expedicao` é fixo e cada expedição é uma ÁREA nova dele (2000 × 2000, longe das anteriores):
  * terreno, estruturas e masmorras inéditos a cada troca, sem tocar no mundo principal.
  *
- * - Troca a cada 2 dias às 05:00 (horário de Brasília), com o servidor ligado: quem está lá volta, a borda muda de
+ * - Troca a cada 7 dias às 05:00 (horário de Brasília), com o servidor ligado: quem está lá volta, a borda muda de
  *   lugar e a área nova (pré-gerada antes, com o servidor vazio) é liberada. Se o servidor estava desligado na hora,
  *   a troca acontece ao ligar, antes de o mundo carregar.
  * - Os arquivos das áreas velhas só são apagados ao ligar o servidor (mundo descarregado), e só dentro de
@@ -89,11 +89,17 @@ import java.util.stream.Stream;
 public class Expedicao {
     public static final ResourceKey<Level> MUNDO = ResourceKey.create(Registries.DIMENSION, new ResourceLocation(FrxWorld.MOD_ID, "expedicao"));
 
-    private static final int RAIO = 1000;              // área de 2000 × 2000
+    private static final int RAIO = 1000;              // áreas antigas (antes de grandeDesde): 2000 × 2000
+    private static final int RAIO_GRANDE = 2000;       // a partir de grandeDesde: 4000 × 4000
+    private static final int ESPACO_GRANDE = 10_000;   // centros das áreas grandes (com folga para o centro andar até 1000 blocos)
+    private static final int BASE_GRANDE = 400_000;    // longe das áreas antigas (que vão até ~356 mil)
+    private static final int EXTRAS_LADO_GRANDE = 12;  // grade 12 × 12 nas áreas grandes
+    private static int grandeDesde;                    // primeira área grande (gravado no estado; 0 = ainda não migrou)
+    private static int raio(int n) { return grandeDesde > 0 && n >= grandeDesde ? RAIO_GRANDE : RAIO; }
     private static final int ESPACO = 4000;            // distância entre os centros de duas áreas
     private static final int BASE = 200_000;           // longe de tudo o que já foi explorado
     private static final int POR_LINHA = 40;
-    private static final int DIAS = 2;
+    private static final int DIAS = 7;
     private static final int HORA = 5;
     private static final long ESPERA_MORTE_MS = 30 * 60_000L;
     private static final String RANK_MINIMO = "D";
@@ -125,8 +131,14 @@ public class Expedicao {
     // ------------------------------------------------------------------ área
 
     /** Centro "de fábrica" da área n (grade de 4000 em 4000). O centro de verdade pode andar até 1000 blocos dele, atrás de terra firme. */
-    private static int baseX(int n) { return BASE + ((n - 1) % POR_LINHA) * ESPACO; }
-    private static int baseZ(int n) { return BASE + ((n - 1) / POR_LINHA) * ESPACO; }
+    private static int baseX(int n) {
+        if (grandeDesde > 0 && n >= grandeDesde) return BASE_GRANDE + ((n - grandeDesde) % POR_LINHA) * ESPACO_GRANDE;
+        return BASE + ((n - 1) % POR_LINHA) * ESPACO;
+    }
+    private static int baseZ(int n) {
+        if (grandeDesde > 0 && n >= grandeDesde) return BASE_GRANDE + ((n - grandeDesde) / POR_LINHA) * ESPACO_GRANDE;
+        return BASE + ((n - 1) / POR_LINHA) * ESPACO;
+    }
 
     /** Centros escolhidos (número → {x, z}), gravados no estado. */
     private static final Map<Integer, int[]> CENTROS = new HashMap<>();
@@ -145,7 +157,7 @@ public class Expedicao {
         if (c != null) return c;
         ServerLevel nv = servidor == null ? null : servidor.getLevel(MUNDO);
         if (nv == null) return new int[]{baseX(n), baseZ(n)};
-        c = escolherCentro(nv, baseX(n), baseZ(n));
+        c = escolherCentro(nv, baseX(n), baseZ(n), raio(n));
         CENTROS.put(n, c);
         for (int i = historico.size() - 1; i >= 0; i--) {
             JsonObject h = historico.get(i).getAsJsonObject();
@@ -156,7 +168,7 @@ public class Expedicao {
         return c;
     }
 
-    private static int[] escolherCentro(ServerLevel nv, int bx, int bz) {
+    private static int[] escolherCentro(ServerLevel nv, int bx, int bz, int r) {
         try {
             var gerador = nv.getChunkSource().getGenerator();
             var amostra = nv.getChunkSource().randomState().sampler();
@@ -172,7 +184,8 @@ public class Expedicao {
                 for (int ox = -48; ox <= 48 && meio; ox += 48) for (int oz = -48; oz <= 48 && meio; oz += 48) meio = terra.test(cx + ox, cz + oz);
                 if (!meio) continue;
                 int secos = 0, total = 0;
-                for (int ox = -900; ox <= 900; ox += 225) for (int oz = -900; oz <= 900; oz += 225) { total++; if (terra.test(cx + ox, cz + oz)) secos++; }
+                int am = r * 9 / 10, pa = Math.max(1, r * 9 / 40);
+                for (int ox = -am; ox <= am; ox += pa) for (int oz = -am; oz <= am; oz += pa) { total++; if (terra.test(cx + ox, cz + oz)) secos++; }
                 double nota = secos / (double) total - (Math.abs(dx) + Math.abs(dz)) / 20000.0;   // empate: mais perto do de fábrica
                 if (nota > melhorNota) { melhorNota = nota; melhor = new int[]{cx, cz}; }
             }
@@ -186,7 +199,8 @@ public class Expedicao {
     public static boolean naExpedicao(Level l) { return l != null && l.dimension() == MUNDO; }
 
     private static boolean dentro(double x, double z) {
-        return Math.abs(x - (centroX(numero) + 0.5)) <= RAIO - 1 && Math.abs(z - (centroZ(numero) + 0.5)) <= RAIO - 1;
+        int r = raio(numero);
+        return Math.abs(x - (centroX(numero) + 0.5)) <= r - 1 && Math.abs(z - (centroZ(numero) + 0.5)) <= r - 1;
     }
 
     private static long calcularProxima(long agora) {
@@ -207,7 +221,7 @@ public class Expedicao {
 
     private static void ler(MinecraftServer s) {
         arquivoEstado = s.getWorldPath(LevelResource.ROOT).resolve("frx_expedicao.json");
-        ativa = false; numero = 0; inicio = 0; proxima = 0; pronta = 0; portal = null; voltaDe = 0; volta = null; rotuloDe = 0;
+        ativa = false; numero = 0; inicio = 0; proxima = 0; pronta = 0; portal = null; voltaDe = 0; volta = null; rotuloDe = 0; grandeDesde = 0;
         historico = new JsonArray();
         CENTROS.clear();
         USADAS.clear();
@@ -226,6 +240,7 @@ public class Expedicao {
             volta = pos(o, "volta");
             voltaDe = o.has("voltaDe") ? o.get("voltaDe").getAsInt() : 0;
             rotuloDe = o.has("rotuloDe") ? o.get("rotuloDe").getAsInt() : 0;
+            grandeDesde = o.has("grandeDesde") ? o.get("grandeDesde").getAsInt() : 0;
             if (o.has("historico") && o.get("historico").isJsonArray()) historico = o.getAsJsonArray("historico");
             if (o.has("usadas")) for (Map.Entry<String, com.google.gson.JsonElement> e : o.getAsJsonObject("usadas").entrySet()) {
                 List<String> l = new ArrayList<>();
@@ -240,6 +255,16 @@ public class Expedicao {
             }
         } catch (Exception e) {
             FrxWorld.LOG.warn("Expedição: não consegui ler {}: {}", arquivoEstado, e.toString());
+        }
+        // áreas de 4000 × 4000 (16/12/2026): valem a partir da próxima expedição. A seguinte, se já tinha sido escolhida,
+        // pré-gerada ou povoada no tamanho antigo, é descartada e refeita em outro lugar (os arquivos velhos somem na limpeza).
+        if (grandeDesde == 0 && numero > 0) {
+            grandeDesde = numero + 1;
+            for (int k = grandeDesde; k <= grandeDesde + 2; k++) { CENTROS.remove(k); USADAS.remove(k); MASMORRAS.remove(k); }
+            pronta = Math.min(pronta, numero);
+            povoada = Math.min(povoada, numero);
+            FrxWorld.LOG.info("Expedição: áreas de {} × {} a partir da #{}", RAIO_GRANDE * 2, RAIO_GRANDE * 2, grandeDesde);
+            gravar();
         }
     }
 
@@ -264,6 +289,7 @@ public class Expedicao {
         if (volta != null) o.add("volta", arr(volta));
         o.addProperty("voltaDe", voltaDe);
         o.addProperty("rotuloDe", rotuloDe);
+        if (grandeDesde > 0) o.addProperty("grandeDesde", grandeDesde);
         o.add("historico", historico);
         JsonObject cs = new JsonObject();
         for (Map.Entry<Integer, int[]> e : CENTROS.entrySet()) { JsonArray a = new JsonArray(); a.add(e.getValue()[0]); a.add(e.getValue()[1]); cs.add(String.valueOf(e.getKey()), a); }
@@ -384,7 +410,7 @@ public class Expedicao {
         e.addProperty("inicio", ini);
         e.addProperty("proxima", prox);
         if (fim > 0) e.addProperty("fim", fim);
-        e.addProperty("tamanho", RAIO * 2);
+        e.addProperty("tamanho", raio(n) * 2);
         e.addProperty("tipo", "normal");
         e.addProperty("ativa", ativa);
         e.addProperty("versao", net.minecraftforge.fml.ModList.get().getModContainerById(FrxWorld.MOD_ID).map(c -> c.getModInfo().getVersion().toString()).orElse(""));
@@ -538,7 +564,8 @@ public class Expedicao {
         int[] c = CENTROS.get(n);
         int cx = c != null ? c[0] : baseX(n), cz = c != null ? c[1] : baseZ(n);
         if (c == null) folga += 1000;   // centro ainda não escolhido: guarda tudo o que ele pode ocupar
-        return x0 + 511 >= cx - RAIO - folga && x0 <= cx + RAIO + folga && z0 + 511 >= cz - RAIO - folga && z0 <= cz + RAIO + folga;
+        int r = raio(n);
+        return x0 + 511 >= cx - r - folga && x0 <= cx + r + folga && z0 + 511 >= cz - r - folga && z0 <= cz + r + folga;
     }
 
     @SubscribeEvent
@@ -556,7 +583,7 @@ public class Expedicao {
         ServerLevel n = s.getLevel(MUNDO);
         if (n == null || numero == 0) return;
         n.getWorldBorder().setCenter(centroX(numero) + 0.5, centroZ(numero) + 0.5);
-        n.getWorldBorder().setSize(RAIO * 2);
+        n.getWorldBorder().setSize(raio(numero) * 2);
     }
 
     // ------------------------------------------------------------------ entrar e sair
@@ -606,9 +633,9 @@ public class Expedicao {
                     "⚔ " + nome, "Masmorra desta expedição: " + nome);
             p.sendSystemMessage(Component.literal("⚔ Masmorra desta expedição: " + nome + " — marcada em vermelho no seu mapa (perto de " + mx + ", " + mz + ").").withStyle(ChatFormatting.RED));
         }
-        int cx = centroX(numero), cz = centroZ(numero);
-        br.com.frxcode.frxworld.protecao.MapaJm.mostrarEm(p, dim, "expedicao_area", cx - RAIO, cz - RAIO, cx + RAIO - 1, cz + RAIO - 1, 0xD4A93A, 0.03f,
-                "Expedição #" + numero, "Área da expedição #" + numero + " (2000 × 2000)");
+        int cx = centroX(numero), cz = centroZ(numero), ra = raio(numero);
+        br.com.frxcode.frxworld.protecao.MapaJm.mostrarEm(p, dim, "expedicao_area", cx - ra, cz - ra, cx + ra - 1, cz + ra - 1, 0xD4A93A, 0.03f,
+                "Expedição #" + numero, "Área da expedição #" + numero + " (" + (ra * 2) + " × " + (ra * 2) + ")");
     }
 
     private static void voltarAoPrincipal(ServerPlayer p, String motivo) {
@@ -754,9 +781,10 @@ public class Expedicao {
         // borda: quem passar é trazido de volta para dentro (a borda do Minecraft é do mundo principal)
         if (n != null) for (ServerPlayer p : n.players()) {
             if (dentro(p.getX(), p.getZ())) continue;
-            double cx = centroX(numero) + 0.5, cz = centroZ(numero) + 0.5, lim = RAIO - 3;
+            int ra = raio(numero);
+            double cx = centroX(numero) + 0.5, cz = centroZ(numero) + 0.5, lim = ra - 3;
             double x = Math.max(cx - lim, Math.min(cx + lim, p.getX())), z = Math.max(cz - lim, Math.min(cz + lim, p.getZ()));
-            if (Math.abs(p.getX() - cx) > RAIO + 200 || Math.abs(p.getZ() - cz) > RAIO + 200) { voltarAoPrincipal(p, "Aquela expedição já terminou."); continue; }
+            if (Math.abs(p.getX() - cx) > ra + 200 || Math.abs(p.getZ() - cz) > ra + 200) { voltarAoPrincipal(p, "Aquela expedição já terminou."); continue; }
             int y = n.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
             p.teleportTo(x, Math.max(p.getY(), y + 1), z);
             p.displayClientMessage(Component.literal("Fim da área desta expedição.").withStyle(ChatFormatting.RED), true);
@@ -824,7 +852,7 @@ public class Expedicao {
         comando(s, "chunky world " + MUNDO.location());
         comando(s, "chunky shape square");
         comando(s, "chunky center " + centroX(alvo) + " " + centroZ(alvo));
-        comando(s, "chunky radius " + RAIO);
+        comando(s, "chunky radius " + raio(alvo));
         comando(s, "chunky start");
         ultimaTarefa = agora;
     }
@@ -921,11 +949,12 @@ public class Expedicao {
         USADAS.put(area, new ArrayList<>());
         montarOrdem(s, area);
         java.util.Random r = new java.util.Random(area * 7919L);
-        int cx = centroX(area), cz = centroZ(area), passo = (RAIO * 2 - 200) / EXTRAS_LADO;
+        int ra = raio(area), lado = ra >= RAIO_GRANDE ? EXTRAS_LADO_GRANDE : EXTRAS_LADO;
+        int cx = centroX(area), cz = centroZ(area), passo = (ra * 2 - 200) / lado;
         List<int[]> lugares = new ArrayList<>();
-        for (int i = 0; i < EXTRAS_LADO; i++) for (int j = 0; j < EXTRAS_LADO; j++) {
-            int x = cx - RAIO + 100 + i * passo + r.nextInt(Math.max(1, passo - 60)) + 30;
-            int z = cz - RAIO + 100 + j * passo + r.nextInt(Math.max(1, passo - 60)) + 30;
+        for (int i = 0; i < lado; i++) for (int j = 0; j < lado; j++) {
+            int x = cx - ra + 100 + i * passo + r.nextInt(Math.max(1, passo - 60)) + 30;
+            int z = cz - ra + 100 + j * passo + r.nextInt(Math.max(1, passo - 60)) + 30;
             if (Math.abs(x - cx) < 80 && Math.abs(z - cz) < 80) continue;   // longe do pórtico de chegada
             lugares.add(new int[]{x, z});
         }
@@ -1239,7 +1268,7 @@ public class Expedicao {
             f.sendSuccess(() -> Component.literal("╔══════════════════════════╗\n").withStyle(ChatFormatting.DARK_GREEN)
                     .append(Component.literal("      EXPEDIÇÃO #" + numero + "\n").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD))
                     .append(Component.literal("╠══════════════════════════╣\n").withStyle(ChatFormatting.DARK_GREEN))
-                    .append(Component.literal(" Aberta em: " + data + "\n Tamanho: " + (RAIO * 2) + " × " + (RAIO * 2) + "\n Troca: " + quando(proxima)
+                    .append(Component.literal(" Aberta em: " + data + "\n Tamanho: " + (raio(numero) * 2) + " × " + (raio(numero) * 2) + "\n Troca: " + quando(proxima)
                             + " (em " + falta(agora) + ")\n Acesso: Rank " + RANK_MINIMO + " ou mais\n").withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("╚══════════════════════════╝").withStyle(ChatFormatting.DARK_GREEN)), false);
         }
