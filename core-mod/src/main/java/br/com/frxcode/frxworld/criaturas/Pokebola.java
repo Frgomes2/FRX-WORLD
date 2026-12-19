@@ -80,7 +80,7 @@ public class Pokebola {
 
     public static void registrar(IEventBus modBus) { ITENS.register(modBus); TIPOS.register(modBus); }
 
-    public static final int COMPRAR = 1, MAXIMO = 10, VIDA_SELVAGEM = 60;
+    public static final int COMPRAR = 1, RECUPERAR = 2, MAXIMO = 10, VIDA_SELVAGEM = 60;
     /** Preço de cada pokébola, em cobre (100 = 1 ouro). */
     private static final long[] PRECO = {500, 1000, 2000, 4000, 8000, 16000, 25000, 35000, 50000, 75000};
     private static final String COMPRADAS = "frx_pokebolas", TAG_TREINADOR = "frx_treinador", PETSPHERE = "petcapturetool";
@@ -92,6 +92,24 @@ public class Pokebola {
 
         @Override public boolean isFoil(ItemStack s) { return cheia(s) || vinculada(s); }
 
+        /** Cópia antiga (o dono pediu outra ao Treinador) some de qualquer inventário; a válida, nas mãos do dono, atualiza o registro. */
+        @Override
+        public void inventoryTick(ItemStack s, Level nv, Entity quem, int slot, boolean naMao) {
+            if (nv.isClientSide() || nv.getServer() == null || quem.tickCount % 20 != slot % 20) return;
+            if (velha(nv.getServer(), s)) { apagarVelha(s, quem); return; }
+            if (quem instanceof ServerPlayer p && ehDono(s, p) && quem.tickCount % 40 == slot % 20) espelhar(nv.getServer(), s);
+        }
+
+        /** Cópia antiga no chão some. */
+        @Override
+        public boolean onEntityItemUpdate(ItemStack s, ItemEntity it) {
+            if (!it.level().isClientSide() && it.level().getServer() != null && it.tickCount % 20 == 0 && velha(it.level().getServer(), s)) {
+                it.discard();
+                return true;
+            }
+            return false;
+        }
+
         @Override
         public InteractionResultHolder<ItemStack> use(Level nv, Player p, InteractionHand mao) {
             ItemStack s = p.getItemInHand(mao);
@@ -100,6 +118,7 @@ public class Pokebola {
                 p.displayClientMessage(Component.literal("Esta pokébola é de " + s.getOrCreateTag().getString("frx_dono_nome") + ". Só o dono pode usar.").withStyle(ChatFormatting.RED), true);
                 return InteractionResultHolder.fail(s);
             }
+            if (nv.getServer() != null && velha(nv.getServer(), s)) { apagarVelha(s, p); return InteractionResultHolder.fail(ItemStack.EMPTY); }
             if (p instanceof ServerPlayer sp0 && nv instanceof ServerLevel snv0) {
                 // cheia: solta o bicho na frente, sem jogar; ela fica presa a ele
                 if (cheia(s)) { soltarNaFrente(snv0, s, sp0); p.getCooldowns().addCooldown(this, 15); return InteractionResultHolder.success(s); }
@@ -348,7 +367,9 @@ public class Pokebola {
     public void bichoMorreu(net.minecraftforge.event.entity.living.LivingDeathEvent ev) {
         Entity e = ev.getEntity();
         if (e.level().isClientSide() || !e.getPersistentData().hasUUID("frx_pokebola_dono") || e.getServer() == null) return;
-        ServerPlayer dono = e.getServer().getPlayerList().getPlayer(e.getPersistentData().getUUID("frx_pokebola_dono"));
+        UUID idDono = e.getPersistentData().getUUID("frx_pokebola_dono");
+        esquecerSolto(e.getServer(), idDono, e.getUUID());
+        ServerPlayer dono = e.getServer().getPlayerList().getPlayer(idDono);
         if (dono == null) return;
         for (int i = 0; i < dono.getInventory().getContainerSize(); i++) {
             ItemStack s = dono.getInventory().getItem(i);
@@ -386,12 +407,163 @@ public class Pokebola {
         t.putUUID("frx_dono", p.getUUID());
         t.putString("frx_dono_nome", p.getGameProfile().getName());
         t.putInt("frx_numero", numero);
+        t.putInt("frx_versao", versaoAtual(p.server, p.getUUID(), numero));
         return s;
+    }
+
+    // ------------------------------------------------------------------ registro: para o Treinador devolver pokébola perdida
+
+    /**
+     * frx_pokebolas.json: dono → número → {v: versão, h: assinatura do conteúdo, mob: SNBT da criatura, mobNome, fora: UUID do bicho solto, foraNome}.
+     * Cada pokébola leva frx_versao; quando o dono pede de volta uma que não está com ele, a versão sobe e a cópia antiga
+     * deixa de valer (some ao ser tocada, aberta num baú, pega do chão ou usada).
+     */
+    private static com.google.gson.JsonObject registro;
+
+    private static java.nio.file.Path arqRegistro(net.minecraft.server.MinecraftServer s) {
+        return s.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("frx_pokebolas.json");
+    }
+
+    private static com.google.gson.JsonObject registro(net.minecraft.server.MinecraftServer s) {
+        if (registro == null) {
+            registro = new com.google.gson.JsonObject();
+            try {
+                java.nio.file.Path a = arqRegistro(s);
+                if (java.nio.file.Files.exists(a)) registro = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(a, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            } catch (Exception ex) { FrxWorld.LOG.warn("Pokébolas: registro ilegível: {}", ex.toString()); }
+        }
+        return registro;
+    }
+
+    private static void gravarRegistro(net.minecraft.server.MinecraftServer s) {
+        try { java.nio.file.Files.writeString(arqRegistro(s), registro(s).toString(), java.nio.charset.StandardCharsets.UTF_8); }
+        catch (Exception ex) { FrxWorld.LOG.warn("Pokébolas: não gravei o registro: {}", ex.toString()); }
+    }
+
+    private static com.google.gson.JsonObject entrada(net.minecraft.server.MinecraftServer s, UUID dono, int numero, boolean criar) {
+        com.google.gson.JsonObject r = registro(s);
+        String k = dono.toString();
+        if (!r.has(k)) { if (!criar) return null; r.add(k, new com.google.gson.JsonObject()); }
+        com.google.gson.JsonObject d = r.getAsJsonObject(k);
+        String n = String.valueOf(numero);
+        if (!d.has(n)) { if (!criar) return null; d.add(n, new com.google.gson.JsonObject()); }
+        return d.getAsJsonObject(n);
+    }
+
+    private static int versaoAtual(net.minecraft.server.MinecraftServer s, UUID dono, int numero) {
+        com.google.gson.JsonObject e = entrada(s, dono, numero, false);
+        return e != null && e.has("v") ? e.get("v").getAsInt() : 0;
+    }
+
+    /** Cópia de uma pokébola que o dono já pediu de volta ao Treinador. */
+    static boolean velha(net.minecraft.server.MinecraftServer s, ItemStack st) {
+        UUID d = dono(st);
+        return d != null && st.getTag().getInt("frx_versao") < versaoAtual(s, d, st.getTag().getInt("frx_numero"));
+    }
+
+    private static void apagarVelha(ItemStack st, Entity quem) {
+        String nome = st.getTag().getString("frx_dono_nome");
+        int n = st.getTag().getInt("frx_numero");
+        st.setCount(0);
+        if (quem instanceof ServerPlayer p)
+            p.displayClientMessage(Component.literal("A pokébola nº " + n + " de " + nome + " se desfez: o dono pegou outra com o Treinador.").withStyle(ChatFormatting.GRAY), true);
+    }
+
+    /** Guarda no registro o que a pokébola tem agora (só regrava quando muda). */
+    private static void espelhar(net.minecraft.server.MinecraftServer s, ItemStack st) {
+        CompoundTag t = st.getTag();
+        UUID d = dono(st);
+        if (d == null) return;
+        String h = cheia(st) ? "M" + t.getCompound("frx_mob").hashCode() : vinculada(st) ? "F" + t.getUUID("frx_fora") : "V";
+        com.google.gson.JsonObject e = entrada(s, d, t.getInt("frx_numero"), true);
+        if (e.has("h") && e.get("h").getAsString().equals(h)) return;
+        e.addProperty("h", h);
+        e.remove("mob"); e.remove("mobNome"); e.remove("fora"); e.remove("foraNome");
+        if (cheia(st)) { e.addProperty("mob", t.getCompound("frx_mob").toString()); e.addProperty("mobNome", t.getString("frx_mob_nome")); }
+        else if (vinculada(st)) { e.addProperty("fora", t.getUUID("frx_fora").toString()); e.addProperty("foraNome", t.getString("frx_fora_nome")); }
+        gravarRegistro(s);
+    }
+
+    /** O bicho solto morreu: a pokébola dele, onde estiver, fica vazia também no registro. */
+    private static void esquecerSolto(net.minecraft.server.MinecraftServer s, UUID dono, UUID bicho) {
+        com.google.gson.JsonObject r = registro(s);
+        if (!r.has(dono.toString())) return;
+        boolean mudou = false;
+        for (java.util.Map.Entry<String, com.google.gson.JsonElement> x : r.getAsJsonObject(dono.toString()).entrySet()) {
+            com.google.gson.JsonObject e = x.getValue().getAsJsonObject();
+            if (e.has("fora") && e.get("fora").getAsString().equals(bicho.toString())) { e.remove("fora"); e.remove("foraNome"); e.addProperty("h", "V"); mudou = true; }
+        }
+        if (mudou) gravarRegistro(s);
+    }
+
+    /** A pokébola nº {@code n} válida que está no inventário do jogador, ou null. */
+    private static ItemStack comigo(ServerPlayer p, int n) {
+        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+            ItemStack s = p.getInventory().getItem(i);
+            if (s.is(POKEBOLA.get()) && ehDono(s, p) && s.getTag().getInt("frx_numero") == n && !velha(p.server, s)) return s;
+        }
+        return null;
+    }
+
+    /** Devolve a pokébola nº n que não está com o dono: a cópia antiga deixa de valer e a nova sai com o que o registro guardou. */
+    private static String recuperar(ServerPlayer p, int n) {
+        if (n < 1 || n > compradas(p)) return "Você não tem a pokébola nº " + n + ".";
+        if (comigo(p, n) != null) return "A pokébola nº " + n + " já está com você.";
+        com.google.gson.JsonObject e = entrada(p.server, p.getUUID(), n, true);
+        int v = (e.has("v") ? e.get("v").getAsInt() : 0) + 1;
+        e.addProperty("v", v);
+        ItemStack s = nova(p, n);
+        CompoundTag t = s.getTag();
+        t.putInt("frx_versao", v);
+        String nome = "";
+        if (e.has("mob")) {
+            try {
+                t.put("frx_mob", net.minecraft.nbt.TagParser.parseTag(e.get("mob").getAsString()));
+                nome = e.get("mobNome").getAsString();
+                t.putString("frx_mob_nome", nome);
+                s.setHoverName(Component.literal("Pokébola: " + nome).withStyle(x -> x.withItalic(false)));
+            } catch (Exception ex) { FrxWorld.LOG.warn("Pokébolas: não li o bicho guardado de {} nº {}: {}", p.getGameProfile().getName(), n, ex.toString()); }
+        } else if (e.has("fora")) {
+            nome = e.get("foraNome").getAsString();
+            t.putUUID("frx_fora", UUID.fromString(e.get("fora").getAsString()));
+            t.putString("frx_fora_nome", nome);
+            s.setHoverName(Component.literal("Pokébola: " + nome + " (fora)").withStyle(x -> x.withItalic(false)));
+        }
+        gravarRegistro(p.server);
+        if (!p.getInventory().add(s)) p.drop(s, false);
+        FrxWorld.LOG.info("Pokébola: {} pegou de volta a nº {} (versão {}{}).", p.getGameProfile().getName(), n, v, nome.isEmpty() ? "" : ", com " + nome);
+        p.level().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8f, 1f);
+        return "Pokébola nº " + n + " de volta" + (nome.isEmpty() ? "." : ", com " + nome + ".") + " A antiga se desfaz onde estiver.";
+    }
+
+    /** Baú, mochila ou outro container aberto: cópias antigas de pokébola somem lá dentro. */
+    @SubscribeEvent
+    public void abriuContainer(net.minecraftforge.event.entity.player.PlayerContainerEvent.Open ev) {
+        if (!(ev.getEntity() instanceof ServerPlayer p)) return;
+        for (net.minecraft.world.inventory.Slot sl : ev.getContainer().slots) {
+            ItemStack s = sl.getItem();
+            if (s.is(POKEBOLA.get()) && velha(p.server, s)) sl.set(ItemStack.EMPTY);
+        }
     }
 
     private static void abrir(ServerPlayer p, Entity npc, String msg, boolean ok) {
         int n = compradas(p);
         CompoundTag d = new CompoundTag();
+        net.minecraft.nbt.ListTag bolas = new net.minecraft.nbt.ListTag();
+        for (int i = 1; i <= n; i++) {
+            ItemStack minha = comigo(p, i);
+            if (minha != null) espelhar(p.server, minha);
+            com.google.gson.JsonObject e = entrada(p.server, p.getUUID(), i, false);
+            CompoundTag b = new CompoundTag();
+            b.putInt("n", i);
+            b.putBoolean("comigo", minha != null);
+            if (e == null || !e.has("h")) b.putString("estado", "?");
+            else if (e.has("mob")) { b.putString("estado", "cheia"); b.putString("nome", e.get("mobNome").getAsString()); }
+            else if (e.has("fora")) { b.putString("estado", "fora"); b.putString("nome", e.get("foraNome").getAsString()); }
+            else b.putString("estado", "vazia");
+            bolas.add(b);
+        }
+        d.put("bolas", bolas);
         d.putInt("npc", npc.getId());
         d.putInt("compradas", n);
         d.putInt("maximo", MAXIMO);
@@ -405,6 +577,7 @@ public class Pokebola {
     public static void acao(ServerPlayer p, AcaoMenu a) {
         Entity npc = p.level().getEntity(a.npc());
         if (npc == null || !npc.getTags().contains(TAG_TREINADOR) || npc.distanceToSqr(p) > 144) return;
+        if (a.acao() == RECUPERAR) { String m = recuperar(p, (int) a.valor()); abrir(p, npc, m, m.startsWith("Pokébola nº")); return; }
         if (a.acao() != COMPRAR) { abrir(p, npc, "", false); return; }
         int n = compradas(p);
         if (n >= MAXIMO) { abrir(p, npc, "Você já comprou as " + MAXIMO + " pokébolas a que tem direito.", false); return; }

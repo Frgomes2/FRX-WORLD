@@ -40,7 +40,7 @@ Clicar num jogador abre a ficha pública: skin, nível, raça, Guilda, Torre, te
 | Dungeons | `/admin/dungeons` | Anéis de distância (com aviso de buracos e sobreposição), cards das camadas; editor com abas por camada, criaturas, loot com chance e medidor de dificuldade |
 | Masmorras | `/admin/masmorras` | Masmorras dos reinos, com **nível fixo** opcional (campo `nivel`; 0 = pela distância) |
 | Chefes de mods | `/admin/externos` | Chefes e estruturas de outros mods ; o botão de carregar sugestões cria os que faltam da lista em `lib/externos.ts` sem mexer nos cadastrados |
-| Engajamento | `/admin/engajamento` | Volta de quem sumiu (Bênção do Retorno), evento da semana, desafios de grupo e abertura marcada dos reinos |
+| Engajamento | `/admin/engajamento` | Volta de quem sumiu (Bênção do Retorno), evento da semana, desafios de grupo, prêmios das expedições (marcos de pontos e pódio) e abertura marcada dos reinos |
 | Eventos de estrada | `/admin/eventos` | Eventos aleatórios nas estradas |
 | Habilidades | `/admin/habilidades` | Habilidades das classes. O campo **Efeito** aceita um efeito de poção ou uma mecânica do mod (`frx:puxar`, `frx:zona`...), com a lista sugerida no próprio campo |
 | Forja | `/admin/forja` | Raridades, refino e custos |

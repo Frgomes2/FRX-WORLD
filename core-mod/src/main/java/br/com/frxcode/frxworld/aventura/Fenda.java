@@ -534,9 +534,10 @@ public class Fenda {
                     "friendsandfoes:wildfire", "meetyourfight:bellringer"},
             {"twilightforest:minoshroom", "stalwart_dungeons:shelterer", "stalwart_dungeons:nether_keeper", "undergarden:forgotten_guardian",
                     "unusualend:endstone_golem", "mutantmonsters:mutant_enderman", "aquamirae:captain_cornelia",
-                    "block_factorys_bosses:yeti", "block_factorys_bosses:underworld_knight", "meetyourfight:dame_fortuna"},
+                    "block_factorys_bosses:yeti", "block_factorys_bosses:underworld_knight", "meetyourfight:dame_fortuna",
+                    "soulsweapons:night_shade", "soulsweapons:accursed_lord_boss", "lost_aether_content:aerwhale_king"},
             {"mowziesmobs:frostmaw", "twilightforest:snow_queen", "graveyard:lich", "cataclysm:ender_guardian", "cataclysm:the_harbinger", "cataclysm:netherite_monstrosity",
-                    "bosses_of_mass_destruction:obsidilith", "meetyourfight:rosalyne", "crazysnakes:ender_reaper"},
+                    "bosses_of_mass_destruction:obsidilith", "meetyourfight:rosalyne", "crazysnakes:ender_reaper", "soulsweapons:returning_knight", "soulsweapons:moonknight", "soulsweapons:chaos_monarch"},
     };
     private static final java.util.ArrayDeque<String> CHEFES_RECENTES = new java.util.ArrayDeque<>();
 

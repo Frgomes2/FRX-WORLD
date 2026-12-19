@@ -10,7 +10,7 @@ server/*
 !server/instalar-servidor.bat
 !server/iniciar.bat
 !server/atualizar-mods.bat
-!server/server.properties
+!server/server.properties.example
 !server/user_jvm_args.txt
 !server/config/
 !server/kubejs/
@@ -87,3 +87,7 @@ server/config/chunky/tasks/
 # Musicas dos discos enviadas pelo painel (arquivos do dono do servidor)
 painel/dados/
 controle/sentinela.txt
+
+# Caches baixados pelos mods
+server/config/skinrestorer/
+server/config/dnl/patrons.json

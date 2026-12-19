@@ -297,7 +297,8 @@ public class Populacao {
     public void semMonstros(MobSpawnEvent.FinalizeSpawn evento) {
         MobSpawnType tipo = evento.getSpawnType();
         if (tipo != MobSpawnType.NATURAL && tipo != MobSpawnType.PATROL && tipo != MobSpawnType.CHUNK_GENERATION) return;
-        if (evento.getEntity().getType().getCategory() != MobCategory.MONSTER) return;
+        MobCategory cat = evento.getEntity().getType().getCategory();
+        if (cat != MobCategory.MONSTER && !ehAgua(cat)) return;   // monstros e bichos da água (os peixes e tubarões do Hybrid Aquatic enchiam as fontes)
         int x = (int) Math.floor(evento.getX()), z = (int) Math.floor(evento.getZ());
         for (Reino r : Reinos.todos()) {
             if (r.distancia(x, z) == 0) { evento.setSpawnCancelled(true); return; }
@@ -319,14 +320,74 @@ public class Populacao {
             if (r == null || Invasoes.emAndamento(r)) continue;
             final Reino reino = r;
             for (net.minecraft.world.entity.Mob m : nivel.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, p.getBoundingBox().inflate(96, 48, 96), m -> m.isAlive()
-                    && (m instanceof net.minecraft.world.entity.monster.Enemy || m.getType().getCategory() == MobCategory.MONSTER))) {
+                    && (m instanceof net.minecraft.world.entity.monster.Enemy || m.getType().getCategory() == MobCategory.MONSTER || ehAgua(m.getType().getCategory())))) {
                 if (!vistos.add(m.getUUID()) || reino.distancia(m.getBlockX(), m.getBlockZ()) != 0) continue;
+                if (devolverChefe(nivel, m)) continue;
                 if (m.hasCustomName() || m.isPersistenceRequired() || m.getType().is(net.minecraftforge.common.Tags.EntityTypes.BOSSES)
                         || br.com.frxcode.frxworld.aventura.Chefes.ehChefao(m) || br.com.frxcode.frxworld.habilidades.Habilidades.domado(m) || m.getTags().stream().anyMatch(t -> t.startsWith("frx_"))) continue;
                 nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, m.getX(), m.getY() + m.getBbHeight() / 2, m.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
                 m.discard();
             }
         }
+    }
+
+    /**
+     * Chefe que entrou andando na capital fora de invasão: o chefe mundial volta para onde surgiu, o chefe de masmorra volta
+     * para o salão dele (só se subiu ou se afastou mais de 64 blocos, para não atrapalhar a luta na masmorra embaixo da cidade)
+     * e chefe solto de mod some. Chefes de evento do FRX (Titã, Morte, Torre...) e domados ficam. Devolve true se cuidou dele.
+     */
+    private static boolean devolverChefe(ServerLevel nivel, net.minecraft.world.entity.Mob m) {
+        if (br.com.frxcode.frxworld.habilidades.Habilidades.domado(m)) return false;
+        boolean mundial = m.getTags().contains("frx_chefe_mundial");
+        net.minecraft.core.BlockPos casa = null;
+        if (mundial) {
+            casa = br.com.frxcode.frxworld.eventos.ChefeMundial.ondeSurgiu(m);
+            if (casa == null) { m.discard(); return true; }   // sobra de evento antigo
+        } else if (m.getPersistentData().contains("frx_origem")) {
+            int[] o = m.getPersistentData().getIntArray("frx_origem");
+            if (o.length == 3) casa = new net.minecraft.core.BlockPos(o[0], o[1], o[2]);
+        } else if (!m.getType().is(net.minecraftforge.common.Tags.EntityTypes.BOSSES) || m.getTags().stream().anyMatch(t -> t.startsWith("frx_"))) {
+            return false;
+        }
+        if (casa == null) {   // chefe solto de mod, sem casa: os guardas expulsam
+            nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, m.getX(), m.getY() + m.getBbHeight() / 2, m.getZ(), 20, 0.6, 0.8, 0.6, 0.02);
+            br.com.frxcode.frxworld.FrxWorld.LOG.info("Capital: chefe {} entrou na cidade e foi removido.", m.getName().getString());
+            m.discard();
+            return true;
+        }
+        double dx = m.getX() - casa.getX(), dz = m.getZ() - casa.getZ();
+        if (Math.abs(m.getY() - casa.getY()) <= 12 && dx * dx + dz * dz <= 64 * 64) return true;   // está em casa (luta na masmorra embaixo da cidade)
+        nivel.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, m.getX(), m.getY() + m.getBbHeight() / 2, m.getZ(), 20, 0.6, 0.8, 0.6, 0.02);
+        m.getNavigation().stop();
+        m.setTarget(null);
+        m.teleportTo(casa.getX() + 0.5, casa.getY() + (mundial ? 1 : 0), casa.getZ() + 0.5);
+        br.com.frxcode.frxworld.FrxWorld.LOG.info("Capital: chefe {} entrou na cidade e voltou para {}.", m.getName().getString(), casa);
+        return true;
+    }
+
+    private static boolean ehAgua(MobCategory c) {
+        return c == MobCategory.WATER_CREATURE || c == MobCategory.WATER_AMBIENT || c == MobCategory.UNDERGROUND_WATER_CREATURE;
+    }
+
+    private static boolean naCapital(net.minecraft.world.level.Level nv, int x, int z) {
+        if (nv.dimension() != net.minecraft.world.level.Level.OVERWORLD) return false;
+        for (Reino r : Reinos.todos()) if (r.distancia(x, z) <= 8) return true;
+        return false;
+    }
+
+    /** Nenhum mob quebra bloco dentro das capitais (chefes dos mods, creeper, enderman...), nem durante invasão. */
+    @SubscribeEvent
+    public void semEstragoNaCapital(net.minecraftforge.event.entity.EntityMobGriefingEvent ev) {
+        Entity e = ev.getEntity();
+        if (e == null || e.level().isClientSide() || e instanceof net.minecraft.world.entity.player.Player) return;
+        if (naCapital(e.level(), e.getBlockX(), e.getBlockZ())) ev.setResult(net.minecraftforge.eventbus.api.Event.Result.DENY);
+    }
+
+    /** Explosão (de mob, chefe ou TNT) não destrói blocos dentro das capitais. */
+    @SubscribeEvent
+    public void semExplosaoNaCapital(net.minecraftforge.event.level.ExplosionEvent.Detonate ev) {
+        if (ev.getLevel().isClientSide()) return;
+        ev.getAffectedBlocks().removeIf(p -> naCapital(ev.getLevel(), p.getX(), p.getZ()));
     }
 
     /** Dragões e outras feras do Ice and Fire (ninhos e cavernas geradas no mundo) não ficam dentro das capitais. */

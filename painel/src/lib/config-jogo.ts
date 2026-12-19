@@ -90,6 +90,8 @@ export const ENGAJAMENTO_PADRAO = {
   eventoAtivo: true, eventoHorarios: "SAB 20:00", eventoDuracaoMin: 120, eventoTemas: "xp,saque,portais",
   grupoAtivo: true, grupoMonstros: 150, grupoPortais: 1, grupoXpPct: 100, grupoMoedasNivel: 40,
   reinosAbertura: "", reinosAbrirSozinho: true,
+  expPremiosAtivo: true, expMarcoPontos: 500, expMarcoMoedas: 500, expMarcoXpPct: 2, expPodioMinPontos: 1000,
+  expPodioMoedas1: 10000, expPodioMoedas2: 6000, expPodioMoedas3: 3000, expPodioXpPct1: 20, expPodioXpPct2: 12, expPodioXpPct3: 6,
 };
 
 /** Missões urgentes da Guilda: de quanto em quanto tempo, prazo e quanto a recompensa cresce. */
@@ -317,6 +319,17 @@ export const configSchema = z.object({
       grupoMoedasNivel: z.number().min(0).max(10000),
       reinosAbertura: z.string().trim().regex(/^$|^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/, "use AAAA-MM-DD HH:MM, ex.: 2026-12-12 20:00 (vazio = sem data)"),
       reinosAbrirSozinho: z.boolean(),
+      expPremiosAtivo: z.boolean().default(true),
+      expMarcoPontos: z.number().int().min(50).max(100000).default(500),
+      expMarcoMoedas: z.number().int().min(0).max(1000000).default(500),
+      expMarcoXpPct: z.number().min(0).max(100).default(2),
+      expPodioMinPontos: z.number().int().min(0).max(1000000).default(1000),
+      expPodioMoedas1: z.number().int().min(0).max(10000000).default(10000),
+      expPodioMoedas2: z.number().int().min(0).max(10000000).default(6000),
+      expPodioMoedas3: z.number().int().min(0).max(10000000).default(3000),
+      expPodioXpPct1: z.number().min(0).max(500).default(20),
+      expPodioXpPct2: z.number().min(0).max(500).default(12),
+      expPodioXpPct3: z.number().min(0).max(500).default(6),
     })
     .default(ENGAJAMENTO_PADRAO),
   taverna: z

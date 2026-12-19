@@ -211,3 +211,37 @@ Escolhidos do top 100 do CurseForge (Forge 1.20.1, por popularidade).
 
 - Classes das armas e armaduras novas: regra automática do `ClassesEquip` (conferir com `/frx classe` e ajustar com `/frx classe definir`).
 - Depois do primeiro início: conferir `logs/pack.log` e traduzir em `frxtraducao` o que não vier com pt_br.
+
+## Bússolas (pedidas em 16/12/2026, `pack\pendentes.txt`)
+
+| Mod | Fonte (Modrinth) | Lado | Por quê |
+|---|---|---|---|
+| Explorer's Compass | `explorers-compass` | os dois | Bússola que acha qualquer estrutura, de mod ou não (masmorras, arenas de chefe). Raio e lista bloqueada na config |
+| Nature's Compass | `natures-compass` | os dois | Bússola que acha biomas |
+| ~~Compass to Map~~ | `compass-to-map` | — | **Não entrou:** o projeto saiu do Modrinth e o packwiz instalou outro mod no lugar (Map Compass, só cliente), tirado em 16/12 |
+
+- **Trava por rank** (`aventura/Bussolas.java`): a Bússola do Explorador não abre abaixo do Rank E; estrutura cadastrada em Chefes de mods só pode ser buscada se o nível recomendado couber no rank (até o nível máximo do rank do jogador); a não cadastrada é livre. A tela do mod lista tudo; o servidor desliga a busca proibida e avisa o rank necessário. A Bússola da Natureza é livre.
+- **À venda** no mercador das capitais (`reinos/Lojas.mercador`): 20 ouro, a partir do nível do Rank E (fixa no código, como o Radar do Dragão).
+- Expedição: estrutura descoberta vale pontos no ranking; se a bússola deixar fácil demais, bloquear estruturas extras na config do Explorer's Compass ou encarecer a receita.
+
+## Leva de 17/12/2026 (`pack\pendentes.txt`)
+
+| Mod | Slug | Lado | Para quê |
+|---|---|---|---|
+| When Dungeons Arise: Seven Seas | `when-dungeons-arise-seven-seas` | servidor | Navios inimigos e masmorras no oceano |
+| Marium's Soulslike Weaponry | `mariums-soulslike-weaponry` | os dois | Chefes (Sombra Frenética, Rei em Decomposição, Velho Campeão, Cavaleiro que Retorna, Ícone Caído, Monarca do Caos, Caçador do Dia, Espreitador da Noite) e armas lendárias, inclusive armas de fogo. Rank pelas regras gerais de equipamento |
+| Valhelsia Structures (+ Valhelsia Core) | `valhelsia-structures` | os dois | Prédios abandonados e masmorras |
+| Kobolds | `kobolds` | os dois | Povo subterrâneo que negocia |
+| Deep Aether | `deep-aether` | os dois | Biomas do Aether, Masmorra de Latão, chefe Olho da Tempestade |
+| Aether: Lost Content | `aether-lost-content` | os dois | Masmorra de Platina, chefe Rei das Aerbaleias |
+| The Aether: Redux (+ AeroBlender) | `the-aether-redux` | os dois | Biomas e reformulação de masmorras do Aether |
+| Galosphere (+ Lithostitched) | `galosphere` | os dois | Cavernas de cristal, sal rosa e líquen |
+| Hybrid Aquatic | versão `EOH1EiT1` (1.5.0) | os dois | Bichos do mar. A 1.6 pede mundo novo; não atualizar |
+| Rotten Creatures (+ Platform) | `rottencreatures` | os dois | Zumbis variados |
+| The Bumblezone | `the-bumblezone` | os dois | Dimensão das abelhas |
+| End's Delight | versão `GNLxPpR2` (2.5.1) | os dois | Comidas do End. A 2.6 quebra o Fossils and Archeology (`EndDelightCompat` procura `registry.ItemRegistry`); não atualizar |
+
+- AttributeFix e Ranged Weapon API vieram como dependências.
+- **Moog's Soaring Structures** foi tirado: pede Moog's Structure Lib 4.1+, e a nossa (3.4.2) é a que serve ao Voyager, End e Nether.
+- Chefes novos estão nas sugestões de Chefes de mods (`lib/externos.ts`) e nas Fendas (`Fenda.CHEFES_DE_MOD`). Textos traduzidos em `frxtraducao`.
+- No `cataclysm-common.toml`, todo `ignore_mobgriefing` ficou `false`.

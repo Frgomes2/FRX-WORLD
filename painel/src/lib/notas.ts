@@ -16,6 +16,65 @@ export type NotaAtualizacao = { versao: string; data: string; hora?: string; tit
 
 export const NOTAS: NotaAtualizacao[] = [
   {
+    versao: "4.1.6", data: "17/12/2026", hora: "22:15:02", titulo: "Capitais protegidas e 11 mods novos",
+    itens: [
+      "Capitais: nenhum monstro ou chefe quebra blocos dentro delas, e explosões não destroem nada lá. Os estragos que um chefe fez em Lubelius hoje foram consertados.",
+      "A barra de vida do chefe da masmorra embaixo de uma capital só aparece para quem está na masmorra, não para quem anda pela cidade.",
+      "Chefes que apareciam no céu de Lubelius (Kraken, Rosalyne, Ashlord e outros) foram tirados: eles tinham sido registrados por engano como chefes da masmorra. Agora só conta como chefe da masmorra quem está na altura dela.",
+      "Peixes, tubarões e outros bichos da água não nascem mais dentro das capitais, e os que estavam lá foram tirados.",
+      "Mods novos: Seven Seas (navios inimigos no mar), Soulslike Weaponry (chefes e armas lendárias), Valhelsia Structures, Kobolds, Deep Aether, Aether: Lost Content, Aether: Redux, Galosphere (cavernas de cristal), Hybrid Aquatic, Rotten Creatures, Bumblezone (dimensão das abelhas) e End's Delight.",
+    ],
+  },
+  {
+    versao: "4.1.5", data: "17/12/2026", hora: "21:25:43", titulo: "Pokébola perdida volta pelo Treinador",
+    itens: [
+      "O Treinador de Criaturas agora mostra a lista das suas pokébolas: o número, o bicho que cada uma guarda (dentro ou solto) e se ela está com você.",
+      "Perdeu uma? Clique em Pegar de volta, de graça. Ela volta com o mesmo bicho, e a perdida se desfaz onde estiver (no chão, num baú ou com outra pessoa).",
+      "Pokébolas que você não carregou desde esta atualização aparecem como sem registro e voltam vazias. Para garantir o bicho, basta ficar uns segundos com cada uma no inventário.",
+    ],
+  },
+  {
+    versao: "4.1.4", data: "17/12/2026", hora: "14:42:57", titulo: "Chefe mundial não fica mais perdido",
+    itens: [
+      "Chefe mundial que sobrava de antes de um reinício do servidor ficava vagando pelo mapa para sempre e chegou perto de Lubelius. Agora ele some sozinho. O Ignis da masmorra de Lubelius continua no lugar dele.",
+      "Capitais seguras também contra chefes: fora das invasões, chefe que entrar andando numa capital volta para o lugar dele (o chefe mundial para onde surgiu, o de masmorra para o salão) ou some, se for um chefe solto.",
+    ],
+  },
+  {
+    versao: "4.1.3", data: "16/12/2026", hora: "23:59:19", titulo: "Vegeta respeita quem já venceu",
+    itens: [
+      "Templo Karin: quem já venceu o Príncipe Vegeta pode subir sem ser desafiado. Ele reconhece você e só luta de novo se você ficar agachado no santuário por 5 segundos.",
+      "Se alguém que ainda não venceu pisar no santuário, a luta começa normalmente, e quem já venceu e estiver junto também luta.",
+    ],
+  },
+  {
+    versao: "4.1.2", data: "16/12/2026", hora: "23:28:42", titulo: "Expedição sem perda por queda",
+    itens: [
+      "Ranking das expedições: cair não tira mais pontos. Contam a área explorada, as estruturas, os chefes, os baús de tesouro e o tempo lá dentro.",
+      "Bússola do Explorador à venda no mercador das capitais por 20 ouro, a partir do nível do Rank E.",
+    ],
+  },
+  {
+    versao: "4.1.1", data: "16/12/2026", hora: "17:26:26", titulo: "Bússolas",
+    itens: [
+      "Bússola do Explorador: acha estruturas, masmorras e arenas de chefe. Abre a partir do Rank E da Guilda, e cada rank libera estruturas mais difíceis (até o nível máximo do seu rank).",
+      "Bússola da Natureza: acha biomas, livre para todos.",
+    ],
+  },
+  {
+    versao: "4.1.0", data: "16/12/2026", hora: "13:23:18", titulo: "Pódio das expedições",
+    itens: [
+      "O prêmio do fim da expedição agora é do pódio do ranking (mínimo de 1.000 pontos): 1º lugar ganha 100 ouro e 20% da XP do nível, 2º 60 ouro e 12%, 3º 30 ouro e 6%. Os prêmios a cada 500 pontos continuam para todos.",
+    ],
+  },
+  {
+    versao: "4.0.9", data: "16/12/2026", hora: "12:35:40", titulo: "Prêmios nas expedições",
+    itens: [
+      "Expedições agora pagam: a cada 500 pontos do ranking você ganha 5 ouro e 2% da XP do seu nível, na hora.",
+      "Quem estiver no ranking com 1.000 pontos ou mais quando a expedição fecha ganha 100 ouro e 20% da XP do nível. Fora do jogo na troca? Recebe ao entrar.",
+    ],
+  },
+  {
     versao: "4.0.8", data: "16/12/2026", hora: "12:07:06", titulo: "Expedições maiores",
     itens: [
       "Terras Inexploradas: a expedição #12 abriu hoje com o dobro de largura (4000 × 4000 blocos, 4 vezes a área), mais estruturas, e agora cada expedição fica aberta por uma semana inteira.",

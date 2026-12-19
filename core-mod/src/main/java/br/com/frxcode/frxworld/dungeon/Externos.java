@@ -48,6 +48,12 @@ public class Externos {
 
     private static volatile Map<String, Chefe> chefes = new HashMap<>();
     private static volatile List<Estrutura> estruturas = new ArrayList<>();
+    /** Nível recomendado da estrutura cadastrada no painel (Chefes de mods), ou -1 se não estiver cadastrada. */
+    public static int nivelEstrutura(String id) {
+        for (Estrutura e : estruturas) if (e.id().toString().equals(id)) return e.nivel();
+        return -1;
+    }
+
     /** Estrutura em que cada jogador estava na última checagem (para anunciar só ao entrar). */
     private static final Map<UUID, ResourceLocation> ondeEsta = new ConcurrentHashMap<>();
 

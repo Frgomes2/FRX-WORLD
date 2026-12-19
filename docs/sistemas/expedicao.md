@@ -16,6 +16,7 @@ Código: `aventura/Expedicao.java`. Mundo: `frxworld:expedicao` (`data/frxworld/
 - **Mais monstros:** em volta de cada jogador (48 blocos), o mod completa aos poucos até 10 monstros de dia na superfície e 16 de noite ou em caverna (1 por vez, no máximo a cada 9 s por jogador, a 30–46 blocos; até a 3.0.60 eram 30 a qualquer hora, 3 a cada 3 s), com tipos sorteados entre todos os monstros de terra do jogo e dos mods (sem chefes, sem os do servidor, sem os de água e lava, sem os de mais de 150 de vida, que ficam para as masmorras); sempre longe da chegada. Somem como os outros quando o jogador se afasta.
 - **Mais fortes:** dureza da dimensão `frxworld:expedicao` = +100% de vida e +100% de dano (`Zonas.DUREZA_PADRAO`; o painel muda em `zonas.dureza`). O XP do monstro acompanha a vida.
 - **Tamanho (16/12/2026):** da #12 em diante a área tem 4000 × 4000 e dura 7 dias (`RAIO_GRANDE`, `DIAS`). As áreas grandes ficam a partir de x/z 400 mil, a 10 mil blocos uma da outra (`BASE_GRANDE`, `ESPACO_GRANDE`); o estado guarda `grandeDesde`. Na migração, a #12 que já estava pronta no tamanho antigo foi descartada; a #12 grande abriu em 16/12 com `/expedicao trocar`.
+- **Prêmios (4.0.9):** pontos = a conta do ranking do site (`expedicaoPesos` na config de jogo). A cada 500 pontos, 5 ouro e 2% da XP do nível (checado a cada minuto, `marcos` na ficha). No fechamento, o pódio do ranking (mínimo 1000 pontos) ganha: 1º 100 ouro e 20% da XP do nível, 2º 60 ouro e 12%, 3º 30 ouro e 6%; todos recebem os marcos que faltaram; fora do jogo, recebe ao entrar (`frx_expedicao_premios.json`). Valores em Engajamento (`expMarcoPontos`, `expMarcoMoedas`, `expMarcoXpPct`, `expPodioMinPontos`, `expPodioMoedas1..3`, `expPodioXpPct1..3`, `expPremiosAtivo`).
 - **Pré-geração:** com o servidor vazio, o Chunky gera a área atual (se faltar) e depois a próxima. Assim a troca é instantânea. Pausa quando alguém entra (`PreGeracao`).
 - **Borda:** a borda do Minecraft da expedição é ajustada para a área; quem passar é trazido de volta. Quem sair do jogo lá dentro e voltar depois da troca aparece no pórtico do mundo principal.
 
@@ -63,7 +64,7 @@ Código: `aventura/Expedicao.java`. Mundo: `frxworld:expedicao` (`data/frxworld/
 
 Fica em `server/FRX-WORLD/frx_expedicao_stats.json` e vai para o painel a cada minuto com gente lá; na troca, a expedição que terminou é fechada no site.
 
-**MVP:** pontuação = chunks × 0,5 + chefes × 40 + estruturas × 15 + tesouros × 5 + minutos × 0,2 − quedas × 10. Os pesos ficam na Configuracao `expedicao_pesos` do banco (`{"chunks":0.5,"chefes":40,"estruturas":15,"tesouros":5,"mortes":-10,"minutos":0.2}`); mudar lá muda todos os rankings, inclusive os antigos.
+**MVP:** pontuação = chunks × 0,5 + chefes × 40 + estruturas × 15 + tesouros × 5 + minutos × 0,2 (desde 16/12 as quedas não descontam; o peso `mortes` é ignorado). Os pesos ficam na Configuracao `expedicao_pesos` do banco (`{"chunks":0.5,"chefes":40,"estruturas":15,"tesouros":5,"mortes":-10,"minutos":0.2}`); mudar lá muda todos os rankings, inclusive os antigos.
 
 **Site:**
 - `/expedicoes`: expedição atual (contagem regressiva pelo relógio do servidor, quem está lá agora, números, ranking), números gerais e histórico.

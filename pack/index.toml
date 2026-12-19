@@ -6,6 +6,16 @@ hash = "23d1f02609141455a96cbe51a39992598616606aa10a82b199c77b0b99699fbe"
 metafile = true
 
 [[files]]
+file = "mods/aeroblender.pw.toml"
+hash = "3003828b74335546dab094b9e20db143f9c01fe7a22dbcb934106a904819602f"
+metafile = true
+
+[[files]]
+file = "mods/aether-lost-content.pw.toml"
+hash = "93dbcd5448e94be7bf618788f380773a1dd95fff06c802b52d7bf85163a66e44"
+metafile = true
+
+[[files]]
 file = "mods/aether.pw.toml"
 hash = "1aaba088a650cc1499e1871cfa92f97e3d10a9d8c612fbd784b36c12382196de"
 metafile = true
@@ -58,6 +68,11 @@ metafile = true
 [[files]]
 file = "mods/artifacts.pw.toml"
 hash = "2de33e7d757cfa1108b05247cb59f6db2f08000af824da328322d78cdb7c4c4d"
+metafile = true
+
+[[files]]
+file = "mods/attributefix.pw.toml"
+hash = "1af0f2515f459bc59ac0f489ef94bf2d6e0453e57831d5711c64da695929bde9"
 metafile = true
 
 [[files]]
@@ -211,6 +226,11 @@ hash = "62472a60936379eed43ebc923d32ecc8b17521db391a49ea687d38a5e47a047f"
 metafile = true
 
 [[files]]
+file = "mods/deep-aether.pw.toml"
+hash = "bf6be5e42afaafa615c63b6cac9500fbedd27ab54cdeca86afc8dc98a49618cb"
+metafile = true
+
+[[files]]
 file = "mods/deeperdarker.pw.toml"
 hash = "eb60f70cc84efa111a51c35311a44ae352b3b9c98ec7ba4e64595ae627e33006"
 metafile = true
@@ -276,6 +296,11 @@ hash = "3f63f54bf638954d1da79cacc7ab2d58e1886c98bdb2b267035abfa0ce8a5a72"
 metafile = true
 
 [[files]]
+file = "mods/ends-delight.pw.toml"
+hash = "c3d1438d25bdf4a3b993b832f220370635969c7d964df0b3e389e126d24e48f1"
+metafile = true
+
+[[files]]
 file = "mods/enhanced-celestials.pw.toml"
 hash = "83d47d0556bae400118973eed53c20e87bc81536f70af1c8add6cd5ef9f7cbb7"
 metafile = true
@@ -288,6 +313,11 @@ metafile = true
 [[files]]
 file = "mods/epic-samurais.pw.toml"
 hash = "5c02302f5c6f1c82cb6caabc7e0f88dfd3a14504dd6963c193e65f1e1bc79ce3"
+metafile = true
+
+[[files]]
+file = "mods/explorers-compass.pw.toml"
+hash = "8d11358dfd1f3591ee0ce8728d6a3234e1edef5db39c52fe68264ecf7684968d"
 metafile = true
 
 [[files]]
@@ -336,8 +366,8 @@ hash = "9ebdcad024b4b5a1ba8ceee329b19e384ce109602b79b4c208b28032cf84a26d"
 metafile = true
 
 [[files]]
-file = "mods/frxworld-4.0.8.jar"
-hash = "93ce2e9a0997fbec42a482427393dfd629476fb55a1af0e17d9054e09a8e262c"
+file = "mods/frxworld-4.1.6.jar"
+hash = "f7b808c26f12ef063a7fed176f94b6f18fa69ae528e0e1dad59d2f1e18eee82b"
 
 [[files]]
 file = "mods/ftb-library-forge.pw.toml"
@@ -357,6 +387,11 @@ metafile = true
 [[files]]
 file = "mods/fzzy-config.pw.toml"
 hash = "dd18fd6bae21df582b4fffc3dd18a4972e783a859c0295e5ea8582a6617dceb5"
+metafile = true
+
+[[files]]
+file = "mods/galosphere.pw.toml"
+hash = "c445ea977886b5ec5122c865b958f3891c41c0a2aa09e2eba93249b1d551d5b0"
 metafile = true
 
 [[files]]
@@ -382,6 +417,11 @@ metafile = true
 [[files]]
 file = "mods/guard-villagers.pw.toml"
 hash = "145d32a60f94c6541c7d381e09590f6ad96b89a904fa059a50b1491f80b8ff6d"
+metafile = true
+
+[[files]]
+file = "mods/hybrid-aquatic.pw.toml"
+hash = "a795f449ff294de11b17ca8ffeaf54241ead97cf153d316b217fe9428e028792"
 metafile = true
 
 [[files]]
@@ -440,6 +480,11 @@ hash = "d3936a59df6e06c3a5857a7de51023b3a824ee9b9d37d00fca809e9f18ce57ec"
 metafile = true
 
 [[files]]
+file = "mods/kobolds.pw.toml"
+hash = "0283bc8ad6747509b92906a0900b019a8bbe6d332a6b3ebca48dce4bc16ca9a1"
+metafile = true
+
+[[files]]
 file = "mods/konkrete.pw.toml"
 hash = "90a70141bcec839b6a1aa647c91f97bb7b33b6b9e6ce6b3b18a4113aa7dff636"
 metafile = true
@@ -480,6 +525,11 @@ hash = "f3b6b7cd660a91a34a4e18010c9eaacaeb7ff306cadfee14431fa25a15b041ec"
 metafile = true
 
 [[files]]
+file = "mods/lithostitched.pw.toml"
+hash = "9d5803fdca0759e3b94133ae7cfb6cd5f766aa5780935a6607a7a4d165041245"
+metafile = true
+
+[[files]]
 file = "mods/lootr.pw.toml"
 hash = "66bcfe786e6bbdee6f7ea0805ec3d2561b41285a5c77f1e465e80f4c2fd9200c"
 metafile = true
@@ -512,6 +562,11 @@ metafile = true
 [[files]]
 file = "mods/macaws-windows.pw.toml"
 hash = "eb6a1c1455632c6ea1ab12259d7082a19400be018eae95e44150a9f8fed330eb"
+metafile = true
+
+[[files]]
+file = "mods/mariums-soulslike-weaponry.pw.toml"
+hash = "751966b115a05b55a27f0300218f9f67202892947be704a46ac388513c568333"
 metafile = true
 
 [[files]]
@@ -585,6 +640,11 @@ hash = "22ab00cc4b2d3866ed0f8e1414676e67d3b57f041c96743dc370494090576a44"
 metafile = true
 
 [[files]]
+file = "mods/natures-compass.pw.toml"
+hash = "8cad1023bbc6e5c13961de6248a88b91538f3ad315dfdbb40c969e25606d98eb"
+metafile = true
+
+[[files]]
 file = "mods/nether-depths-upgrade.pw.toml"
 hash = "a94d2977cef31fe7eaa03e835d93a0e32786018bd0d4581bf44eb5b440ee8ada"
 metafile = true
@@ -630,6 +690,11 @@ hash = "969078b157cd783f7c38ac33407abc4f532c244c973d52810d559f02be06db90"
 metafile = true
 
 [[files]]
+file = "mods/platform.pw.toml"
+hash = "aebf3d7fed25e793559c3b5152dcbf329d89333e32918685d174ab7e44b8f33f"
+metafile = true
+
+[[files]]
 file = "mods/playeranimator.pw.toml"
 hash = "765987a78e5d8c782d0da2de99998b43b5907d6c41347d3804045ad109e4a586"
 metafile = true
@@ -647,6 +712,11 @@ metafile = true
 [[files]]
 file = "mods/quark.pw.toml"
 hash = "8df897c0f7831e919aa528c3c1e5239f39439c123d99761230ab2357132bad98"
+metafile = true
+
+[[files]]
+file = "mods/ranged-weapon-api.pw.toml"
+hash = "96ff3faf0f6e376213a7734659d49b39b44883eb951e4fd6dd15e5984c3fd020"
 metafile = true
 
 [[files]]
@@ -677,6 +747,11 @@ metafile = true
 [[files]]
 file = "mods/rings-of-ascension.pw.toml"
 hash = "137957bde0c3e10e5ec3354212a0d661e5c77424cb2710ff17aabbbb38a43fd0"
+metafile = true
+
+[[files]]
+file = "mods/rottencreatures.pw.toml"
+hash = "7a9d9b8df9cfc1963d6053a026c701b497a9dadd1e15a4471ee8d8b09d0cfaf7"
 metafile = true
 
 [[files]]
@@ -800,6 +875,16 @@ hash = "3b61fcf1c80cfdd79282be71ddfa9cce02fc13f8d87a760db455e2a97b801f40"
 metafile = true
 
 [[files]]
+file = "mods/the-aether-redux.pw.toml"
+hash = "fb5c725529a717348e4060fee8ab34d4601f51e8220605f945aab7b71f702962"
+metafile = true
+
+[[files]]
+file = "mods/the-bumblezone.pw.toml"
+hash = "07d0a94a89a70d5c4728621681d0b5baeb545d40f85be59fb1830cd0b3095ce1"
+metafile = true
+
+[[files]]
 file = "mods/the-graveyard-forge.pw.toml"
 hash = "b99e208155449b24be66d9c233c2f85988d744cfd274a9c5713be3d47882af7e"
 metafile = true
@@ -844,6 +929,16 @@ hash = "909482378bf0ed15645bcbba896daf9e83b7ef4e100bc44d6d3a34090f13578f"
 metafile = true
 
 [[files]]
+file = "mods/valhelsia-core.pw.toml"
+hash = "80defc01fee35be2d07c6c26ad0767b98eb1eff33e8b61c3fd152412e5ab3606"
+metafile = true
+
+[[files]]
+file = "mods/valhelsia-structures.pw.toml"
+hash = "f264291c59b4c33378a5aa36e67169ebc405b7a19089a712e9ce99071ea6d011"
+metafile = true
+
+[[files]]
 file = "mods/villagerstradingplus.pw.toml"
 hash = "fb50e9b1f925453bbbaed3fb99eaba22fcd490822da9c9a142e9aa3f1a6c1a67"
 metafile = true
@@ -854,6 +949,11 @@ hash = "1dc6ca31c7b6912c494caa2a4f5f9f7250af50fbeb9ce9141ae9b741f9861987"
 metafile = true
 
 [[files]]
+file = "mods/when-dungeons-arise-seven-seas.pw.toml"
+hash = "e1bec15f8a15bd6bed347f3c48aa74d0114bdc98a6bc37a501b85e5f2656c613"
+metafile = true
+
+[[files]]
 file = "mods/when-dungeons-arise.pw.toml"
 hash = "1901cefc095dfaeafb78fc34610febb36f9e4a0ae32f7b96f484f0dacc94c681"
 metafile = true
@@ -861,6 +961,11 @@ metafile = true
 [[files]]
 file = "mods/woodwalkers.pw.toml"
 hash = "c24b8db7dd518035d28133db7cf97a9f55795ceb58af3eae4304a58251fda4f0"
+metafile = true
+
+[[files]]
+file = "mods/yacl.pw.toml"
+hash = "f3b3d035b89519faccc4ddd8b0b4407ce96c0eb49068fe50a445d43a3baa8bea"
 metafile = true
 
 [[files]]

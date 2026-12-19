@@ -57,6 +57,7 @@
 - A recompensa é dividida pelo dano causado: moedas, XP e arma Lendária ou Épica para os 3 primeiros.
 - `/chefe` · admin `/frx chefe agora|tempo|cancelar`.
 - Marco: `chefe_mundial`.
+- Chefe com a tag `frx_chefe_mundial` que não é o chefe atual do evento (sobrou de antes de um reinício, quando o estado do evento se perde) é cancelado no `EntityJoinLevelEvent` e não volta mais ao mundo.
 
 ## Eventos de estrada (`eventos/EventosEstrada.java`)
 

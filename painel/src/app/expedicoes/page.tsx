@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { paginaExpedicoes, pesos, PESOS_PADRAO } from "@/lib/expedicoes";
+import { lerConfig, CONFIG_PADRAO } from "@/lib/config-jogo";
 import { Atualizar, Contagem, Rosa } from "@/components/publico/expedicoes";
 import { Casca, Miolo } from "@/components/publico/casca";
 import { Skin } from "@/components/publico/jogadores";
@@ -21,11 +22,13 @@ const PASSOS: [string, string, string][] = [
 ];
 
 export default async function Expedicoes() {
-  const [p, w] = await Promise.all([paginaExpedicoes().catch(() => null), pesos().catch(() => PESOS_PADRAO)]);
+  const [p, w, cfg] = await Promise.all([paginaExpedicoes().catch(() => null), pesos().catch(() => PESOS_PADRAO), lerConfig().catch(() => CONFIG_PADRAO)]);
+  const g = cfg.engajamento;
+  const moeda = (c: number) => (c >= 100 ? `${(c / 100).toLocaleString("pt-BR")} ouro` : `${c} cobre`);
   const a = p?.atual ?? null;
   const pontos: [string, string, number][] = [
     ["🧭", "Cada chunk novo explorado", w.chunks], ["🏰", "Cada estrutura descoberta", w.estruturas], ["⚔️", "Cada chefe derrotado", w.chefes],
-    ["💎", "Cada baú de tesouro", w.tesouros], ["⏱️", "Cada minuto explorando", w.minutos], ["💀", "Cada queda", w.mortes],
+    ["💎", "Cada baú de tesouro", w.tesouros], ["⏱️", "Cada minuto explorando", w.minutos]
   ];
   return (
     <Casca pagina="expedicoes">
@@ -125,11 +128,24 @@ export default async function Expedicoes() {
                   </li>
                 ))}
               </ul>
+              {g.expPremiosAtivo && (
+                <div className="mt-4 rounded-lg border border-ouro/30 bg-ouro/5 p-3 text-sm">
+                  <p className="font-titulo text-base text-ouro">💰 Prêmios</p>
+                  <p className="mt-1 text-pergaminho/80">A cada <b>{g.expMarcoPontos.toLocaleString("pt-BR")} pontos</b>: {moeda(g.expMarcoMoedas)} e {g.expMarcoXpPct}% da XP do seu nível.</p>
+                  <p className="mt-1 text-pergaminho/80">Pódio quando a expedição fecha:</p>
+                  <ul className="mt-1 space-y-0.5 text-pergaminho/80">
+                    <li>🥇 1º lugar: <b>{moeda(g.expPodioMoedas1)}</b> e {g.expPodioXpPct1}% da XP do nível</li>
+                    <li>🥈 2º lugar: <b>{moeda(g.expPodioMoedas2)}</b> e {g.expPodioXpPct2}% da XP do nível</li>
+                    <li>🥉 3º lugar: <b>{moeda(g.expPodioMoedas3)}</b> e {g.expPodioXpPct3}% da XP do nível</li>
+                  </ul>
+                  <p className="mt-1 text-xs text-pedra-500">Mínimo de {g.expPodioMinPontos.toLocaleString("pt-BR")} pontos para o pódio. Quem estiver fora do jogo recebe ao entrar.</p>
+                </div>
+              )}
             </div>
             <div className="rounded-xl border border-pedra-700 bg-pedra-900 p-5">
               <h3 className="font-titulo text-xl text-ouro">📜 Bom saber</h3>
               <ul className="mt-3 space-y-2 text-sm text-pergaminho/80">
-                <li>🧱 A área tem borda: dá para explorar 1000 blocos para cada lado a partir do centro.</li>
+                <li>🧱 A área tem borda: dá para explorar 2000 blocos para cada lado a partir do centro (4000 × 4000).</li>
                 <li>🚫 Lá não abrem portais do Nether nem do End. A saída é o pórtico de volta, no centro da área.</li>
                 <li>🎒 Tudo o que você trouxer de volta é seu. Só o mundo da expedição some na troca.</li>
                 <li>🐉 Os chefes deixam o loot de sempre, e as estruturas são sorteadas de novo a cada expedição.</li>

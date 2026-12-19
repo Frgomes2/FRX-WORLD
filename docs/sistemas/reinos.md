@@ -58,7 +58,9 @@
 
 - `Populacao.java` povoa os reinos com moradores. Não entram dragões do Ice and Fire. `/frx populacao refazer`.
 - **Proteção:** morador das ruas só leva dano de jogador (e do vazio); monstro, dragão, parede e invasão não matam. Guardas continuam podendo morrer.
-- **Cidade limpa:** monstros não nascem naturalmente dentro das capitais e, a cada 10 s, fora de invasão, monstro comum que entrou andando (até 96 blocos de um jogador dentro da capital) some com uma nuvem. Ficam chefes, monstros com nome ou persistentes e os que têm tag `frx_` (invasores, eventos, invocações).
+- **Cidade limpa:** monstros não nascem naturalmente dentro das capitais e, a cada 10 s, fora de invasão, monstro comum que entrou andando (até 96 blocos de um jogador dentro da capital) some com uma nuvem. Ficam monstros com nome ou persistentes e os que têm tag `frx_` (invasores, eventos, invocações).
+- **Sem estrago** (`Populacao.semEstragoNaCapital`, `semExplosaoNaCapital`): dentro da capital (e até 8 blocos da borda) `EntityMobGriefingEvent` é negado para qualquer mob e as explosões não levam blocos, inclusive durante invasão. No `cataclysm-common.toml` todos os `ignore_mobgriefing` ficaram `false`, para os chefes do Cataclysm respeitarem isso.
+- **Chefes na cidade** (`Populacao.devolverChefe`, fora de invasão): o chefe mundial do evento atual volta para onde surgiu (o de evento antigo some); chefe de masmorra (`frx_origem`) volta para o salão se subiu mais de 12 blocos ou se afastou mais de 64 blocos dele (a luta na masmorra embaixo da cidade não é afetada); chefe de mod solto, sem tag `frx_`, some. Chefes de evento do FRX (Titã, Morte, Torre) e domados ficam.
 - **Reposição:** morador ou guarda que morre volta em 10 minutos, perto de onde caiu, quando houver jogador na região. A fila fica em `frx_repor.txt`, na pasta do mundo (`x;y;z;morador|guarda;quando`).
 - `reinos/Racas.java` define os `VillagerType` por raça:
   - originais: humano, anão, elfo, hobgoblin, oriental, sagrado, demônio;

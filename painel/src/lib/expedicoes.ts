@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 
 /** Pesos do MVP. Ficam na Configuracao "expedicao_pesos" (dá para mudar sem mexer no código); o que faltar usa o padrão. */
 export type Pesos = { chunks: number; chefes: number; estruturas: number; tesouros: number; mortes: number; minutos: number };
-export const PESOS_PADRAO: Pesos = { chunks: 0.5, chefes: 40, estruturas: 15, tesouros: 5, mortes: -10, minutos: 0.2 };
+export const PESOS_PADRAO: Pesos = { chunks: 0.5, chefes: 40, estruturas: 15, tesouros: 5, mortes: 0, minutos: 0.2 };   // queda não tira mais pontos (16/12); o peso ficou só por compatibilidade
 
 export async function pesos(): Promise<Pesos> {
   const linha = await prisma.configuracao.findUnique({ where: { chave: "expedicao_pesos" } }).catch(() => null);
@@ -19,7 +19,7 @@ export type Linha = { nick: string; tempoMin: number; km2: number; chunks: numbe
 export const km2 = (chunks: number) => (chunks * 256) / 1_000_000;
 
 export function pontuar(p: Part, w: Pesos) {
-  return Math.max(0, Math.round(p.chunks * w.chunks + p.chefes * w.chefes + p.estruturas * w.estruturas + p.tesouros * w.tesouros + p.mortes * w.mortes + (p.tempoSeg / 60) * w.minutos));
+  return Math.max(0, Math.round(p.chunks * w.chunks + p.chefes * w.chefes + p.estruturas * w.estruturas + p.tesouros * w.tesouros + (p.tempoSeg / 60) * w.minutos));
 }
 
 /** Ranking da expedição: maior pontuação primeiro (empate: mais área). */

@@ -328,6 +328,7 @@ public class Expedicao {
         String nick = "";
         long primeira, ultima, tempoMs;
         int mortes, chefes;
+        int marcos;   // marcos de pontos já pagos nesta expedição
         final Set<Long> chunks = new HashSet<>();
         final Set<String> estruturas = new HashSet<>();
         final Set<Long> tesouros = new HashSet<>();
@@ -370,6 +371,7 @@ public class Expedicao {
                 f.tempoMs = j.get("tempoMs").getAsLong();
                 f.mortes = j.get("mortes").getAsInt();
                 f.chefes = j.get("chefes").getAsInt();
+                f.marcos = j.has("marcos") ? j.get("marcos").getAsInt() : 0;
                 j.getAsJsonArray("chunks").forEach(x -> f.chunks.add(x.getAsLong()));
                 j.getAsJsonArray("estruturas").forEach(x -> f.estruturas.add(x.getAsString()));
                 j.getAsJsonArray("tesouros").forEach(x -> f.tesouros.add(x.getAsLong()));
@@ -391,7 +393,7 @@ public class Expedicao {
             Ficha f = e.getValue();
             JsonObject j = new JsonObject();
             j.addProperty("nick", f.nick); j.addProperty("primeira", f.primeira); j.addProperty("ultima", f.ultima);
-            j.addProperty("tempoMs", f.tempoMs); j.addProperty("mortes", f.mortes); j.addProperty("chefes", f.chefes);
+            j.addProperty("tempoMs", f.tempoMs); j.addProperty("mortes", f.mortes); j.addProperty("chefes", f.chefes); j.addProperty("marcos", f.marcos);
             JsonArray c = new JsonArray(); f.chunks.forEach(c::add); j.add("chunks", c);
             JsonArray t = new JsonArray(); f.estruturas.forEach(t::add); j.add("estruturas", t);
             JsonArray q = new JsonArray(); f.tesouros.forEach(q::add); j.add("tesouros", q);
@@ -448,6 +450,7 @@ public class Expedicao {
             enviar(s, fichasDe, ini, fimDaAnterior, fimDaAnterior);
         }
         if (fichasDe != numero) {
+            if (fichasDe != 0) premiarFim(s, fichasDe);
             FICHAS.clear(); ESTRUTURAS.clear();
             fichasDe = numero;
             sujo = true;
@@ -734,6 +737,144 @@ public class Expedicao {
         rotuloDe = ativa ? numero : -1;
     }
 
+    // ------------------------------------------------------------------ prêmios
+
+    /*
+     * Pontos = a mesma conta do ranking do site (pesos em Configuracao "expedicao_pesos", mandados junto com a config de jogo
+     * como "expedicaoPesos"). A cada `expMarcoPontos` pontos, o jogador ganha moedas e uma parte da XP do nível. Quando a
+     * expedição fecha, o 1º, o 2º e o 3º do ranking (com `expPodioMinPontos`) ganham o pódio (moedas + parte da XP do nível).
+     * Quem estiver fora do jogo recebe ao entrar (frx_expedicao_premios.json). Tudo ajustável no painel (Engajamento).
+     */
+    private static double peso(String k, double padrao) {
+        try { JsonObject o = ConfigJogo.secaoCrua("expedicaoPesos"); if (o != null && o.has(k)) return o.get(k).getAsDouble(); } catch (Exception ignorado) { }
+        return padrao;
+    }
+
+    static long pontos(Ficha f) {
+        double v = f.chunks.size() * peso("chunks", 0.5) + f.chefes * peso("chefes", 40) + f.estruturas.size() * peso("estruturas", 15)
+                + f.tesouros.size() * peso("tesouros", 5) + (f.tempoMs / 60_000.0) * peso("minutos", 0.2);
+        return Math.max(0, Math.round(v));
+    }
+
+    private static boolean premiosLigados() { return br.com.frxcode.frxworld.eventos.Engajamento.sim("expPremiosAtivo", true); }
+    private static long passoMarco() { return Math.round(br.com.frxcode.frxworld.eventos.Engajamento.num("expMarcoPontos", 500, 50, 100_000)); }
+    private static long moedasMarco() { return Math.round(br.com.frxcode.frxworld.eventos.Engajamento.num("expMarcoMoedas", 500, 0, 1_000_000)); }
+    private static double xpMarcoPct() { return br.com.frxcode.frxworld.eventos.Engajamento.num("expMarcoXpPct", 2, 0, 100); }
+    private static long minPodio() { return Math.round(br.com.frxcode.frxworld.eventos.Engajamento.num("expPodioMinPontos", 1000, 0, 1_000_000)); }
+    private static final long[] PODIO_MOEDAS = {10_000, 6_000, 3_000};   // 100, 60 e 30 ouro
+    private static final double[] PODIO_XP = {20, 12, 6};               // % da XP do nível
+    private static long moedasPodio(int pos) { return Math.round(br.com.frxcode.frxworld.eventos.Engajamento.num("expPodioMoedas" + pos, PODIO_MOEDAS[pos - 1], 0, 10_000_000)); }
+    private static double xpPodioPct(int pos) { return br.com.frxcode.frxworld.eventos.Engajamento.num("expPodioXpPct" + pos, PODIO_XP[pos - 1], 0, 500); }
+
+    private static long xpDoNivel(ServerPlayer p, double pct) {
+        int nivel = br.com.frxcode.frxworld.progressao.Progressao.dados(p).nivel();
+        return Math.round(br.com.frxcode.frxworld.progressao.Progressao.xpParaProximo(nivel) * pct / 100.0);
+    }
+
+    /** A cada minuto: quem passou de mais um marco de pontos (estando no jogo) recebe na hora. */
+    private static void pagarMarcos(MinecraftServer s) {
+        if (!premiosLigados() || fichasDe != numero) return;
+        long passo = passoMarco();
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) {
+            Ficha f = FICHAS.get(p.getUUID());
+            if (f == null) continue;
+            long pts = pontos(f);
+            int m = (int) Math.min(Integer.MAX_VALUE, pts / passo);
+            if (m <= f.marcos) continue;
+            int novos = m - f.marcos;
+            f.marcos = m;
+            sujo = true;
+            long moedas = moedasMarco() * novos;
+            long xp = 0;
+            for (int i = 0; i < novos; i++) xp += xpDoNivel(p, xpMarcoPct());
+            if (moedas > 0) br.com.frxcode.frxworld.moedas.Moedas.dar(p, moedas);
+            if (xp > 0) br.com.frxcode.frxworld.progressao.Progressao.ganharXp(p, xp);
+            Sistema.avisar(p, "Expedição #" + numero + ": " + (m * passo) + " pontos!",
+                    "+" + br.com.frxcode.frxworld.moedas.Moedas.texto(moedas) + " e +" + xp + " XP. Próximo prêmio em " + ((m + 1) * passo) + " pontos.", Sistema.OURO);
+            p.level().playSound(null, p.blockPosition(), SoundEvents.PLAYER_LEVELUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 1.3f);
+        }
+        gravarFichas();
+    }
+
+    private static Path arquivoPremios(MinecraftServer s) { return s.getWorldPath(LevelResource.ROOT).resolve("frx_expedicao_premios.json"); }
+
+    private static JsonObject lerPremios(MinecraftServer s) {
+        try { Path a = arquivoPremios(s); if (Files.exists(a)) return JsonParser.parseString(Files.readString(a, StandardCharsets.UTF_8)).getAsJsonObject(); }
+        catch (Exception e) { FrxWorld.LOG.warn("Expedição: não li os prêmios pendentes: {}", e.toString()); }
+        return new JsonObject();
+    }
+
+    private static void gravarPremios(MinecraftServer s, JsonObject o) {
+        try { Files.writeString(arquivoPremios(s), GSON.toJson(o), StandardCharsets.UTF_8); }
+        catch (Exception e) { FrxWorld.LOG.warn("Expedição: não gravei os prêmios pendentes: {}", e.toString()); }
+    }
+
+    /** Fim da expedição n: 1º, 2º e 3º do ranking (com o mínimo de pontos) ganham o pódio; todos recebem os marcos que faltaram pagar. */
+    private static void premiarFim(MinecraftServer s, int n) {
+        if (!premiosLigados() || FICHAS.isEmpty()) return;
+        long passo = passoMarco(), min = Math.max(1, minPodio());
+        // mesma ordem do ranking do site: mais pontos; empate, mais área
+        List<Map.Entry<UUID, Ficha>> ordem = new ArrayList<>(FICHAS.entrySet());
+        ordem.sort((a, b) -> {
+            int c = Long.compare(pontos(b.getValue()), pontos(a.getValue()));
+            return c != 0 ? c : Integer.compare(b.getValue().chunks.size(), a.getValue().chunks.size());
+        });
+        JsonObject pend = lerPremios(s);
+        List<String> podio = new ArrayList<>();
+        for (int i = 0; i < ordem.size(); i++) {
+            Ficha f = ordem.get(i).getValue();
+            long pts = pontos(f);
+            int faltam = (int) Math.max(0, Math.min(Integer.MAX_VALUE, pts / passo) - f.marcos);
+            int pos = i < 3 && pts >= min ? i + 1 : 0;
+            if (faltam == 0 && pos == 0) continue;
+            f.marcos += faltam;
+            JsonObject j = new JsonObject();
+            j.addProperty("expedicao", n);
+            j.addProperty("pontos", pts);
+            j.addProperty("marcos", faltam);
+            j.addProperty("posicao", pos);
+            String id = ordem.get(i).getKey().toString();
+            JsonArray lista = pend.has(id) ? pend.getAsJsonArray(id) : new JsonArray();
+            lista.add(j);
+            pend.add(id, lista);
+            if (pos > 0) podio.add(pos + "º " + f.nick + " (" + pts + " pts)");
+        }
+        gravarPremios(s, pend);
+        if (!podio.isEmpty()) {
+            String txt = "🏆 Expedição #" + n + " encerrada! Pódio: " + String.join(", ", podio) + ".";
+            s.getPlayerList().broadcastSystemMessage(Component.literal(txt).withStyle(ChatFormatting.GOLD), false);
+            br.com.frxcode.frxworld.acesso.Discord.avisar(txt);
+        }
+        for (ServerPlayer p : s.getPlayerList().getPlayers()) pagarPendente(p);
+    }
+
+    /** Paga o que ficou guardado para o jogador (prêmios de expedições que terminaram com ele fora do jogo). */
+    private static void pagarPendente(ServerPlayer p) {
+        if (!(p.level() instanceof ServerLevel)) return;
+        MinecraftServer s = p.server;
+        JsonObject pend = lerPremios(s);
+        String id = p.getUUID().toString();
+        if (!pend.has(id)) return;
+        JsonArray lista = pend.getAsJsonArray(id);
+        pend.remove(id);
+        gravarPremios(s, pend);
+        for (com.google.gson.JsonElement el : lista) {
+            JsonObject j = el.getAsJsonObject();
+            int n = j.get("expedicao").getAsInt(), marcos = j.get("marcos").getAsInt();
+            int pos = j.has("posicao") ? j.get("posicao").getAsInt() : 0;
+            boolean fim = pos >= 1 && pos <= 3;
+            long moedas = moedasMarco() * marcos + (fim ? moedasPodio(pos) : 0);
+            long xp = 0;
+            for (int i = 0; i < marcos; i++) xp += xpDoNivel(p, xpMarcoPct());
+            if (fim) xp += xpDoNivel(p, xpPodioPct(pos));
+            if (moedas > 0) br.com.frxcode.frxworld.moedas.Moedas.dar(p, moedas);
+            if (xp > 0) br.com.frxcode.frxworld.progressao.Progressao.ganharXp(p, xp);
+            Sistema.avisar(p, fim ? pos + "º lugar na expedição #" + n + "!" : "Prêmios da expedição #" + n,
+                    (fim ? "Você ficou em " + pos + "º no ranking, com " + j.get("pontos").getAsLong() + " pontos. " : "") + "+" + br.com.frxcode.frxworld.moedas.Moedas.texto(moedas) + " e +" + xp + " XP.", Sistema.OURO);
+            if (fim) p.level().playSound(null, p.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, net.minecraft.sounds.SoundSource.PLAYERS, 1f, 1f);
+        }
+    }
+
     // ------------------------------------------------------------------ troca
 
     private static void trocar(MinecraftServer s, long agora) {
@@ -774,6 +915,7 @@ public class Expedicao {
             if (t % 60 == 0) povoarMonstros(n);
             contarJogadores(s, n, agora);
             if (t % 100 == 0) procurarEstruturas(n);
+            if (t % 1200 == 600) pagarMarcos(s);
             if (t % 1200 == 0 && sujo) { sujo = false; enviar(s, numero, inicio, proxima, 0); }
             if (t % 6000 == 0) gravarFichas();
         }
@@ -1243,6 +1385,7 @@ public class Expedicao {
     /** Quem saiu do jogo dentro de uma expedição que já terminou volta ao mundo principal ao entrar. */
     @SubscribeEvent
     public void aoEntrar(PlayerEvent.PlayerLoggedInEvent ev) {
+        if (ev.getEntity() instanceof ServerPlayer pp) pp.server.execute(() -> pagarPendente(pp));
         if (!(ev.getEntity() instanceof ServerPlayer p) || !naExpedicao(p.level())) return;
         if (!ativa || p.getPersistentData().getInt("frx_exp_num") != numero || !dentro(p.getX(), p.getZ()))
             voltarAoPrincipal(p, "A expedição em que você estava terminou. Você voltou ao mundo principal com tudo o que carregava.");

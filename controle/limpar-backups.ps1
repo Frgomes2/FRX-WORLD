@@ -1,7 +1,9 @@
-# Limpeza dos backups em camadas (chamado pelo desligar-frx.bat).
-# Fica: os 7 mais recentes; o ultimo de cada dia dos ultimos 7 dias; o ultimo de cada semana das ultimas 5 semanas.
+# Limpeza dos backups (chamado pelo desligar-frx.bat).
+# Mundo (zip de ~43 GB): ficam so os 2 mais recentes.
+# Painel (sql, pequeno): os 7 mais recentes; o ultimo de cada dia dos ultimos 7 dias; o ultimo de cada semana das ultimas 5 semanas.
 $pasta = Join-Path (Split-Path $PSScriptRoot -Parent) 'backups'
-foreach ($p in 'mundo-*.zip', 'painel-*.sql') {
+Get-ChildItem $pasta -Filter 'mundo-*.zip' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 2 | Remove-Item -Force
+foreach ($p in 'painel-*.sql') {
     $todos = @(Get-ChildItem $pasta -Filter $p | Sort-Object LastWriteTime -Descending)
     $ficam = New-Object System.Collections.Generic.HashSet[string]
     $todos | Select-Object -First 7 | ForEach-Object { [void]$ficam.Add($_.FullName) }

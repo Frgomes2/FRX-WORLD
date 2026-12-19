@@ -138,6 +138,7 @@ public class FrxWorld {
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.missoes.DesafiosGrupo());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.guerra.AberturaReinos());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.criaturas.CavalosMortos());
+        MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.aventura.Bussolas());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.criaturas.Pokebola());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.ComandosArquivo());
         MinecraftForge.EVENT_BUS.register(new br.com.frxcode.frxworld.acesso.PreGeracao());

@@ -1,0 +1,5 @@
+{
+    "name": "FRX-WORLD",
+    "type": "minecraft",
+    "minecraft": { "dir": "server", "start": "iniciar.bat", "backup": ["frxworld"] }
+  }

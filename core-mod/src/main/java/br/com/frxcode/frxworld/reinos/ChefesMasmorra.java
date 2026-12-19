@@ -152,6 +152,20 @@ public class ChefesMasmorra {
         return null;
     }
 
+    /**
+     * Como {@link #masmorra(ServerLevel, double, double)}, mas também na faixa de altura da masmorra (de 120 abaixo a 30 acima da marca):
+     * um chefe invocado ou morto no céu ou na cidade em cima dela não vira chefe da masmorra.
+     */
+    private static String masmorra(ServerLevel nv, double x, double y, double z) {
+        String id = masmorra(nv, x, z);
+        if (id == null) return null;
+        String[] c = lidas(nv).get(id).split(";");
+        try {
+            int yM = Integer.parseInt(c[2]) + (c.length > 5 ? Integer.parseInt(c[5]) : 0);
+            return y >= yM - 120 && y <= yM + 30 ? id : null;   // salões ficam abaixo da marca (até ~85 blocos); céu e vazio não contam
+        } catch (Exception ex) { return id; }
+    }
+
     /** Anota onde o chefe estava quando apareceu: é ali que ele renasce. */
     @SubscribeEvent
     public void aoAparecer(EntityJoinLevelEvent ev) {
@@ -161,7 +175,7 @@ public class ChefesMasmorra {
             if (v != null && v.get("geracao").getAsInt() < m0.getPersistentData().getInt(GERACAO)) reajustar(m0, v.get("geracao").getAsInt());
         }
         if (!(ev.getLevel() instanceof ServerLevel nv) || !(ev.getEntity() instanceof LivingEntity e) || e.getPersistentData().contains(ORIGEM) || !ehChefe(e)) return;
-        if (masmorra(nv, e.getX(), e.getZ()) == null) return;
+        if (masmorra(nv, e.getX(), e.getY(), e.getZ()) == null) return;
         e.getPersistentData().putIntArray(ORIGEM, new int[]{e.getBlockX(), e.getBlockY(), e.getBlockZ()});
     }
 
@@ -202,7 +216,8 @@ public class ChefesMasmorra {
     public void aoMorrer(LivingDeathEvent ev) {
         LivingEntity e = ev.getEntity();
         if (!(e.level() instanceof ServerLevel nv) || !ehChefe(e)) return;
-        String id = masmorra(nv, e.getX(), e.getZ());
+        int[] o0 = e.getPersistentData().contains(ORIGEM) ? e.getPersistentData().getIntArray(ORIGEM) : null;
+        String id = o0 != null && o0.length == 3 ? masmorra(nv, o0[0], o0[1], o0[2]) : masmorra(nv, e.getX(), e.getY(), e.getZ());
         if (id == null) return;
         String tipo = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(e.getType()));
         int[] o = e.getPersistentData().contains(ORIGEM) ? e.getPersistentData().getIntArray(ORIGEM) : new int[]{e.getBlockX(), e.getBlockY(), e.getBlockZ()};
@@ -404,6 +419,55 @@ public class ChefesMasmorra {
     private static final Map<String, String> NOMES_PADRAO = Map.of("coliseu-tempest", "The Harbinger", "lubelius-abismo", "Ignis", "sarion-gelo", "Maledictus",
             "dwargon-ferro", "Ferrous Wroughtnaut", "leste-mosteiro", "Ancient Remnant", "sakura-gorgona", "Corrupted Champion", "oeste-cidadela", "Ender Guardian",
             "demonios-forja", "Netherite Monstrosity");
+
+    // ------------------------------------------------------------------ barra de vida só para quem está perto
+
+    private static final Map<Class<?>, List<java.lang.reflect.Field>> CAMPOS_BARRA = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** As barras de chefe (ServerBossEvent) que a criatura guarda nos campos dela, achadas por reflexão (servem para qualquer mod). */
+    private static List<net.minecraft.server.level.ServerBossEvent> barrasDe(Entity e) {
+        List<java.lang.reflect.Field> fs = CAMPOS_BARRA.computeIfAbsent(e.getClass(), c -> {
+            List<java.lang.reflect.Field> l = new ArrayList<>();
+            for (Class<?> k = c; k != null && k != Entity.class; k = k.getSuperclass())
+                for (java.lang.reflect.Field f : k.getDeclaredFields())
+                    if (net.minecraft.server.level.ServerBossEvent.class.isAssignableFrom(f.getType()) && !java.lang.reflect.Modifier.isStatic(f.getModifiers())) {
+                        try { f.setAccessible(true); l.add(f); } catch (Exception ignorado) { }
+                    }
+            return l;
+        });
+        List<net.minecraft.server.level.ServerBossEvent> out = new ArrayList<>();
+        for (java.lang.reflect.Field f : fs) {
+            try { if (f.get(e) instanceof net.minecraft.server.level.ServerBossEvent b) out.add(b); } catch (Exception ignorado) { }
+        }
+        return out;
+    }
+
+    /**
+     * Chefe de masmorra embaixo de uma capital: a barra de vida dele só aparece para quem está na masmorra
+     * (até 64 blocos de distância e 24 de altura), não para quem anda pela cidade em cima.
+     */
+    @SubscribeEvent
+    public void barrasPerto(TickEvent.ServerTickEvent ev) {
+        if (ev.phase != TickEvent.Phase.END || ev.getServer().getTickCount() % 20 != 11) return;
+        ServerLevel nv = ev.getServer().overworld();
+        if (nv.players().isEmpty()) return;
+        java.util.Set<Mob> chefes = new java.util.HashSet<>();
+        for (ServerPlayer p : nv.players())
+            chefes.addAll(nv.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(160, 128, 160), m -> m.isAlive() && m.getPersistentData().contains(ORIGEM)));
+        for (Mob m : chefes) {
+            List<net.minecraft.server.level.ServerBossEvent> barras = barrasDe(m);
+            if (barras.isEmpty()) continue;
+            for (ServerPlayer p : nv.players()) {
+                double dx = p.getX() - m.getX(), dz = p.getZ() - m.getZ();
+                boolean perto = Math.abs(p.getY() - m.getY()) <= 24 && dx * dx + dz * dz <= 64 * 64;
+                for (net.minecraft.server.level.ServerBossEvent b : barras) {
+                    boolean tem = b.getPlayers().contains(p);
+                    if (tem && !perto) b.removePlayer(p);
+                    else if (!tem && perto) b.addPlayer(p);
+                }
+            }
+        }
+    }
 
     /** Linhas do /chefes: cada masmorra com o chefe, se está vivo, a geração e quanto falta para voltar. */
     static List<Component> situacao(MinecraftServer s) {

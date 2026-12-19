@@ -1,0 +1,13 @@
+name = "Hybrid Aquatic"
+filename = "[1.20.1-Forge] Hybrid Aquatic 1.5.0.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/HH4FjUqN/versions/EOH1EiT1/%5B1.20.1-Forge%5D%20Hybrid%20Aquatic%201.5.0.jar"
+hash-format = "sha512"
+hash = "f9a0bf16c07c8a93295983fcfd6b53324ca54ed18413d8509d970ef71756cfab4cfd0ffd61801e9a9e18874f33b71387a6b81b1bca9858786c2532ee7a3144dd"
+
+[update]
+[update.modrinth]
+mod-id = "HH4FjUqN"
+version = "EOH1EiT1"

@@ -6,6 +6,44 @@ Formato: versão, depois o que entrou. A versão do mod fica em `core-mod/gradle
 
 > **Situação dos testes (10/11/2026):** a última versão compilada e testada no PC é a **0.33.0** (`pack/mods/frxworld-0.33.0.jar`). As versões **0.34 a 0.40** ainda não rodaram no jogo. O roteiro de teste está no checklist "FRX-WORLD — Checklist de testes".
 
+## 4.1.6 (17/12)
+
+- **Capitais sem estrago**: `Populacao.semEstragoNaCapital` (nega `EntityMobGriefingEvent` na capital + 8 blocos) e `semExplosaoNaCapital` (tira da explosão os blocos da capital); `cataclysm-common.toml` com `ignore_mobgriefing = false` em todos os chefes. Lubelius: ~320 blocos quebrados por chefe hoje restaurados com setblock a partir do backup das 5h (comparando `r.3.2`/`r.3.3`); a waystone do centro volta pelo `frx waystones refazer`.
+- **Chefe de masmorra só na altura dela** (`ChefesMasmorra.masmorra(nv,x,y,z)`): o registro de chefe de masmorra (ORIGEM no aparecer, morte no `aoMorrer`) passa a exigir a altura do salão (y da linha de `frx_masmorras` + o 6º campo; vale de 120 abaixo a 30 acima). Chefes testados em 16/12 perto do spawn (y -100 e 191) tinham virado chefes de `lubelius-abismo` e renasciam todo dia no céu de Lubelius; as entradas foram tiradas do `frx_chefes_masmorra.json` e as criaturas removidas.
+- **Capital sem bichos da água** (`Populacao.semMonstros`/`limparCidade`): WATER_CREATURE, WATER_AMBIENT e UNDERGROUND_WATER_CREATURE também não nascem e são retirados.
+- **Barra do chefe de masmorra só perto** (`ChefesMasmorra.barrasPerto`): para chefes com `frx_origem`, os `ServerBossEvent` achados por reflexão nos campos da entidade só ficam com jogadores a até 64 blocos e 24 de altura (o Ignis embaixo de Lubelius aparecia na praça).
+- **Mods novos**: When Dungeons Arise: Seven Seas, Marium's Soulslike Weaponry, Valhelsia Structures (+ Valhelsia Core), Kobolds, Deep Aether, Aether: Lost Content, The Aether: Redux (+ AeroBlender), Galosphere (+ Lithostitched), Hybrid Aquatic 1.5.0 (fixado: a 1.6 pede mundo novo), Rotten Creatures (+ Platform), The Bumblezone, End's Delight 2.5.1 (fixado: a 2.6 quebra a compatibilidade do Fossils and Archeology); AttributeFix e Ranged Weapon API vieram como dependências. Moog's Soaring Structures saiu na hora (pede Moog's Structure Lib 4.1+; a nossa é 3.4.2 e serve aos outros três Moog). Traduções em `frxtraducao`.
+
+## 4.1.5 (17/12)
+
+- **Pokébola perdida volta pelo Treinador** (`criaturas/Pokebola`, `cliente/TelaPokebola`): menu lista as pokébolas (nº, conteúdo, se está com o jogador) e "Pegar de volta" (grátis, `RECUPERAR`) para as que não estão no inventário. Registro `frx_pokebolas.json` espelhado pela pokébola nas mãos do dono (`inventoryTick`, a cada 2 s); `frx_versao` no item invalida a cópia antiga (some no inventário, no chão, em container aberto ou ao usar). Biblioteca e `sistemas/aventura.md` atualizados.
+
+## 4.1.4 (17/12)
+
+- **Chefe mundial órfão** (`eventos/ChefeMundial.aoCarregar`): o estado do evento fica só na memória; com um reinício durante o evento o chefe ficava no mundo sem prazo para fugir (um Ignis Chefe Mundial andou até perto de Lubelius e foi morto à mão em 17/12). Agora qualquer entidade com a tag `frx_chefe_mundial` que não seja o chefe atual é cancelada ao entrar no mundo; `chefe` passa a ser definido antes do `addFreshEntity`.
+- **Chefes fora das capitais** (`reinos/Populacao.devolverChefe`, chamado pela limpeza da cidade): fora de invasão, chefe mundial do evento atual volta para onde surgiu (`ChefeMundial.ondeSurgiu`), sobra de evento some; chefe de masmorra com `frx_origem` volta ao salão se subiu > 12 blocos ou se afastou > 64 (a luta na masmorra embaixo da capital segue); chefe de mod solto (tag de chefe, sem `frx_`) some. Eventos do FRX e domados ficam.
+
+## 4.1.3 (16/12)
+
+- **Revanche do Vegeta só se pedir** (`aventura/Vegeta.java`): com só veteranos na arena (`jaVenceu`: `c:vegeta` > 0 ou Saiyajin liberado) a luta não começa; o Vegeta avisa uma vez por visita e a luta começa quando um deles fica agachado 5 s no santuário. Novato na arena inicia a luta para todos. Biblioteca (Templo Karin) e `sistemas/aventura.md` atualizados.
+
+## 4.1.2 (16/12)
+
+- **Queda não tira pontos na expedição** (`lib/expedicoes.ts` `pontuar`, `Expedicao.pontos`): o termo das mortes saiu da conta do ranking e dos prêmios; a linha "Cada queda" saiu da página /expedicoes. As mortes continuam contadas nas fichas. "Bom saber" corrigido para a borda de 2000 blocos para cada lado.
+- **Bússola do Explorador no mercador** (`reinos/Lojas.mercador`): 20 ouro (2000 cobre), fixa como o Radar do Dragão, só para nível ≥ `nivelMinDoRank(1)` (Rank E).
+
+## 4.1.1 (16/12)
+
+- **Bússolas** (Explorer's Compass e Nature's Compass; o Compass to Map não existe mais no Modrinth e o packwiz pôs o Map Compass, tirado na hora — `index.toml` e hash do `pack.toml` corrigidos à mão) e **trava por rank** (`aventura/Bussolas.java`): Bússola do Explorador exige Rank E (`RightClickItem` cancelado); a cada segundo, bússola buscando ou apontando para estrutura com `nivelRecomendado` (Chefes de mods, `Externos.nivelEstrutura`) acima do nível máximo do rank volta a parada (`State` 0) com aviso do rank necessário. Estrutura não cadastrada é livre; biomas livres.
+
+## 4.1.0 (16/12)
+
+- **Pódio das expedições** (`Expedicao.premiarFim`): o prêmio de fechamento passou a ser só do 1º, 2º e 3º do ranking (mesma ordem do site: pontos, empate por área; mínimo `expPodioMinPontos` 1000), com `expPodioMoedas1..3` (100, 60 e 30 ouro) e `expPodioXpPct1..3` (20, 12 e 6% da XP do nível). Anúncio no chat e no Discord. Os marcos a cada 500 pontos continuam para todos. Saíram `expFinalMinPontos`, `expFinalMoedas` e `expFinalXpPct`.
+
+## 4.0.9 (16/12)
+
+- **Prêmios das expedições** (`Expedicao.pagarMarcos`, `premiarFim`, `pagarPendente`): pontos com a mesma conta do ranking do site (os pesos de `expedicao_pesos` vão junto na config de jogo como `expedicaoPesos`). A cada `expMarcoPontos` (500) pontos: `expMarcoMoedas` (500 cobre = 5 ouro) e `expMarcoXpPct` (2%) da XP do nível, conferido a cada minuto (`marcos` na ficha). No fechamento, quem tem `expFinalMinPontos` (1000) ou mais ganha `expFinalMoedas` (10000 = 100 ouro) e `expFinalXpPct` (20%); marcos não pagos entram junto. Quem está fora recebe ao entrar (`frx_expedicao_premios.json`). Painel: Engajamento → Prêmios das expedições; site: quadro de prêmios em /expedicoes; Biblioteca: página Prêmios.
+
 ## 4.0.8 (16/12)
 
 - **Expedições de 4000 × 4000 por 7 dias** (`Expedicao`): `RAIO_GRANDE` 2000, `DIAS` 7, grade de estruturas extras 12×12, áreas grandes em `BASE_GRANDE` 400000 a cada `ESPACO_GRANDE` 10000, `raio(n)` por área e `grandeDesde` no estado (a #12 antiga, já pré-gerada pequena, foi descartada; a #12 grande foi aberta em 16/12 com `/expedicao trocar`, sem pré-geração, que roda com o servidor vazio). `escolherCentro` amostra pelo raio da área. Textos do site, Biblioteca e docs atualizados.

@@ -67,6 +67,17 @@ export const SUGESTOES_CHEFES: SugestaoChefe[] = [
   { entidade: "meetyourfight:bellringer", nome: "Sineiro", origem: "Meet Your Fight", nivelRecomendado: 30, recompensaXp: 2500, recargaHoras: 24, loot: [l("diamond", 3), l("gold_ingot", 8)] },
   { entidade: "meetyourfight:dame_fortuna", nome: "Dama Fortuna", origem: "Meet Your Fight", nivelRecomendado: 40, recompensaXp: 5000, recargaHoras: 24, loot: [l("diamond", 4), l("emerald", 12)] },
   { entidade: "meetyourfight:rosalyne", nome: "Rosalyne, Lâmina do Crepúsculo", origem: "Meet Your Fight", nivelRecomendado: 55, recompensaXp: 9000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 3)] },
+  // Marium's Soulslike Weaponry, Lost Aether Content e Deep Aether (17/12)
+  { entidade: "soulsweapons:night_shade", nome: "Sombra Frenética", origem: "Soulslike Weaponry", nivelRecomendado: 35, recompensaXp: 4500, recargaHoras: 24, loot: [l("diamond", 3), l("gold_ingot", 10)] },
+  { entidade: "soulsweapons:accursed_lord_boss", nome: "O Rei em Decomposição", origem: "Soulslike Weaponry", nivelRecomendado: 40, recompensaXp: 5500, recargaHoras: 24, loot: [l("diamond", 4), l("gold_ingot", 12)] },
+  { entidade: "soulsweapons:draugr_boss", nome: "Velho Campeão", origem: "Soulslike Weaponry", nivelRecomendado: 45, recompensaXp: 6500, recargaHoras: 24, loot: [l("diamond", 4), l("emerald", 8)] },
+  { entidade: "soulsweapons:returning_knight", nome: "Cavaleiro que Retorna", origem: "Soulslike Weaponry", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 5), l("netherite_scrap", 2)] },
+  { entidade: "soulsweapons:moonknight", nome: "Ícone Caído", origem: "Soulslike Weaponry", nivelRecomendado: 55, recompensaXp: 9000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 3)] },
+  { entidade: "soulsweapons:chaos_monarch", nome: "Monarca do Caos", origem: "Soulslike Weaponry", nivelRecomendado: 60, recompensaXp: 11000, recargaHoras: 48, loot: [l("diamond", 8), l("netherite_scrap", 4)] },
+  { entidade: "soulsweapons:day_stalker", nome: "Caçador do Dia", origem: "Soulslike Weaponry", nivelRecomendado: 70, recompensaXp: 14000, recargaHoras: 72, loot: [l("netherite_ingot", 2), l("diamond", 8)] },
+  { entidade: "soulsweapons:night_prowler", nome: "Espreitador da Noite", origem: "Soulslike Weaponry", nivelRecomendado: 70, recompensaXp: 14000, recargaHoras: 72, loot: [l("netherite_ingot", 2), l("diamond", 8)] },
+  { entidade: "lost_aether_content:aerwhale_king", nome: "Rei das Aerbaleias", origem: "Aether: Lost Content", nivelRecomendado: 35, recompensaXp: 4500, recargaHoras: 24, loot: [l("diamond", 3), l("gold_ingot", 10)] },
+  { entidade: "deep_aether:eots_controller", nome: "Olho da Tempestade", origem: "Deep Aether", nivelRecomendado: 38, recompensaXp: 5000, recargaHoras: 24, loot: [l("diamond", 3), l("emerald", 6)] },
   // Thorm's Bosses (16/12)
   { entidade: "crazysnakes:ender_reaper", nome: "Ceifador do Vazio", origem: "Thorm's Bosses", nivelRecomendado: 45, recompensaXp: 6000, recargaHoras: 24, loot: [l("diamond", 4), l("ender_pearl", 8)] },
   { entidade: "crazysnakes:xxl_thorm", nome: "Thorm XXL", origem: "Thorm's Bosses", nivelRecomendado: 50, recompensaXp: 8000, recargaHoras: 48, loot: [l("diamond", 6), l("netherite_scrap", 2)] },

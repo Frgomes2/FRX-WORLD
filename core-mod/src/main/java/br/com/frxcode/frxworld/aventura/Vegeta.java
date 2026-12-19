@@ -96,6 +96,10 @@ public class Vegeta {
     private static final Set<UUID> ATINGIDOS = new LinkedHashSet<>();
     private static final List<Orbe> ORBES = new ArrayList<>();
     private static boolean adicionando;
+    /** Revanche: quem já venceu só luta de novo se pedir (agachado na arena). Conta de checagens (a cada 10 ticks) e avisos já dados. */
+    private static final java.util.Map<UUID, Integer> AGACHADO = new java.util.HashMap<>();
+    private static final Set<UUID> AVISADOS = new java.util.HashSet<>();
+    private static final int AGACHAR_CHECAGENS = 10;   // 10 x 10 ticks = 5 segundos (a subida também pede agachar contra o vento)
 
     // ------------------------------------------------------------------ utilidades
 
@@ -301,7 +305,22 @@ public class Vegeta {
         if (ent == null && intro < 0) {
             if (nv.getGameTime() % 10 != 0 || System.currentTimeMillis() < proximaLuta) return;
             if (!nv.hasChunkAt(BlockPos.containing(Karin.centroArena()))) return;
-            if (!naArena(nv).isEmpty()) comecarIntro(nv);
+            List<ServerPlayer> arena = naArena(nv);
+            Set<UUID> ids = new java.util.HashSet<>();
+            for (ServerPlayer p : arena) ids.add(p.getUUID());
+            AVISADOS.retainAll(ids);
+            AGACHADO.keySet().retainAll(ids);
+            if (arena.isEmpty()) return;
+            boolean novato = false, pediu = false;
+            for (ServerPlayer p : arena) {
+                if (!jaVenceu(p)) { novato = true; continue; }
+                if (AVISADOS.add(p.getUUID()))
+                    p.sendSystemMessage(Component.literal("[Príncipe Vegeta] ").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+                            .append(Component.literal("Hmph. Você de novo. Já provou seu valor e tem o meu respeito. Se quiser apanhar outra vez, fique agachado no santuário por 5 segundos.").withStyle(ChatFormatting.WHITE)));
+                if (p.isShiftKeyDown()) { if (AGACHADO.merge(p.getUUID(), 1, Integer::sum) >= AGACHAR_CHECAGENS) pediu = true; }
+                else AGACHADO.remove(p.getUUID());
+            }
+            if (novato || pediu) { AGACHADO.clear(); comecarIntro(nv); }
             return;
         }
         if (intro >= 0) { tickIntro(nv); return; }
@@ -618,6 +637,12 @@ public class Vegeta {
     public static boolean emLuta() { return ent != null; }
 
     static boolean ehVegeta(Entity e) { return e instanceof VegetaEntidade; }
+
+    /** Já venceu o Vegeta alguma vez (contador da vitória ou raça Saiyajin já liberada). */
+    private static boolean jaVenceu(ServerPlayer p) {
+        if (Progressao.temDados(p) && Progressao.dados(p).contadores().getOrDefault("c:vegeta", 0) > 0) return true;
+        return RacasJogador.liberada(p, "saiyajin");
+    }
 
     @SuppressWarnings("unused")
     private static boolean jogador(Entity e) { return e instanceof Player; }

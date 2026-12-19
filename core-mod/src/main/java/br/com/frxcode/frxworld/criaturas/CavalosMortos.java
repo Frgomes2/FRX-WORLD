@@ -39,7 +39,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public class CavalosMortos {
     public static final String DONO = "frx_montaria_dono", DONO_NOME = "frx_montaria_dono_nome";
     /** Monstros que servem de montaria. */
-    private static final Set<String> MONTARIAS = Set.of("born_in_chaos_v1:riding_felsteed");
+    private static final Set<String> MONTARIAS = Set.of("born_in_chaos_v1:riding_felsteed", "born_in_chaos_v1:riding_lords_felsteed");
 
     public static boolean montariaDeMonstro(Entity e) {
         ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(e.getType());

@@ -380,7 +380,7 @@
 
 		[mobs.ender_guardian.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.ender_golem]
 		#Void Rune Damage
@@ -476,7 +476,7 @@
 
 		[mobs.netherite_monstrosity.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.netherite_ministrosity]
 
@@ -524,7 +524,7 @@
 
 		[mobs.ignis.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.ignited_revenant]
 		#Ashen Breath Damage
@@ -598,7 +598,7 @@
 
 		[mobs.harbinger.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.prowler]
 		#Range Cap
@@ -670,7 +670,7 @@
 
 		[mobs.leviathan.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 		[mobs.leviathan.combat_config]
 			#Scale mob health by this value
@@ -759,7 +759,7 @@
 
 		[mobs.ancient_remnant.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.modern_remnant]
 
@@ -858,7 +858,7 @@
 
 		[mobs.maledictus.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.aptrgangr]
 		#Axe Blade Damage
@@ -939,7 +939,7 @@
 
 		[mobs.scylla.ignore_mobgriefing_config]
 			#Ignore MobGriefing
-			ignore_mobgriefing = true
+			ignore_mobgriefing = false
 
 	[mobs.clawdian]
 

@@ -310,7 +310,7 @@ export async function livros(): Promise<Livro[]> {
         ] },
         { titulo: "Treinador de Criaturas", blocos: [
           p("O Treinador vende pokébolas para guardar e carregar criaturas. Cada pokébola fica ligada a quem comprou: só o dono usa."),
-          lista("Até 10 pokébolas por jogador, cada uma mais cara que a anterior: de 5 ouro a primeira até 750 ouro a décima.", "Bicho domado seu entra sempre. Bicho selvagem com até 30 corações: 60% de chance, mais até 30% quanto mais ferido ele estiver.", "Não captura chefes, monstros, aldeões, golems, NPCs nem bichos dentro do terreno de outra pessoa.", "Perdeu uma? Um administrador pode devolver uma vazia sem contar no limite."),
+          lista("Até 10 pokébolas por jogador, cada uma mais cara que a anterior: de 5 ouro a primeira até 750 ouro a décima.", "Bicho domado seu entra sempre. Bicho selvagem com até 30 corações: 60% de chance, mais até 30% quanto mais ferido ele estiver.", "Não captura chefes, monstros, aldeões, golems, NPCs nem bichos dentro do terreno de outra pessoa.", "Perdeu uma? O Treinador mostra todas as suas pokébolas e o que cada uma guarda. Clique em Pegar de volta, de graça: ela volta com o bicho que tinha, e a perdida se desfaz onde estiver."),
           p("Bicho seu (domado por você, ou um Felsteed que você montou primeiro): clique nele com a pokébola vazia e ele entra direto, sem jogar. Grifos, borboletas e hipogrifos domados entram assim. Montado nele, clicar com a pokébola também guarda a montaria."),
           p("Depois de capturar, a pokébola fica presa ao bicho: clique direito solta ele na sua frente, e clique de novo para ele voltar, sem precisar jogar. Ele precisa estar por perto (até 96 blocos). Agachado, o clique desfaz o vínculo e o bicho fica solto de vez. Se ele morrer, a pokébola fica vazia de novo."),
         ] },
@@ -409,6 +409,10 @@ export async function livros(): Promise<Livro[]> {
           p("Na Torre Infinita lutam os 14 chefões da casa, sorteados pelo rank. Cada um tem golpes próprios: saltos, ondas de choque, veneno, gelo, raios, cura, invocação de ajudantes e fúria quando a vida está baixa."),
           nota("Vencer um portal rende muita experiência e chance de runa, tomo e Mapa do Tesouro."),
         ] },
+        { titulo: "Bússolas", blocos: [
+          p("A Bússola do Explorador aponta para estruturas: masmorras, castelos, templos e as arenas dos chefes. Clique com o botão direito, escolha o que procurar e siga a agulha. A tela mostra a distância e as coordenadas."),
+          lista("Abre a partir do Rank E da Guilda.", "O mercador das capitais vende por 20 ouro (aparece a partir do nível do Rank E). Também dá para fabricar.", "Cada estrutura tem nível recomendado. Seu rank libera as que vão até o nível máximo dele; as mais difíceis pedem rank maior.", "A Bússola da Natureza acha biomas e é livre para todos."),
+        ] },
         { titulo: "Masmorras dos reinos", blocos: [
           p("Embaixo e perto dos reinos há masmorras fixas com chefes dos mods. São conteúdo de fim de jogo."),
           lista("Os chefes de lá têm várias vezes a vida e o dano normais.", "Abaixo do nível 50, seus golpes mal arranham e os deles vêm em triplo.", "Toda capital tem um pórtico roxo que leva à masmorra dela, marcado no mapa. Lá dentro, outro pórtico traz de volta.", "Chefe derrotado volta 7 dias depois. Enquanto isso, ao entrar na masmorra aparece no topo da tela quanto falta para ele voltar."),
@@ -429,8 +433,13 @@ export async function livros(): Promise<Livro[]> {
           lista("Cair na expedição não é morte: você volta ao mundo principal com todos os itens, mas espera 30 minutos para entrar de novo.", "Não funcionam portais de nenhum tipo, waystones, camas nem âncoras.", "Baús, construções e bichos deixados lá somem na troca.", "Chefes e baús de loot dão as recompensas normais."),
         ] },
         { titulo: "Ranking da expedição", blocos: [
-          p("Cada expedição tem seu ranking e o MVP. Contam a área explorada, as estruturas descobertas, os chefes derrotados, os baús de tesouro abertos e o tempo lá dentro; as quedas descontam."),
+          p("Cada expedição tem seu ranking e o MVP. Contam a área explorada, as estruturas descobertas, os chefes derrotados, os baús de tesouro abertos e o tempo lá dentro. Cair não tira pontos."),
           nota("Tudo aparece na página Expedições do site, com o histórico de todas e a seção de expedições na ficha de cada jogador."),
+        ] },
+        { titulo: "Prêmios", blocos: [
+          p("Os pontos do ranking viram prêmio. A cada 500 pontos você ganha 5 ouro e 2% da XP do seu nível, na hora."),
+          p("Quando a expedição fecha, o pódio do ranking (com pelo menos 1.000 pontos) ganha prêmio: 1º lugar 100 ouro e 20% da XP do nível, 2º lugar 60 ouro e 12%, 3º lugar 30 ouro e 6%. Se estiver fora do jogo na troca, recebe ao entrar."),
+          nota("Os valores podem mudar; a página Expedições do site mostra os de agora."),
         ] },
       ],
     },
@@ -512,6 +521,7 @@ export async function livros(): Promise<Livro[]> {
             "Os ataques dele avisam antes: brilho e som na carga, e uma linha de luz no chão por onde o feixe vai passar. Saia da linha!",
             "Abaixo de 2/3 da vida ele vira Super Saiyajin; abaixo de 1/3 solta o Final Flash.",
             "Quem lutou e venceu ganha a raça Saiyajin.",
+            "Depois de vencer, ele te respeita e não ataca mais quando você sobe. Para uma revanche, fique agachado no santuário por 5 segundos.",
             "Quem cai na luta deixa a lápide na entrada do santuário, ao lado da waystone: dá para pegar os itens de volta sem enfrentar o Vegeta."),
         ] },
         { titulo: "Sala do Tempo", blocos: [

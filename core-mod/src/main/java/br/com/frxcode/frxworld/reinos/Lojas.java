@@ -101,6 +101,10 @@ public final class Lojas {
             List<MerchantOffer> l = new ArrayList<>(mercador());
             l.addAll(especiais(nivelRep, nomeReino));
             l.add(venda(new ItemStack(br.com.frxcode.frxworld.aventura.Esferas.RADAR.get()), 5000));   // Radar do Dragão: 50 ouro
+            if (nivelJogador >= br.com.frxcode.frxworld.progressao.ConfigJogo.nivelMinDoRank(1)) {   // Bússola do Explorador: 20 ouro, a partir do Rank E
+                Item bussola = item("explorerscompass:explorerscompass");
+                if (bussola != null) l.add(venda(new ItemStack(bussola), 2000));
+            }
             return l;
         } finally { fatorVenda = 1; nivelJogador = Integer.MAX_VALUE; }
     }

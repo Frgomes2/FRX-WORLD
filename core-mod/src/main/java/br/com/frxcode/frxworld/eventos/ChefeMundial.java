@@ -176,6 +176,11 @@ public class ChefeMundial {
         }
     }
 
+    /** Onde o chefe mundial {@code e} surgiu, se ele é o chefe do evento em andamento; null se não é. */
+    public static BlockPos ondeSurgiu(Entity e) {
+        return fase == Fase.ATIVO && pos != null && e.getUUID().equals(chefe) ? pos : null;
+    }
+
     /** Situação do chefe mundial para a Visão geral do painel (null se não há). */
     public static com.google.gson.JsonObject statusPainel(MinecraftServer s) {
         if (fase == Fase.NADA || pos == null) return null;
@@ -270,8 +275,8 @@ public class ChefeMundial {
         m.setPersistenceRequired();
         m.addTag(TAG);
         m.getPersistentData().putInt("frx_rank_nivel", br.com.frxcode.frxworld.progressao.ConfigJogo.nivelMaximo());
+        chefe = m.getUUID();   // antes de entrar no mundo: o aoCarregar só deixa ficar o chefe atual
         nivel.addFreshEntity(m);
-        chefe = m.getUUID();
         dano.clear();
         terminarEm = System.currentTimeMillis() + (long) (num("duracaoMinutos", 60) * 60000);
         barra = new ServerBossEvent(Component.literal("☠ Chefe Mundial: " + nomeTipo(tipo) + " (" + texto(pos) + ")"),
@@ -298,6 +303,15 @@ public class ChefeMundial {
     }
 
     // ------------------------------------------------------------------ combate e recompensa
+
+    /** Chefe mundial que sobrou de antes de um reinício (o evento não lembra dele) some ao carregar, para não ficar vagando pelo mapa. */
+    @SubscribeEvent
+    public void aoCarregar(net.minecraftforge.event.entity.EntityJoinLevelEvent e) {
+        if (e.getLevel().isClientSide() || !e.getEntity().getTags().contains(TAG)) return;
+        if (e.getEntity().getUUID().equals(chefe)) return;
+        FrxWorld.LOG.info("Chefe mundial órfão removido: {} em {}.", e.getEntity().getName().getString(), e.getEntity().blockPosition());
+        e.setCanceled(true);
+    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public void aoFerir(LivingHurtEvent e) {
